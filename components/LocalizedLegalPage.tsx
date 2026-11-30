@@ -169,8 +169,8 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
           items: [
             'Google Analytics helps us understand aggregated website use after analytics consent.',
             'Crown Dental also measures visits, traffic sources, campaign tags, page groups, active time and appointment conversion in its own system, only with analytics consent. Random visitor storage (crown_visitor_v1) expires after 90 days; session storage (crown_visit_v1) expires after 30 minutes of inactivity or when the tab closes. Event-level server data is retained for 25 months. Traffic events contain no form contents, contact details or IP addresses, and no session recordings are made. An appointment request can be linked to its measurement session in the internal system.',
-            'Google Ads measures campaign and appointment conversions after marketing consent.',
-            'Meta Pixel measures and optimises campaigns after marketing consent.',
+            'With marketing consent, Google Ads measures a visit to the homepage.',
+            'The Meta Pixel runs only on the homepage with marketing consent. External analytics receives broad page categories. The clinic measures calculator use, voucher steps and treatment-page attribution internally.',
           ],
           paragraphs: ['Consent is denied by default for optional categories. Selecting one category does not automatically enable the other.'],
         },
@@ -385,8 +385,8 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
           items: [
             'Google Analytics nám po analytickom súhlase pomáha porozumieť súhrnnému používaniu stránky.',
             'Crown Dental po analytickom súhlase meria aj návštevy, zdroje, kampane, skupiny stránok, aktívny čas a konverzie vo vlastnom systéme. Náhodný identifikátor crown_visitor_v1 platí 90 dní; crown_visit_v1 do 30 minút neaktivity alebo zatvorenia karty. Udalosti na serveri uchovávame 25 mesiacov. Neobsahujú obsah formulárov, kontaktné údaje ani IP adresy; nerobíme videozáznamy návštev. Žiadosť o termín môže byť v internom systéme spojená s meranou reláciou.',
-            'Google Ads po marketingovom súhlase meria kampane a konverzie žiadostí o termín.',
-            'Meta Pixel po marketingovom súhlase meria a optimalizuje kampane.',
+            'Google Ads meria návštevu hlavnej stránky po udelení marketingového súhlasu.',
+            'Meta Pixel sa spúšťa iba na hlavnej stránke po marketingovom súhlase. Externá analytika dostáva všeobecné kategórie stránok. Použitie kalkulačky, kroky nákupu poukážky a zdroj návštevy podľa stránky ošetrenia meriame interne.',
           ],
           paragraphs: ['Voliteľné kategórie sú predvolene odmietnuté. Výber jednej kategórie automaticky nepovoľuje druhú.'],
         },
