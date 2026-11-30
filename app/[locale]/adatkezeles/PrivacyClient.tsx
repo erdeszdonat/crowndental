@@ -40,7 +40,7 @@ function PrivacyHero() {
             Nálunk nemcsak a mosolya, de a személyes adatai is a legmagasabb szintű védelemben részesülnek. Kérjük, olvassa el részletes tájékoztatónkat.
           </p>
           <p className="text-sm text-slate-400 mt-6 font-medium tracking-widest uppercase">
-            Hatályos: 2026. július 20-tól visszavonásig
+            Frissítve 2026. november 30-án
           </p>
         </motion.div>
       </div>
@@ -212,8 +212,8 @@ function PrivacyContent() {
 
                 <h3>4.2. Karrier és Állásjelentkezés (HR)</h3>
                 <ul>
-                  <li><strong>Cél:</strong> A Crown Dental esztergomi és budapesti rendelőibe történő munkaerő-toborzás (orvosok, technikusok, asszisztensek).</li>
-                  <li><strong>Kezelt adatok:</strong> Név, e-mail, telefon, tapasztalat, megpályázott pozíció, motivációs üzenet, önéletrajz linkje.</li>
+                  <li><strong>Cél:</strong> A rendelőbe és a fogtechnikai laborba érkező állás- és tanulói jelentkezések elbírálása.</li>
+                  <li><strong>Kezelt adatok:</strong> Név, e-mail-cím, telefonszám, megpályázott munkakör és választott helyszín. A jelentkező megadhatja az oktatási intézményét, pácienskoordinátori jelentkezésnél a legmagasabb befejezett végzettségét is. A jelentkezéshez önként megadott tapasztalatot, motivációs üzenetet és önéletrajzot is kezeljük.</li>
                   <li><strong>Időtartam:</strong> Sikertelen pályázat esetén a kiválasztási folyamat lezárulta után (de legkésőbb 1 év múlva) az adatokat töröljük, kivéve ha az érintett hozzájárul a további tároláshoz.</li>
                 </ul>
               </div>

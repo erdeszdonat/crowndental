@@ -47,19 +47,19 @@ export const revalidate = 604800;
 const metadataByLocale: Record<SupportedLocale, { title: string; description: string }> = {
   hu: {
     title: 'Fogászati állások Esztergomban | Karrier a Crown Dentalnál',
-    description: 'Csatlakozzon a Crown Dental esztergomi csapatához. Modern rendelő, saját fogtechnikai labor és szakmai fejlődési lehetőség.',
+    description: 'Fogtechnikust, fogtechnikus tanulót és pácienskoordinátort keresünk Esztergomban. Fogorvosok és asszisztensek jelentkezését is várjuk. Jelentkezzen online.',
   },
   en: {
     title: 'Dental careers in Esztergom | Join Crown Dental',
-    description: 'Explore career opportunities at Crown Dental Esztergom, with a modern clinic, an in-house dental laboratory and professional development.',
+    description: 'Apply for a dental technician, trainee dental technician or patient coordinator role in Esztergom. We also welcome applications from dentists and dental assistants.',
   },
   sk: {
     title: 'Práca v zubnej klinike v Ostrihome | Crown Dental',
-    description: 'Pridajte sa k tímu Crown Dental v Ostrihome. Moderná klinika, vlastné zubnotechnické laboratórium a možnosti odborného rastu.',
+    description: 'V Ostrihome hľadáme zubného technika, študenta zubnej techniky a koordinátora starostlivosti o pacientov. Prihlásiť sa môžu aj zubní lekári a asistenti.',
   },
   de: {
     title: 'Karriere in der Zahnmedizin in Esztergom | Crown Dental',
-    description: 'Werden Sie Teil des Teams von Crown Dental Esztergom: moderne Praxis, eigenes Dentallabor und Möglichkeiten zur fachlichen Weiterentwicklung.',
+    description: 'Bewerben Sie sich für Zahntechnik, Ausbildung oder Patientenkoordination in Esztergom. Auch Bewerbungen aus Zahnmedizin und Assistenz sind willkommen.',
   },
 };
 
