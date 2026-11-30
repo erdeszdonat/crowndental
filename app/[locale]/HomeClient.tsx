@@ -163,9 +163,9 @@ function HeroSlider({ images }: { images: HomeSanityImages['hero'] }) {
             {[hero.title, ...slides.map(s => s.titleTop + ' ' + s.titleBottom)].map((label, index) => (
               <button key={label} type="button" aria-label={label} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /></button>
             ))}
-            {!prefersReducedMotion && <button type="button" onClick={() => setManuallyPaused(value => !value)} aria-label={controls[manuallyPaused ? 1 : 0]} aria-pressed={manuallyPaused}>
+            <button type="button" className={campaignStyles.slideshowToggle} onClick={() => setManuallyPaused(value => !value)} aria-label={controls[manuallyPaused ? 1 : 0]} aria-pressed={manuallyPaused}>
               {manuallyPaused ? <Play size={14}/> : <Pause size={14}/>}
-            </button>}
+            </button>
           </div>
         </div>
         <div className={campaignStyles.heroPhoto}>
