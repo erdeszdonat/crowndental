@@ -170,7 +170,9 @@
     },
     "lab": {
       "badge": "Our own dental lab",
-      "title": "The key to perfection: everything made in-house.",
+      "title": "A digital plan for a dental crown",
+      "planIntro": "In our laboratory, the dental technician shapes each crown to suit the teeth beside it. Explore the model to see how the highlighted molar fits into the dental arch.",
+      "featuresTitle": "What does our in-house lab offer?",
       "features": [
         "CAD/CAM digital design and manufacturing",
         "Production and fitting coordinated with the treatment plan",
@@ -178,7 +180,7 @@
         "No middleman surcharge — you save directly",
         "Premium materials: zirconia, porcelain, PEEK"
       ],
-      "learnMore": "Discover our lab"
+      "learnMore": "Explore digital design in our lab"
     },
     "services": {
       "label": "Featured treatments",
@@ -958,6 +960,8 @@
       "guideSlug": "clear-aligners-or-fixed-braces-adults"
     },
     "fogtechnikai-megoldasok": {
+      "planTitle": "How does a crown fit alongside the other teeth?",
+      "planIntro": "The digital model of the upper teeth highlights a planned molar crown. Look from above to see the grooves in its chewing surface, then turn to the side to compare its height with the neighbouring teeth.",
       "heroBadge": "The Engine Behind the Smiles",
       "heroTitle": "Our Own Dental Laboratory",
       "heroDesc": "In the same building as our dentists since 1994. Premium restorations without compromise — express denture repair in as little as 1 day!",

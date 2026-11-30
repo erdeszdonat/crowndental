@@ -182,11 +182,12 @@ function FAQSection() {
   );
 }
 
-export default function FogtechnikaClient({ imageUrl }: { imageUrl: string }) {
+export default function FogtechnikaClient({ imageUrl, children }: { imageUrl: string; children: React.ReactNode }) {
   return (
     <div className="crown-page bg-white min-h-screen selection:bg-slate-200 selection:text-slate-900">
       <main>
         <ServiceHero imageUrl={imageUrl} />
+        {children}
         <TeamHistorySection />
         <ProblemSolution />
         <ServicesSection />

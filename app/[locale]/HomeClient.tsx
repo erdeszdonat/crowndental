@@ -1,6 +1,7 @@
 'use client';
 
 import QuoteComparison from '@/components/QuoteComparison';
+import DigitalPlanViewer from '@/components/DigitalPlanViewer';
 import { quoteResultCopy } from '@/lib/quoteCopy';
 import type { QuoteResult } from '@/lib/quotePricing';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
@@ -14,7 +15,7 @@ import Image from 'next/image';
 import { sanityImageLoader } from '@/lib/sanityImage';
 import Link from 'next/link';
 
-import { MapPin, Award, Building2, Shield, Calendar, ArrowRight, CheckCircle2, Heart, Upload, Sparkles, User, FileText, Loader2, Download, ChevronDown, Wrench } from 'lucide-react';
+import { MapPin, Award, Building2, Shield, Calendar, ArrowRight, CheckCircle2, Heart, Upload, Sparkles, User, FileText, Loader2, Download, ChevronDown } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { getPreferredGreetingName } from '@/lib/names';
 import { clinicCopy } from '@/lib/clinicLocations';
@@ -29,14 +30,12 @@ import { Pause, Play } from 'lucide-react';
 export type HomeSanityImages = {
   hero: Record<'fokep' | 'fokep1' | 'fokep2', string> & { primas?: string };
   locations: Record<string, { name?: string; title?: string; address?: string; tag?: string; imageUrl?: string }>;
-  labImage: string;
   services: Record<string, string>;
 };
 
 const emptyHomeSanityImages: HomeSanityImages = {
   hero: { fokep: '', fokep1: '', fokep2: '' },
   locations: {},
-  labImage: '',
   services: {},
 };
 
@@ -858,33 +857,36 @@ function QuoteAnalyzerSection() {
 }
 
 // ─── Lab Showcase ─────────────────────────────────────────────────────────────
-function LabShowcase({ imageUrl }: { imageUrl: string }) {
+function LabShowcase() {
   const t = useTranslations('home.lab');
-  const locale = useLocale();
-  const p = locale === 'hu' ? '' : `/${locale}`;
-  // @ts-ignore
+  const locale = normalizeLocale(useLocale());
+  const prefix = locale === 'hu' ? '' : `/${locale}`;
   const features = t.raw('features') as string[];
+
   return (
-    <section className="py-28 bg-white border-t border-gray-100">
-      <div className="container mx-auto px-4">
-        <motion.div initial={{ opacity:0, y:40 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }} className="max-w-6xl mx-auto">
-          <div className="relative rounded-[2rem] overflow-hidden bg-gray-900 shadow-2xl">
-            <div className="grid lg:grid-cols-2 items-center">
-              <div className="relative h-[300px] lg:h-[500px]">
-                {imageUrl&&<img src={imageUrl} alt="Crown Dental lab" className="w-full h-full object-cover" loading="lazy"/>}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-gray-900/60 hidden lg:block"/>
-              </div>
-              <div className="p-8 md:p-12 lg:p-16">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-sky-500/20 rounded-full text-sky-400 text-sm font-bold mb-6"><Wrench className="w-4 h-4"/>{t('badge')}</div>
-                <h2 className="text-3xl md:text-4xl font-black text-white mb-6 leading-tight">{t('title')}</h2>
-                <ul className="space-y-4 mb-8">
-                  {features.map((item,i) => <li key={i} className="flex items-start gap-3 text-gray-300"><CheckCircle2 className="w-5 h-5 text-sky-400 flex-shrink-0 mt-0.5"/><span>{item}</span></li>)}
-                </ul>
-                <a href={`${p}/kezelesek/fogtechnikai-megoldasok`} className="inline-flex items-center gap-2 text-sky-400 font-bold hover:text-sky-300 transition-colors">{t('learnMore')}<ArrowRight className="w-4 h-4"/></a>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+    <section id="digitalis-terv" aria-labelledby="lab-plan-title" className="border-t border-[var(--crown-line)] bg-white">
+      <div className="crown-container grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-14">
+        <div className="lg:self-end">
+          <p className="crown-eyebrow">{t('badge')}</p>
+          <h2 id="lab-plan-title" className="text-4xl leading-tight">{t('title')}</h2>
+          <p className="crown-lead mt-4">{t('planIntro')}</p>
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+          <DigitalPlanViewer locale={locale} compact />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-2">
+          <Link prefetch={false} href={`${prefix}/kezelesek/fogtechnikai-megoldasok#digitalis-terv`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--crown-accent)] underline underline-offset-4">
+            {t('learnMore')} <ArrowRight aria-hidden="true" size={17} />
+          </Link>
+          <details className="mt-3 max-w-lg border-t border-[var(--crown-line)] pt-3 text-sm">
+            <summary className="cursor-pointer py-2 font-semibold">{t('featuresTitle')}</summary>
+            <ul className="mt-2 grid gap-2.5 text-[var(--crown-muted)]">
+              {features.map((feature) => (
+                <li key={feature} className="flex items-start gap-2"><CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />{feature}</li>
+              ))}
+            </ul>
+          </details>
+        </div>
       </div>
     </section>
   );
@@ -1004,7 +1006,7 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, vouch
         <SmileTreatmentsSection />
         <LocationSelector locations={sanityImages.locations} />
         <StatsSection />
-        <LabShowcase imageUrl={sanityImages.labImage} />
+        <LabShowcase />
         <QuoteAnalyzerSection />
         <GoogleReviewsCta />
         <CTASection />
