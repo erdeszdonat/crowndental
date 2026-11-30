@@ -185,3 +185,6 @@ main.crown-page > section:not(.crown-clinical-hero),
   .crown-site .crown-mobile-contact .crown-clinic-phones__name { font-size: .62rem; }
   .crown-mobile-contact > .crown-button { align-self: stretch; white-space: normal; text-align: center; }
 }
+
+.crown-mobile-contact[data-smile-bar] { grid-template-columns: 1fr; }
+.crown-mobile-contact[data-smile-bar] .crown-button { background: #171717; border-color: #171717; }

@@ -5,21 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { Cookie, X, Check, ShieldCheck, Settings, Info } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ensureGtag, isProductionSite, setAnalyticsConsent } from '@/lib/siteAnalytics';
+import { setAnalyticsConsent } from '@/lib/siteAnalytics';
 import { CONSENT_EVENT, CONSENT_STORAGE_KEY, createConsentRecord, parseStoredConsent, type ConsentPreferences, type StoredConsent } from '@/lib/cookieConsent';
 
-
-function applyGoogleConsent(settings: ConsentPreferences) {
-  if (typeof window === 'undefined') return;
-
-  if (!isProductionSite()) return;
-  ensureGtag()('consent', 'update', {
-    analytics_storage: settings.analytics ? 'granted' : 'denied',
-    ad_storage: settings.marketing ? 'granted' : 'denied',
-    ad_user_data: settings.marketing ? 'granted' : 'denied',
-    ad_personalization: settings.marketing ? 'granted' : 'denied',
-  });
-}
 
 export default function CookieBanner() {
   const t = useTranslations('cookie');
@@ -44,8 +32,6 @@ export default function CookieBanner() {
         setConsent(parsed.preferences);
         if (parsed.requiresDecision || !parsed.consent) {
           setIsVisible(true);
-        } else {
-          applyGoogleConsent(parsed.consent);
         }
       } catch {
         setIsVisible(true);
@@ -75,7 +61,6 @@ export default function CookieBanner() {
       // Private browsing or storage policies may prevent persistence; the
       // current page can still honour the explicit in-session decision.
     }
-    applyGoogleConsent(storedConsent);
     setAnalyticsConsent(storedConsent);
     window.dispatchEvent(new CustomEvent<StoredConsent>(CONSENT_EVENT, { detail: storedConsent }));
     setIsVisible(false);

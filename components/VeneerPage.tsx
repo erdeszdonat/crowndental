@@ -1,142 +1,128 @@
-import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { getTreatmentImages } from '@/lib/treatmentImages';
-import { getVeneerOffer, VENEERS } from '@/lib/veneers.mjs';
-import { getVeneerContent, getVeneerUi, type VeneerFaq, type VeneerSlug } from './VeneerContent';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { BookingForm } from '@/app/[locale]/idopont/BookingClient';
+import { GOOGLE_BUSINESS_URL } from '@/lib/seo';
+import { smileEditorial, type SmileImage } from '@/lib/smileEditorial';
 import { getVeneerLabels, normalizeVeneerLocale, veneerPath } from '@/lib/veneerI18n';
+import { getVeneerOffer, VENEERS } from '@/lib/veneers.mjs';
+import { hollywoodContent } from './HollywoodContent';
+import SmileCalculator from './SmileCalculator';
+import { getVeneerContent, getVeneerUi, type VeneerSlug } from './VeneerContent';
 import VeneerImage from './VeneerImage';
-import VeneerOffer from './VeneerOffer';
+import { VeneerUnitPrice } from './VeneerOffer';
 import VeneerSeo from './VeneerSeo';
+import styles from './smile.module.css';
 
-export function VeneerFaqSection({ faqs, locale = 'hu' }: { faqs: VeneerFaq[]; locale?: string }) {
-  const ui = getVeneerUi(locale);
-  return (
-    <section className="bg-gray-50 border-t border-gray-100" aria-labelledby="veneer-faq-title">
-      <div className="crown-container">
-        <div className="crown-section-heading"><h2 id="veneer-faq-title">{ui.faqTitle}</h2></div>
-        <div className="max-w-3xl mx-auto space-y-4">
-          {faqs.map((faq) => <details key={faq.question} className="bg-white rounded-2xl border border-gray-200 p-6">
-            <summary className="cursor-pointer font-bold text-lg text-slate-900">{faq.question}</summary>
-            <p className="pt-4 text-slate-600 leading-relaxed">{faq.answer}</p>
-          </details>)}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function VeneerHealthNote({ locale = 'hu' }: { locale?: string } = {}) {
-  const ui = getVeneerUi(locale);
-  return (
-    <div className="mt-8 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-600">
-      <p>{ui.healthNote}</p>
-      <p className="mt-3">{ui.healthSourcePrefix}{' '}<a href="https://www.mouthhealthy.org/all-topics-a-z/veneers" className="text-sky-700 underline underline-offset-4">{ui.healthSource}</a>.</p>
-    </div>
-  );
-}
-
-export default async function VeneerPage({ slug, locale = 'hu' }: { slug: VeneerSlug; locale?: string }) {
+export default function VeneerPage({ slug, locale = 'hu' }: { slug?: VeneerSlug; locale?: string }) {
   const language = normalizeVeneerLocale(locale);
-  const labels = getVeneerLabels(language);
+  const text = smileEditorial[language];
+  const copy = hollywoodContent[language];
   const ui = getVeneerUi(language);
-  const localizedPath = (path: string) => veneerPath(language, path);
-  const treatment = VENEERS[slug];
-  const content = getVeneerContent(slug, language);
+  const labels = getVeneerLabels(language);
+  const detail = slug ? getVeneerContent(slug, language) : null;
+  const path = slug ? VENEERS[slug].path : '/hollywood-mosoly';
+  const local = (route: string) => veneerPath(language, route);
   const now = new Date().toISOString();
-  const offer = getVeneerOffer(slug, now);
-  const images = await getTreatmentImages();
-  const directImage = images['direkt-hej'] || images['hollywood-mosoly'];
-  const imageUrl = (slug === 'direkt-hej' ? directImage : images[slug]) || images['esztetikai-fogaszat'] || images['fogfeherites'] || '';
-  const imageAlt = slug === 'direkt-hej' && directImage ? ui.beforeAfterAlt : '';
-  const faqs = content.faqs.map((faq, index) => slug === 'direkt-hej' && !offer.isPromotion && index === 2
-    ? { ...faq, answer: ui.expiredBookingAnswer }
-    : faq);
-  return (
-    <>
-      <VeneerSeo locale={language} slug={slug} name={content.h1} path={treatment.path} faqs={faqs} now={now} />
-      <main className="crown-page bg-white min-h-screen">
-        <section className="crown-clinical-hero" data-cta-location="veneer_hero">
-          <div className="crown-container">
-            <Link href={localizedPath('/kezelesek')} className="crown-back"><ArrowLeft size={16} aria-hidden="true" />{ui.back}</Link>
-            <div className="crown-hero-grid">
-              <div className="crown-hero-copy">
-                <p className="crown-eyebrow">{content.eyebrow}</p>
-                <h1>{content.h1}</h1>
-                <p className="crown-lead">{content.lead}</p>
-                <div className="crown-actions">
-                  <Link href={localizedPath(treatment.bookingHref)} className="crown-button">{ui.book}<ArrowUpRight size={19} aria-hidden="true" /></Link>
-                  <ClinicPhoneLinks tone="light" />
-                </div>
-              </div>
-              <div className="crown-hero-visual">
-                <div className="crown-hero-photo">{imageUrl && <VeneerImage src={imageUrl} alt={imageAlt} />}</div>
-                <div className="crown-price-note"><VeneerOffer locale={language} slug={slug} initialOffer={offer} compact /></div>
-              </div>
-            </div>
-          </div>
-        </section>
+  const direct = getVeneerOffer('direkt-hej', now);
+  const indirect = getVeneerOffer('indirekt-hej', now);
+  const faqs = detail?.faqs || copy.faqs;
+  const heroImage: SmileImage = !slug ? 'portrait' : slug === 'direkt-hej' ? 'natural' : 'ceramic';
+  const heading = !slug ? text.hollywood : slug === 'direkt-hej' ? text.direct : text.indirect;
+  const lead = !slug ? text.hollywoodLead : slug === 'direkt-hej' ? text.directLead : text.indirectLead;
+  const isDirect = slug === 'direkt-hej';
+  const processImage = isDirect ? 'shade' : 'atelier';
+  const material = slug === 'direkt-hej' ? copy.directTitle : copy.indirectTitle;
+  const steps = detail?.steps || copy.steps.map(step => ({ title: step.title, body: step.text }));
 
-        <section aria-labelledby="veneer-intro-title">
-          <div className="crown-container max-w-4xl">
-            <div className="crown-section-heading"><h2 id="veneer-intro-title">{content.introTitle}</h2></div>
-            <p className="text-lg leading-relaxed text-slate-600">{content.intro}</p>
-            <VeneerHealthNote locale={language} />
+  return <>
+    <VeneerSeo name={detail?.h1 || copy.heading} path={path} faqs={faqs} slug={slug} locale={language} now={now} />
+    <main className={styles.page}>
+      <section className={styles.hero} aria-labelledby="smile-title" data-cta-location="landing_hero">
+        <div className={styles.heroCopy}>
+          <p className={styles.kicker}>{slug ? material : 'Hollywood Smile'} <span aria-hidden="true"> / </span> {language === 'sk' ? 'Ostrihom' : 'Esztergom'}</p>
+          <h1 id="smile-title">{heading}</h1>
+          <p className={styles.lead}>{lead}</p>
+          <div className={styles.heroPrices}>
+            {(['direkt-hej', 'indirekt-hej'] as const).filter(key => !slug || slug === key).map(key =>
+              <div className={styles.unit} key={key}><p>{key === 'direkt-hej' ? labels.directShortName : labels.indirectShortName}</p>
+                <VeneerUnitPrice slug={key} initialOffer={key === 'direkt-hej' ? direct : indirect} locale={language} /></div>)}
           </div>
-        </section>
-
-        <section className="bg-gray-50 border-y border-gray-100" aria-labelledby="veneer-considerations-title">
-          <div className="crown-container">
-            <div className="crown-section-heading"><h2 id="veneer-considerations-title">{content.considerationsTitle}</h2></div>
-            <div className="crown-cards-grid">
-              {content.considerations.map((item) => <div key={item.title} className="p-8 bg-white rounded-3xl border border-gray-100">
-                <h3 className="text-xl text-slate-900 mb-4">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{item.body}</p>
-              </div>)}
-            </div>
+          <div className={styles.actions}>
+            <a className={styles.button} href="#konzultacio" data-booking-cta="true">{ui.book}<ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a className={styles.textLink} href="#arak">{text.calcLink}<ArrowRight size={15} aria-hidden="true" /></a>
           </div>
-        </section>
+          <p className={styles.trust}>{text.trust}</p>
+        </div>
+        <div className={styles.heroPhoto}><VeneerImage image={heroImage} alt={text.image[heroImage]} hero /></div>
+      </section>
 
-        <section aria-labelledby="veneer-process-title">
-          <div className="crown-container">
-            <div className="crown-section-heading"><p className="crown-eyebrow">{ui.processEyebrow}</p><h2 id="veneer-process-title">{ui.processTitle}</h2></div>
-            <ol className="max-w-4xl mx-auto space-y-5">
-              {content.steps.map((step, index) => <li key={step.title} className="flex gap-5 rounded-2xl border border-gray-200 p-6 md:p-8">
-                <span className="text-2xl font-bold text-sky-700" aria-hidden="true">{index + 1}.</span>
-                <div><h3 className="text-xl mb-2">{step.title}</h3><p className="text-slate-600 leading-relaxed">{step.body}</p></div>
-              </li>)}
-            </ol>
-            <p className="max-w-4xl mx-auto mt-5 text-sm text-slate-600 leading-relaxed">{ui.processNote}{' '}<a className="text-sky-700 underline underline-offset-4" href="https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-treatments/">{ui.processSource}</a>.</p>
+      {!slug && <section className={styles.section} aria-labelledby="styles-title"><div className={styles.inner}>
+        <h2 className={styles.sectionTitle} id="styles-title">{text.styles}</h2>
+        <p className={styles.intro}>{text.inspiration}</p>
+        <div className={styles.gallery}>{([
+          ['natural', text.natural, text.naturalDetail], ['bright', text.bright, text.brightDetail],
+        ] as const).map(([image, title, description]) => <figure key={image}>
+          <div className={styles.galleryPhoto}><VeneerImage image={image} alt={text.image[image]} /></div>
+          <figcaption><h3>{title}</h3><p>{description}</p></figcaption>
+        </figure>)}</div>
+      </div></section>}
+
+      <SmileCalculator bookLabel={ui.book} locale={language} initialType={slug || 'direkt-hej'} direct={direct} indirect={indirect} />
+
+      <section className={styles.section} id="ajanlatok" aria-labelledby="offers-title"><div className={styles.inner}>
+        <h2 className={styles.sectionTitle} id="offers-title">{detail?.introTitle || copy.offerTitle}</h2>
+        <p className={styles.intro}>{detail?.intro || copy.offerIntro}</p>
+        {!slug ? <div className={styles.comparison}>{([
+          ['direkt-hej', 'shade', copy.directTitle, copy.directText], ['indirekt-hej', 'ceramic', copy.indirectTitle, copy.indirectText],
+        ] as const).map(([type, image, title, description]) => <article key={type}>
+          <div className={styles.optionPhoto}><VeneerImage image={image} alt={text.image[image]} /></div>
+          <h3>{title}</h3><p>{description}</p>
+          <Link className={styles.textLink} href={local(VENEERS[type].path)} aria-label={`${copy.details} – ${title}`}>{copy.details}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </article>)}</div> : <div className={styles.detailLayout}>
+          <div className={styles.detailPhoto}><VeneerImage image="bright" alt={text.image.bright} /></div>
+          <div className={styles.considerations}>
+          {detail?.considerations.map(item => <div key={item.title}><h3>{item.title}</h3><p>{item.body}</p></div>)}
           </div>
-        </section>
+        </div>}
+      </div></section>
 
-        <section id="arak" className="bg-gray-50 border-y border-gray-100" aria-labelledby="veneer-price-title" data-cta-location="veneer_price">
-          <div className="crown-container">
-            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto items-start">
-              <div><p className="crown-eyebrow">{ui.priceEyebrow}</p><h2 id="veneer-price-title" className="text-3xl mb-4">{slug === 'direkt-hej' ? ui.directPriceTitle : ui.indirectPriceTitle}</h2>
-                <p className="text-slate-600 leading-relaxed">{ui.priceNote}</p>
-                <p className="mt-4 text-slate-600 leading-relaxed">{ui.locationNote}</p>
-              </div>
-              <div className="crown-booking-panel"><VeneerOffer locale={language} slug={slug} initialOffer={offer} />
-                <div className="crown-actions"><Link href={localizedPath(treatment.bookingHref)} className="crown-button">{slug === 'direkt-hej' ? ui.directBook : ui.indirectBook}<ArrowUpRight size={18} aria-hidden="true" /></Link></div>
-              </div>
-            </div>
-          </div>
-        </section>
+      <section className={styles.lab} aria-labelledby="lab-title">
+        <div className={styles.labPhoto}><VeneerImage image={processImage} alt={text.image[processImage]} /></div>
+        <div className={styles.labCopy}><h2 id="lab-title" className={styles.sectionTitle}>{isDirect ? text.shadeTitle : text.lab}</h2>
+          <p>{isDirect ? text.shadeBody : text.labBody}</p>
+          <div className={styles.labLinks}>{!isDirect && <Link className={styles.textLink} href={local('/kezelesek/fogtechnikai-megoldasok')}>{text.labLink}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
+          <Link className={styles.textLink} href={local('/kollegaink#dentist')}>{text.team}<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+        </div>
+      </section>
 
-        <VeneerFaqSection locale={language} faqs={faqs} />
+      <section className={styles.section} aria-labelledby="process-title"><div className={styles.inner}>
+        <h2 className={styles.sectionTitle} id="process-title">{detail ? ui.processTitle : copy.processTitle}</h2>
+        <ol className={styles.steps}>{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+        <a href={GOOGLE_BUSINESS_URL} className={styles.textLink} target="_blank" rel="noopener noreferrer">{text.reviews}<ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div></section>
 
-        <section aria-labelledby="veneer-related-title">
-          <div className="crown-container">
-            <div className="crown-section-heading"><h2 id="veneer-related-title">{content.otherTitle}</h2><p className="crown-lead">{content.otherDescription}</p></div>
-            <div className="crown-actions justify-center">
-              <Link href={localizedPath(VENEERS[content.otherSlug].path)} className="crown-button">{content.otherSlug === 'direkt-hej' ? labels.directName : labels.indirectName}<ArrowUpRight size={18} aria-hidden="true" /></Link>
-              <Link href={localizedPath('/hollywood-mosoly')} className="crown-button crown-button-secondary">{ui.comparison}</Link>
-              <Link href={localizedPath('/kezelesek/esztetikai-fogaszat')} className="crown-button crown-button-secondary">{ui.aesthetic}</Link>
-            </div>
-          </div>
-        </section>
-      </main>
-    </>
-  );
+      <section className={styles.booking} aria-labelledby="booking-title" data-cta-location="landing_form"><div className={styles.bookingGrid}>
+        <div><p className={styles.kicker}>{slug ? material : 'Hollywood Smile'}</p>
+          <h2 className={styles.sectionTitle} id="booking-title">{copy.bookingTitle}</h2>
+          <p className={styles.intro}>{copy.reassurance}</p>
+          <Link href={local('/kapcsolat')} className={styles.textLink}>{copy.directions}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <div className={styles.form} id="konzultacio" tabIndex={-1}><BookingForm directOffer={direct} initialTreatmentSlug={slug || 'hollywood-mosoly'} /></div>
+      </div></section>
+
+      <section className={styles.section} aria-labelledby="faq-title"><div className={styles.inner}>
+        <h2 className={styles.sectionTitle} id="faq-title">{slug ? ui.faqTitle : copy.faqTitle}</h2>
+        <div className={styles.faq}>{faqs.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+          <details><summary>{text.prep}</summary><p>{ui.healthNote}</p>
+            <a className={styles.textLink} href="https://www.mouthhealthy.org/all-topics-a-z/veneers">{ui.healthSource}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          </details>
+        </div>
+        <div className={styles.related}>
+          {slug && detail && <><Link className={styles.textLink} href={local('/hollywood-mosoly')}>{ui.comparison}<ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className={styles.textLink} href={local(VENEERS[detail.otherSlug].path)}>{slug === 'direkt-hej' ? copy.indirectTitle : copy.directTitle}<ArrowRight size={16} aria-hidden="true" /></Link></>}
+          <Link className={styles.textLink} href={local('/kezelesek#arlista')}>{ui.treatments}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      </div></section>
+    </main>
+  </>;
 }

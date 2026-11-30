@@ -41,3 +41,25 @@ Never put patient identifiers or contact details into UTM parameters. Tags are l
 Run `node --test tests/admin-analytics.test.mjs tests/site-analytics.test.mjs tests/appointment-confirmation.test.mjs tests/admin-session.test.mjs tests/admin-lists.test.mjs tests/staff-security.test.mjs` and a production Next build.
 
 The database aggregate was additionally tested inside a rolled-back transaction: Budapest DST day boundaries, two requests from one visitor, processed vs special status, and correctly ordered form steps. No test appointments or sessions remain. Browser checks covered previous month, a single custom day, a custom nine-day range, CSV download, and a 390px mobile viewport with no document overflow. Local UI verification used aggregate-only fixtures, never a production authentication bypass; all preview-only routes and fixtures were removed before release.
+
+## December campaign measurement
+
+The private event store records calculator use and voucher interactions after analytics consent. For these interactions, `event` is `engagement`, `engagement_ms` is zero and `placement` is an allowlisted stage. The following read-only query returns distinct sessions for each stage in the last seven days.
+
+```sql
+select placement, count(distinct session_id) as sessions
+from public.site_analytics_events
+where created_at >= now() - interval '7 days'
+  and event = 'engagement'
+  and placement in (
+    'calculator_use', 'voucher_ribbon', 'voucher_feature', 'voucher_confirmation',
+    'voucher_menu', 'voucher_form_start', 'voucher_pay_attempt', 'voucher_pay_error',
+    'voucher_checkout', 'voucher_paid'
+  )
+group by placement
+order by placement;
+```
+
+A form start requires an edit or amount selection. The payment attempt follows native form validation. Checkout counts successful redirects to Stripe. A paid return requires server confirmation and an analytics consented browser return. Verify actual revenue separately against issued non-refunded live orders. Abandonment, blockers and missing consent can prevent browser measurement.
+
+Vendor scripts run in an opaque sandbox with a blank referrer and no access to form fields or the parent page address. GA receives broad page categories and consented voucher purchase values. Only a visit to the homepage with marketing consent initializes the brand advertising tags. Private attribution continues to use allowlisted pages and the existing protected campaign report.

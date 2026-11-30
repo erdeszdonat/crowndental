@@ -453,7 +453,6 @@
     "veneerPricesTitle": "Fogászati héjak – Hollywood smile",
     "veneerComparison": "Direkt vagy indirekt héj? A lehetőségek összehasonlítása.",
     "veneerPriceNote": "A végleges kezelési tervet és az esetleg szükséges további ellátás költségét konzultáción egyeztetjük.",
-    "veneerBeforeAfterAlt": "Mosoly a direkt héjkezelés előtt és után – Hollywood smile",
     "cards": [
       { "id": "fogszabalyozas", "title": "Fogszabályozás", "description": "Rögzített és kivehető készülékek gyerekeknek és felnőtteknek." },
       { "id": "allapotfelmeres", "title": "Állapotfelmérés", "description": "Részletes konzultáció, panoráma röntgen és személyre szabott kezelési terv." },

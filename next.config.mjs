@@ -108,6 +108,12 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: publicSecurityHeaders },
+      { source: '/measurement/relay.html', headers: [
+        { key: 'Content-Security-Policy', value: publicContentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      ] },
       // Next.js applies the last matching value for an identical header key.
       { source: '/studio/:path*', headers: studioSecurityHeaders },
     ];

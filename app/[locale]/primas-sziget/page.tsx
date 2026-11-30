@@ -33,7 +33,7 @@ const sectionTitle = 'text-3xl font-black leading-tight tracking-tight sm:text-4
 const eyebrow = 'mb-4 text-xs font-bold uppercase tracking-[0.18em] text-sky-700';
 
 function imageUrl(url: string, width: number) {
-  return `${url}?auto=format&w=${width}&q=75`;
+  return url.startsWith('/') ? url : `${url}?auto=format&w=${width}&q=75`;
 }
 
 async function getPrimasClinicImage(): Promise<string | undefined> {
@@ -53,7 +53,7 @@ export default async function PrimasSzigetPage({ params }: Props) {
   const content = primasPageContent[locale];
   const prefix = localePrefix(locale);
   const clinic = CLINIC_LOCATIONS[1];
-  const heroImage = clinicImage || images['esztetikai-fogaszat'];
+  const heroImage = clinicImage;
   const labImage = images.fokep1;
   const veneerCards = [{ slug: 'direkt-hej' as const, title: copy.direct }, { slug: 'indirekt-hej' as const, title: copy.indirect }];
 

@@ -47,13 +47,13 @@ test('receipt endpoint releases only an issued, non-refunded voucher amount and 
 
 test('return measurement waits for the webhook and records the confirmed purchase once despite a reload', async () => {
   let stored = receipt, hasConsent = false;
-  const timers = [], events = [], calls = [];
+  const timers = [], events = [], calls = [], stages = [];
   const window = {
     setTimeout: callback => timers.push(callback), clearTimeout() {}, addEventListener() {}, removeEventListener() {},
     sessionStorage: { getItem: () => stored, removeItem: () => { stored = null; } },
   };
   const { startVoucherReturnMeasurement: start } = load('../lib/vouchers/returnMeasurement.ts', {
-    require: () => ({ canMeasure: () => hasConsent, trackVoucherEvent: (...args) => { events.push(args); return true; } }),
+    require: () => ({ canMeasure: () => hasConsent, trackFunnelStage: stage => stages.push(stage), trackVoucherEvent: (...args) => { events.push(args); return true; } }),
     window, fetch: async (url, options) => {
       calls.push([url, JSON.parse(options.body)]);
       return calls.length === 1 ? new Response(null, { status: 202 }) : Response.json({ value: 30000, transaction: 'a'.repeat(32) });
@@ -71,4 +71,5 @@ test('return measurement waits for the webhook and records the confirmed purchas
   start()(); await settle();
   assert.equal(calls.length, 2);
   assert.equal(stored, null);
+  assert.deepEqual(stages, ['voucher_paid']);
 });

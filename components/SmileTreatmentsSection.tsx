@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import VeneerImage from './VeneerImage';
+import styles from './HomeCampaigns.module.css';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { normalizeVeneerLocale, veneerPath, type VeneerLocale } from '@/lib/veneerI18n';
@@ -13,6 +15,8 @@ type SmileCopy = {
   intro: string;
   cards: Record<(typeof treatmentPaths)[number], { title: string; description: string; linkLabel: string }>;
 };
+
+const cardImages = { '/hollywood-mosoly': 'portrait', '/kezelesek/direkt-hej': 'natural', '/kezelesek/indirekt-hej': 'ceramic' } as const;
 
 const copyByLocale: Record<VeneerLocale, SmileCopy> = {
   hu: {
@@ -122,6 +126,7 @@ export default function SmileTreatmentsSection() {
             const card = copy.cards[path];
             return (
               <Link key={path} href={veneerPath(locale, path)} prefetch={false} className="crown-treatment-card">
+                <div className={styles.smileCardImage}><VeneerImage image={cardImages[path]} alt="" /></div>
                 <div className="crown-treatment-body">
                   <h3>{card.title}</h3>
                   <p>{card.description}</p>

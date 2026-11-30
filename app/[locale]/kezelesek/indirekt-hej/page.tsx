@@ -9,7 +9,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const content = getVeneerContent('indirekt-hej', locale);
-  return veneerMetadata(content.title, content.description, VENEERS['indirekt-hej'].path, locale);
+  return veneerMetadata(content.description, VENEERS['indirekt-hej'].path, locale);
 }
 
 export default async function Page({ params }: Props) {

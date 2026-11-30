@@ -3,7 +3,6 @@ import type { VeneerLocale } from '@/lib/veneerI18n';
 type HollywoodCopy = {
   title: string; description: string; eyebrow: string; heading: string; accent: string; lead: string;
   cta: string; secondaryCta: string; reassurance: string; facts: string[];
-  imageAlt: string; imageTitle: string; imageNote: string;
   offerEyebrow: string; offerTitle: string; offerIntro: string; directTitle: string; indirectTitle: string;
   directText: string; indirectText: string; directFeatures: string[]; indirectFeatures: string[];
   offerCta: string; details: string; costNote: string;
@@ -15,15 +14,13 @@ type HollywoodCopy = {
 export const hollywoodContent: Record<VeneerLocale, HollywoodCopy> = {
   hu: {
     title: 'Hollywoodi mosoly árak Esztergomban | Crown Dental',
-    description: 'Hollywood smile Esztergomban: direkt kompozit és porcelán héj összehasonlítása, fogankénti árak és költségpéldák 4, 6, 8 vagy 10 fogra. Saját fogtechnikai labor.',
+    description: 'Számolja ki a direkt és porcelán héjak árát, nézze meg a kétféle mosolystílust, és kérjen konzultációt Esztergomban. Kerámia héjak saját fogtechnikai laborból.',
     eyebrow: 'Hollywood smile · Crown Dental · Esztergom',
     heading: 'Hollywoodi mosoly.', accent: 'Önre tervezve.',
     lead: 'Természetesebb forma vagy ragyogóbb összhatás? Tervezzük meg együtt az Ön hollywoodi mosolyát – direkt kompozit vagy saját laborunkban készülő porcelán héjakkal.',
     cta: 'Mosolytervezési konzultációt kérek', secondaryCta: 'Megnézem a lehetőségeket',
     reassurance: 'Az időpontkérést követően kollégánk egyezteti Önnel a részleteket.',
     facts: ['Személyre szabott mosolyterv', 'Porcelán héjak saját laborból', 'Előre egyeztetett költségek'],
-    imageAlt: 'Hollywood smile – mosoly a kezelés előtt és után, Crown Dental Esztergom',
-    imageTitle: 'Előtte és utána', imageNote: 'A képen egy kezelési eredmény látható. Az elérhető változás egyénenként eltér.',
     offerEyebrow: 'Két lehetőség. Egy személyes döntés.', offerTitle: 'Melyik héj illik az Ön mosolyához?',
     offerIntro: 'Nem kell előre eldöntenie. Ismerje meg a két kezelést, a konzultáción pedig a fogai állapota és az elképzelései alapján választunk.',
     directTitle: 'Direkt kompozit héj', indirectTitle: 'Indirekt porcelán héj',
@@ -45,7 +42,7 @@ export const hollywoodContent: Record<VeneerLocale, HollywoodCopy> = {
     next: ['Megkapjuk a kérését és felvesszük Önnel a kapcsolatot.', 'Egyeztetjük, majd visszaigazoljuk a rendelkezésre álló időpontot.', 'A konzultáción személyre szabott kezelési javaslatot beszélünk át.'],
     phoneLabel: 'Inkább telefonon egyeztetne?', directions: 'Megközelítés és elérhetőségek', faqTitle: 'Kérdések a hollywoodi mosolyról',
     faqs: [
-      { question: 'Mi az a Hollywood smile, vagy hollywoodi mosoly?', answer: 'A Hollywood smile – amelyet „hollywoody mosoly” néven is keresnek – a személyre tervezett, harmonikus mosoly megnevezése. Nem egyetlen anyag vagy kötelező csomag: a kívánt megjelenéshez direkt kompozit vagy indirekt porcelán héj is szóba kerülhet.' },
+      { question: 'Mi az a Hollywood smile, vagy hollywoodi mosoly?', answer: 'A Hollywood smile személyre tervezett, harmonikus mosolyt jelent. Nem egyetlen anyag vagy kötelező csomag: a kívánt megjelenéshez direkt kompozit vagy indirekt porcelán héj is szóba kerülhet.' },
       { question: 'El kell döntenem előre, melyik héjat szeretném?', answer: 'Nem. Az időpontkérésnél választhat Hollywood smile konzultációt. A fogorvos a fogai, az ínye és a harapása vizsgálata után, az elképzeléseivel együtt mérlegeli a lehetőségeket.' },
       { question: 'Hány fogra van szükség, és mennyi lesz a teljes ár?', answer: 'Nincs mindenkire érvényes fogszám. A fogankénti árak az ajánlatoknál láthatók; az érintett fogak számát és az esetleges előzetes kezeléseket a konzultáción pontosítjuk, így kap személyes költségtervet.' },
       { question: 'Minden esetben a héj a megfelelő megoldás?', answer: 'Nem feltétlenül. A vizsgálaton más lehetőségekről, például fogfehérítésről vagy fogszabályozásról is beszélhetünk. A héjak karbantartást, később javítást vagy cserét igényelhetnek. A szükséges fogelőkészítést és annak következményeit a kezelés előtt egyeztetjük.' },
@@ -54,15 +51,13 @@ export const hollywoodContent: Record<VeneerLocale, HollywoodCopy> = {
   },
   en: {
     title: 'Hollywood smile prices in Esztergom | Crown Dental',
-    description: 'Compare composite and in-house porcelain veneers in Esztergom, Hungary. Hollywood smile prices per tooth and cost examples for 4, 6, 8 or 10 teeth.',
+    description: 'Compare smile styles and calculate the cost of composite or porcelain veneers. Request a smile design consultation in Esztergom, Hungary. In-house dental laboratory.',
     eyebrow: 'Hollywood smile · Crown Dental · Esztergom',
     heading: 'Hollywood smile.', accent: 'Designed around you.',
     lead: 'A more natural shape or a brighter overall look? Let’s plan your Hollywood smile together, with direct composite veneers or porcelain veneers made in our own laboratory.',
     cta: 'Request a smile consultation', secondaryCta: 'Explore the options',
     reassurance: 'Our team will contact you to arrange the details after your request.',
     facts: ['An individual smile plan', 'Porcelain veneers from our own lab', 'Costs agreed before treatment'],
-    imageAlt: 'Hollywood smile before and after treatment at Crown Dental in Esztergom',
-    imageTitle: 'Before and after', imageNote: 'This photograph shows one treatment result. Individual outcomes vary.',
     offerEyebrow: 'Two options. One personal decision.', offerTitle: 'Which veneers suit your smile?',
     offerIntro: 'You do not need to decide in advance. Explore both treatments; at your consultation we will consider your teeth and your preferences together.',
     directTitle: 'Direct composite veneers', indirectTitle: 'Indirect porcelain veneers',
@@ -93,15 +88,13 @@ export const hollywoodContent: Record<VeneerLocale, HollywoodCopy> = {
   },
   de: {
     title: 'Hollywood Smile: Preise in Esztergom | Crown Dental',
-    description: 'Komposit- und Keramik-Veneers aus eigenem Labor in Esztergom, Ungarn. Hollywood-Smile-Preise pro Zahn und Kostenbeispiele für 4, 6, 8 oder 10 Zähne im Vergleich.',
+    description: 'Vergleichen Sie zwei Smile-Design-Stile und berechnen Sie die Kosten für Komposit- oder Keramik-Veneers. Beratung in Esztergom, Ungarn, mit eigenem Dentallabor.',
     eyebrow: 'Hollywood Smile · Crown Dental · Esztergom',
     heading: 'Hollywood Smile.', accent: 'Individuell geplant.',
     lead: 'Eine natürlichere Form oder ein strahlenderes Gesamtbild? Gemeinsam planen wir Ihr Hollywood Smile – mit direkten Komposit-Veneers oder Keramik-Veneers aus unserem eigenen Labor.',
     cta: 'Smile-Design-Beratung anfragen', secondaryCta: 'Möglichkeiten ansehen',
     reassurance: 'Nach Ihrer Anfrage meldet sich unser Team, um die Einzelheiten mit Ihnen abzustimmen.',
     facts: ['Individuelle Planung Ihres Lächelns', 'Keramik-Veneers aus eigenem Labor', 'Vorab abgestimmte Kosten'],
-    imageAlt: 'Hollywood Smile vor und nach der Behandlung bei Crown Dental in Esztergom',
-    imageTitle: 'Vorher und nachher', imageNote: 'Das Foto zeigt ein Behandlungsergebnis. Individuelle Ergebnisse können abweichen.',
     offerEyebrow: 'Zwei Möglichkeiten. Ihre persönliche Entscheidung.', offerTitle: 'Welche Veneers passen zu Ihrem Lächeln?',
     offerIntro: 'Sie müssen sich nicht vorab entscheiden. Lernen Sie beide Behandlungen kennen. Bei der Beratung berücksichtigen wir Ihre Zahnsituation und Ihre Wünsche.',
     directTitle: 'Direkte Komposit-Veneers', indirectTitle: 'Indirekte Keramik-Veneers',
@@ -132,15 +125,13 @@ export const hollywoodContent: Record<VeneerLocale, HollywoodCopy> = {
   },
   sk: {
     title: 'Hollywood smile: ceny v Ostrihome | Crown Dental',
-    description: 'Porovnajte kompozitné a keramické fazety z vlastného laboratória v Ostrihome. Ceny hollywoodskeho úsmevu za zub a príklady nákladov na 4, 6, 8 alebo 10 zubov.',
+    description: 'Porovnajte dva štýly úsmevu a vypočítajte si cenu kompozitných alebo keramických faziet. Požiadajte o konzultáciu v Ostrihome. Vlastné zubné laboratórium.',
     eyebrow: 'Hollywood smile · Crown Dental · Ostrihom',
     heading: 'Hollywood smile.', accent: 'Navrhnutý pre vás.',
     lead: 'Prirodzenejší tvar alebo žiarivejší celkový vzhľad? Naplánujme váš hollywoodsky úsmev spoločne – s priamymi kompozitnými fazetami alebo keramickými fazetami z nášho vlastného laboratória.',
     cta: 'Chcem konzultáciu o úsmeve', secondaryCta: 'Pozrieť možnosti',
     reassurance: 'Po odoslaní žiadosti vás náš tím kontaktuje a dohodne podrobnosti.',
     facts: ['Individuálny návrh úsmevu', 'Keramické fazety z vlastného laboratória', 'Vopred dohodnuté náklady'],
-    imageAlt: 'Hollywood smile pred ošetrením a po ňom v Crown Dental v Ostrihome',
-    imageTitle: 'Pred ošetrením a po ňom', imageNote: 'Fotografia zobrazuje jeden výsledok ošetrenia. Výsledky sa u jednotlivých pacientov líšia.',
     offerEyebrow: 'Dve možnosti. Vaše osobné rozhodnutie.', offerTitle: 'Ktoré fazety sa hodia k vášmu úsmevu?',
     offerIntro: 'Nemusíte sa rozhodnúť vopred. Spoznajte obe ošetrenia; pri konzultácii zohľadníme stav vašich zubov aj vaše predstavy.',
     directTitle: 'Priame kompozitné fazety', indirectTitle: 'Nepriame keramické fazety',
