@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Script from 'next/script';
-import { ANALYTICS_READY_EVENT, GOOGLE_TAG_ID, ensureGtag, isProductionSite, setAnalyticsConsent } from '@/lib/siteAnalytics';
+import { usePathname } from 'next/navigation';
+import { ANALYTICS_READY_EVENT, GOOGLE_TAG_ID, canMeasure, ensureGtag, externalPage, measurementPage, isProductionSite, setAnalyticsConsent } from '@/lib/siteAnalytics';
 import {
   CONSENT_EVENT,
   CONSENT_STORAGE_KEY,
@@ -12,23 +12,25 @@ import {
 } from '@/lib/cookieConsent';
 
 type GtagFunction = (...args: unknown[]) => void;
-type FbqFunction = (...args: unknown[]) => void;
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: GtagFunction;
-    fbq?: FbqFunction;
     'ga-disable-G-9BS3P1DC4T'?: boolean;
   }
 }
 
-const GOOGLE_ADS_ID = 'AW-16510822421';
 
 export default function ConsentScripts() {
   const [consent, setConsent] = useState<StoredConsent | null>(null);
   const [resolved, setResolved] = useState(false);
-  const configuredGoogle = useRef({ analytics: false, marketing: false });
+  const frame = useRef<HTMLIFrameElement>(null);
+  const pathname = usePathname();
+  const page = measurementPage(pathname);
+  const analytics = Boolean(consent?.analytics);
+  const marketing = Boolean(consent?.marketing && page === 'home');
+  const production = isProductionSite();
 
   useEffect(() => {
     let consentEventReceived = false;
@@ -66,53 +68,42 @@ export default function ConsentScripts() {
   useEffect(() => {
     if (!resolved) return;
     setAnalyticsConsent(consent);
-    if (!isProductionSite()) return;
+    if (production && consent?.analytics) window.dispatchEvent(new Event(ANALYTICS_READY_EVENT));
+  }, [consent, resolved, production]);
 
-    const gtag = ensureGtag();
-    gtag('consent', 'update', {
-      analytics_storage: consent?.analytics ? 'granted' : 'denied',
-      ad_storage: consent?.marketing ? 'granted' : 'denied',
-      ad_user_data: consent?.marketing ? 'granted' : 'denied',
-      ad_personalization: consent?.marketing ? 'granted' : 'denied',
+  // Browser-enforced isolation keeps automatic tag collection away from medical
+  // content, form values, actual page titles and referrers on every navigation.
+  const flush = () => {
+    const target = frame.current;
+    if (!target?.contentWindow || target.dataset.ready !== 'true' || !canMeasure()) return;
+    for (const command of window.dataLayer?.splice(0) ?? []) {
+      const [verb, event, parameters] = Array.from(command as ArrayLike<unknown>);
+      if (verb === 'event') target.contentWindow.postMessage({ type: 'event', event, parameters }, '*');
+    }
+  };
+  useEffect(() => {
+    window.addEventListener('crown-measurement-command', flush);
+    return () => window.removeEventListener('crown-measurement-command', flush);
+  }, []);
+  useEffect(() => {
+    if (!analytics || !production) return;
+    const category = externalPage(page);
+    ensureGtag()('event', 'page_view', {
+      send_to: GOOGLE_TAG_ID,
+      page_title: category,
+      page_location: window.location.origin + '/' + category,
+      page_referrer: '',
     });
+  }, [analytics, production, page, pathname]);
 
-    if (consent?.analytics && !configuredGoogle.current.analytics) {
-      gtag('js', new Date());
-      gtag('config', GOOGLE_TAG_ID);
-      configuredGoogle.current.analytics = true;
-    }
-
-    if (consent?.marketing && !configuredGoogle.current.marketing) {
-      gtag('js', new Date());
-      gtag('config', GOOGLE_ADS_ID);
-      configuredGoogle.current.marketing = true;
-    }
-
-    if (window.fbq) {
-      window.fbq('consent', consent?.marketing ? 'grant' : 'revoke');
-      if (consent?.marketing) window.fbq('track', 'PageView');
-    }
-    if (consent?.analytics) window.dispatchEvent(new Event(ANALYTICS_READY_EVENT));
-  }, [consent, resolved]);
-
-  if (!consent || !isProductionSite()) return null;
-
-  const googleEnabled = consent.analytics || consent.marketing;
-
-  return (
-    <>
-      {googleEnabled && (
-        <Script
-          id="crown-google-tag"
-          src={`https://www.googletagmanager.com/gtag/js?id=${consent.analytics ? GOOGLE_TAG_ID : GOOGLE_ADS_ID}`}
-          strategy="afterInteractive"
-        />
-      )}
-      {consent.marketing && (
-        <Script id="crown-meta-pixel" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1245020569792754');fbq('consent','grant');fbq('track','PageView');`}
-        </Script>
-      )}
-    </>
-  );
+  if (!production || !resolved || (!analytics && !marketing)) return null;
+  return <iframe key={String(analytics) + String(marketing)} ref={frame}
+    title="Crown Dental" hidden aria-hidden="true" tabIndex={-1}
+    sandbox="allow-scripts" referrerPolicy="no-referrer" src="/measurement/relay.html"
+    onLoad={event => {
+      const target = event.currentTarget;
+      target.contentWindow?.postMessage({ type: 'configure', analytics, marketing }, '*');
+      target.dataset.ready = 'true';
+      flush();
+    }} />;
 }

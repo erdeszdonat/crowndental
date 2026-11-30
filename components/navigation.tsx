@@ -3,6 +3,7 @@
 import { isVoucherLocale, voucherShopNames, voucherShopPath } from '@/lib/vouchers/storefront';
 import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
 import { bookingHref } from '@/lib/bookingTreatment';
+import { isSmileLanding } from '@/lib/smileConsultation';
 import { isNfcCardPath } from '@/lib/nfcCards';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import React, { useState, useEffect, useId, useRef } from 'react';
@@ -281,7 +282,8 @@ export default function Navigation() {
   // Locale-függő prefix az URL-ekhez
   const prefix = locale === 'hu' ? '' : `/${locale}`;
   const homeHref = prefix || '/';
-  const isNfc = isNfcCardPath(pathname);
+  const hasLocalBooking = isNfcCardPath(pathname) || isSmileLanding(pathname);
+  const bookingInProgress = /^\/(?:hu\/|en\/|de\/|sk\/)?idopont\/?$/.test(pathname);
 
   const navLinks = [
     { name: t('home'), href: homeHref },
@@ -344,8 +346,8 @@ export default function Navigation() {
 
           {/* Időpontfoglalás gomb */}
           <a
-            href={isNfc ? '#konzultacio' : bookingHref(prefix, pathname)}
-              data-booking-cta={isNfc ? 'true' : undefined}
+            href={hasLocalBooking ? '#konzultacio' : bookingHref(prefix, pathname)}
+              data-booking-cta={hasLocalBooking ? 'true' : undefined}
             className="crown-button hidden sm:inline-flex"
           >
             <Calendar className="w-4 h-4 md:w-5 md:h-5" /> {t('bookAppointment')}
@@ -374,9 +376,10 @@ export default function Navigation() {
             exit={{ opacity: 0, height: 0 }}
             className="2xl:hidden bg-white border-t border-gray-100 p-6 flex flex-col gap-4 font-bold shadow-2xl absolute w-full left-0 z-40"
           >
-            {voucherSeason && isVoucherLocale(locale) && (
+            {voucherSeason && !bookingInProgress && isVoucherLocale(locale) && (
               <Link
                 href={voucherShopPath(locale)}
+                data-voucher-placement="menu"
                 aria-current={isActive(voucherShopPath(locale)) ? 'page' : undefined}
                 onClick={() => setIsOpen(false)}
                 className="block rounded-xl bg-[#f8f4ec] px-4 py-2 text-[#604322] hover:bg-[#efe7d7]"
@@ -427,8 +430,8 @@ export default function Navigation() {
 
             {/* Időpontfoglalás mobilon */}
             <a
-              href={isNfc ? '#konzultacio' : bookingHref(prefix, pathname)}
-              data-booking-cta={isNfc ? 'true' : undefined}
+              href={hasLocalBooking ? '#konzultacio' : bookingHref(prefix, pathname)}
+              data-booking-cta={hasLocalBooking ? 'true' : undefined}
               onClick={() => setIsOpen(false)}
               className="flex items-center justify-center gap-2 px-5 py-3 bg-[#78562d] text-white font-bold rounded-full shadow-md"
             >

@@ -58,3 +58,15 @@ export default function VeneerOffer({ slug, initialOffer, compact = false, local
     </div>
   );
 }
+
+export function VeneerUnitPrice({ slug, initialOffer, locale }: {
+  slug: VeneerSlug; initialOffer: VeneerOfferState; locale: string;
+}) {
+  const offer = useVeneerOffer(slug, initialOffer);
+  const copy = getVeneerOfferCopy(locale, slug, offer);
+  return <>
+    <strong>{copy.formattedPrice}</strong><span> / {copy.perTooth}</span>
+    {offer.isPromotion && <small>{copy.insteadPrefix}<s>{copy.formattedRegularPrice}</s>{copy.insteadSuffix}</small>}
+    {offer.validThrough && <small>{copy.periodLabel} {copy.period}</small>}
+  </>;
+}

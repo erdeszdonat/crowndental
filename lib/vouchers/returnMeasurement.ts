@@ -1,4 +1,4 @@
-import { ANALYTICS_READY_EVENT, VOUCHER_RECEIPT_KEY, canMeasure, trackVoucherEvent } from '../siteAnalytics';
+import { ANALYTICS_READY_EVENT, VOUCHER_RECEIPT_KEY, canMeasure, trackVoucherEvent, trackFunnelStage } from '../siteAnalytics';
 
 export function startVoucherReturnMeasurement() {
   let timer: number | undefined;
@@ -24,8 +24,10 @@ export function startVoucherReturnMeasurement() {
       if (!response.ok) return;
       const { value, transaction } = await response.json();
       if (controller.signal.aborted || window.sessionStorage.getItem(VOUCHER_RECEIPT_KEY) !== receipt) return;
-      if (trackVoucherEvent('purchase', value, transaction))
+      if (trackVoucherEvent('purchase', value, transaction)) {
         window.sessionStorage.removeItem(VOUCHER_RECEIPT_KEY);
+        trackFunnelStage('voucher_paid');
+      }
     } catch { /* Checkout and delivery are independent of optional measurement. */ }
     finally { running = false; }
   }

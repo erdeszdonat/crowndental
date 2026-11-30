@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { startFirstPartyAnalytics } from '@/lib/firstPartyAnalytics';
-import { rememberBookingSource, trackSiteEvent, type EventOptions } from '@/lib/siteAnalytics';
+import { rememberBookingSource, trackFunnelStage, trackSiteEvent, type EventOptions } from '@/lib/siteAnalytics';
 
 const placements = new Set(['home_hero', 'treatment_hero', 'mobile_bar', 'treatment_card', 'landing_hero', 'landing_offer', 'landing_form','quote_result','nfc_card']);
 
@@ -17,6 +17,13 @@ export default function SiteAnalytics() {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
+      const voucherPlacement = link.dataset.voucherPlacement;
+      if (link.origin === window.location.origin && /^\/(?:sk\/)?karacsonyi-utalvanyok\/?$/.test(link.pathname)) {
+        switch (voucherPlacement) {
+          case 'ribbon': case 'feature': case 'confirmation': case 'menu':
+            trackFunnelStage(`voucher_${voucherPlacement}`);
+        }
+      }
       const marked = link.closest('[data-cta-location]')?.getAttribute('data-cta-location');
       const placement: EventOptions['placement'] = marked && placements.has(marked)
         ? marked as EventOptions['placement']

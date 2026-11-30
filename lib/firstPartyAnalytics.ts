@@ -55,12 +55,20 @@ async function flush() {
   sending = true;
   const batch = queue.splice(0, 20);
   const sessionId = visit.id;
+  let delivered = false;
   try {
     const response = await fetch('/api/site-analytics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session: { ...visit, consent: true }, events: batch }), keepalive: true });
+    delivered = response.ok;
     if (!response.ok && response.status >= 500 && canMeasure() && visit?.id === sessionId) queue.unshift(...batch);
   } catch { if (canMeasure() && visit?.id === sessionId) queue.unshift(...batch); }
-  finally { sending = false; if (queue.length > 80) queue.splice(80); }
+  finally {
+    sending = false;
+    if (queue.length > 80) queue.splice(80);
+    // A checkout redirect may follow the form event immediately. Drain events
+    // that arrived in flight without waiting for the next engagement interval.
+    if (delivered && queue.length) void flush();
+  }
 }
 
 /** Only foreground time with activity in the last minute; hidden tabs never accrue time. */

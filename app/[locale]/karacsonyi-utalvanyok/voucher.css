@@ -29,3 +29,9 @@
 .voucher-summary hr { border:0; border-top:1px solid var(--crown-line); margin:1.1rem 0; }
 .voucher-return { padding-block:9rem 5rem; }
 @media(max-width:800px){.voucher-grid{grid-template-columns:1fr}.cd-vouchers .crown-home-hero{padding-top:7rem;padding-bottom:2.25rem}.cd-vouchers .crown-hero-grid{grid-template-columns:1fr}.voucher-summary{margin-top:0}}
+
+.cd-vouchers .crown-home-hero .voucher-delivery-detail { margin-top:1rem; font-size:.93rem; font-weight:650; color:var(--crown-ink); }
+.voucher-ideas > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.voucher-ideas button { text-align:left; border:1px solid var(--crown-input-line); border-radius:.45rem; padding:.7rem .6rem; display:flex; flex-direction:column; gap:.25rem; }
+.voucher-ideas button[aria-pressed=true] { border-color:var(--crown-evergreen); background:#f3f6f3; }
+.voucher-ideas button span { font-size:.78rem; line-height:1.35; overflow-wrap:anywhere; }

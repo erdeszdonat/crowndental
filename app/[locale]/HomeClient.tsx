@@ -5,11 +5,11 @@ import { quoteResultCopy } from '@/lib/quoteCopy';
 import type { QuoteResult } from '@/lib/quotePricing';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
-import { ChristmasVoucherBanner, HomeHygiene } from '@/components/HomeCampaigns';
-import openingCopy from '@/lib/openingAnnouncement.json';
-import OpeningAnnouncement, { openingServicePaths } from '@/components/OpeningAnnouncement';
+import { ChristmasVoucherBanner, ChristmasVoucherRibbon, HomeHygiene } from '@/components/HomeCampaigns';
+import campaignStyles from '@/components/HomeCampaigns.module.css';
+import OpeningAnnouncement from '@/components/OpeningAnnouncement';
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { sanityImageLoader } from '@/lib/sanityImage';
 import Link from 'next/link';
@@ -20,6 +20,7 @@ import { getPreferredGreetingName } from '@/lib/names';
 import { clinicCopy } from '@/lib/clinicLocations';
 import { normalizeLocale } from '@/lib/seo';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
+import VeneerImage from '@/components/VeneerImage';
 import TreatmentCard from '@/components/TreatmentCard';
 import SmileTreatmentsSection from '@/components/SmileTreatmentsSection';
 import { getSiteCopy } from '@/lib/siteCopy';
@@ -108,122 +109,71 @@ function buildPDF(result: QuoteAnalysisResult, name: string, phone: string, emai
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${copy.title}</title><style>@page{size:A4;margin:16mm 18mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0f172a;margin:0}.header{display:flex;justify-content:space-between;border-bottom:3px solid #0284c7;padding-bottom:14px}.brand{display:block;max-width:175px;height:64px;object-fit:contain;object-position:left center;margin-bottom:6px}.meta{font-size:11px;color:#64748b;text-align:right}h1{font-size:22px;margin:24px 0 6px}.patient{font-size:12px;color:#64748b}.summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:18px;text-align:center;margin:22px 0}.summary strong{display:block;font-size:22px;color:#0369a1;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}.number{text-align:right}.crown{color:#0369a1;font-weight:800}tfoot td{border-top:2px solid #0284c7;font-weight:900}.notice{margin-top:24px;padding:14px;border:1px solid #fbbf24;background:#fffbeb;border-radius:10px;font-size:11px;line-height:1.55;color:#78350f}</style></head><body><div class="header"><div><img class="brand" src="/brand/crown-dental.svg" alt="Crown Dental"><div class="meta">Praxis és Labor · Esztergom · Budapest</div></div><div class="meta">${date}<br>Prímás Sziget: +36 70 604 2500<br>Petőfi utca: +36 30 589 2468</div></div><h1>${resultCopy.title}</h1><div class="patient">${patientLine}</div><div class="summary">${resultCopy.saving}<strong>${summary}</strong></div><table><thead><tr><th>${copy.treatment}</th><th class="number">${copy.other}</th><th class="number">${copy.crown}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>${resultCopy.total}</td><td class="number">${money(result.competitorTotal)}</td><td class="number crown">${range(result.ourTotalMin, result.ourTotalMax)}</td></tr></tfoot></table><div class="notice">${resultCopy.disclaimer}<br><br>${resultCopy.details}</div><p><a href="https://www.crowndental.hu${locale === 'hu' ? '' : `/${locale}`}/idopont">${resultCopy.book}</a></p></body></html>`;
 }
 
-// ─── Original three-slide homepage banners ─────────────────────────────────────
+const smileHero = {
+  hu: { title: 'Milyen mosoly illik Önhöz?', subtitle: 'Finom árnyalatváltás vagy ragyogóbb összhatás. Fedezze fel a direkt és a porcelán héjakat, és számolja ki a fogankénti árak alapján saját példáját.', action: 'Mosolystílusok és árkalkulátor' },
+  en: { title: 'Which smile feels like yours?', subtitle: 'From a subtle change of shade to a brighter smile. Explore composite and porcelain veneers and work out an example using our per-tooth prices.', action: 'Explore styles and calculate a price' },
+  sk: { title: 'Aký úsmev vám pristane?', subtitle: 'Od jemnej zmeny odtieňa po žiarivejší úsmev. Spoznajte kompozitné a keramické fazety a vypočítajte si príklad ceny podľa počtu zubov.', action: 'Štýly úsmevu a kalkulačka ceny' },
+  de: { title: 'Welches Lächeln passt zu Ihnen?', subtitle: 'Von einer dezenten Farbnuance bis zu einem strahlenderen Lächeln. Entdecken Sie Komposit- und Keramik-Veneers und berechnen Sie Ihr Preisbeispiel pro Zahn.', action: 'Stile entdecken und Preis berechnen' },
+} as const;
+
 function HeroSlider({ images }: { images: HomeSanityImages['hero'] }) {
-  const tSlides = useTranslations('home.hero');
-  const tCommon = useTranslations('common');
-  const locale = useLocale();
-  const p = locale === 'hu' ? '' : `/${locale}`;
-  const [current, setCurrent] = useState(0);
-  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
-  const [isInteractionPaused, setIsInteractionPaused] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset:['start start','end start'] });
-  const imgY = useTransform(scrollYProgress, [0,1], ['0%','20%']);
-  const textY = useTransform(scrollYProgress, [0,1], ['0%','40%']);
-  const opacity = useTransform(scrollYProgress, [0,0.5], [1,0]);
-  const carouselPaused = Boolean(prefersReducedMotion) || isManuallyPaused || isInteractionPaused;
-  const carouselControl = {
-    hu: { pause: 'Diavetítés szüneteltetése', play: 'Diavetítés folytatása' },
-    en: { pause: 'Pause slideshow', play: 'Resume slideshow' },
-    sk: { pause: 'Pozastaviť prezentáciu', play: 'Pokračovať v prezentácii' },
-    de: { pause: 'Diashow pausieren', play: 'Diashow fortsetzen' },
-  }[locale === 'en' || locale === 'sk' || locale === 'de' ? locale : 'hu'];
-
-  const campaign = openingCopy[locale === 'en' || locale === 'sk' || locale === 'de' ? locale : 'hu'];
+  const locale = normalizeLocale(useLocale());
+  const prefix = locale === 'hu' ? '' : `/${locale}`;
   const siteHeading = useTranslations('home');
-  const originalSlides = tSlides.raw('slides') as Array<{ tag:string; titleTop:string; titleBottom:string; subtitle:string; primaryText:string }>;
-  const slideData = [{ ...campaign, subtitle: campaign.availability }, ...originalSlides];
-
-  const staticSlides = [
-    { image: images.primas || images.fokep2, href: `${p}/idopont`, icon: <Calendar className="w-6 h-6" /> },
-    { image: images.fokep,  href: '#arajanlat-elemzo', icon: <Upload className="w-6 h-6" /> },
-    { image: images.fokep1, href: `${p}/idopont`,       icon: <Calendar className="w-6 h-6" /> },
-    { image: images.fokep2, href: `${p}/idopont`,       icon: <Calendar className="w-6 h-6" /> },
+  const tSlides = useTranslations('home.hero');
+  const slides = tSlides.raw('slides') as Array<{ titleTop: string; titleBottom: string; subtitle: string; primaryText: string }>;
+  const [current, setCurrent] = useState(0);
+  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const carouselPaused = Boolean(prefersReducedMotion) || manuallyPaused || interacting;
+  const hero = smileHero[locale];
+  const original = [
+    { image: images.fokep, href: '#arajanlat-elemzo' },
+    { image: images.fokep1, href: prefix + '/idopont' },
+    { image: images.fokep2, href: prefix + '/idopont' },
   ];
+  const slide = slides[current - 1];
+  const controls = {
+    hu: ['Diavetítés szüneteltetése', 'Diavetítés folytatása'],
+    en: ['Pause slideshow', 'Resume slideshow'], sk: ['Pozastaviť prezentáciu', 'Pokračovať v prezentácii'],
+    de: ['Diashow pausieren', 'Diashow fortsetzen'],
+  }[locale];
 
   useEffect(() => {
     if (carouselPaused) return;
-    const t = setInterval(() => setCurrent(c => (c+1)%4), 10000);
-    return () => clearInterval(t);
-  }, [carouselPaused]);
+    const timer = window.setInterval(() => setCurrent(i => (i + 1) % (slides.length + 1)), 10000);
+    return () => window.clearInterval(timer);
+  }, [carouselPaused, slides.length]);
 
   return (
-    <section
-      ref={ref}
-      onMouseEnter={() => setIsInteractionPaused(true)}
-      onMouseLeave={() => setIsInteractionPaused(false)}
-      onFocusCapture={() => setIsInteractionPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsInteractionPaused(false);
-      }}
-      data-cta-location="home_hero"
-      className="crown-home-banner relative h-[90svh] min-h-[700px] w-full overflow-clip flex items-center justify-center bg-gray-950"
-    >
-      <motion.div style={prefersReducedMotion ? undefined : { y:imgY }} className="absolute inset-0 z-0 will-change-transform">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={current} initial={prefersReducedMotion ? false : { opacity:0, scale:1.03 }} animate={{ opacity:1, scale:1 }} exit={{ opacity:0 }} transition={{ duration:prefersReducedMotion ? 0 : 0.65, ease:'easeInOut' }} className="absolute inset-0">
-            {staticSlides[current].image
-              ? (
-                <div className="absolute inset-x-0 top-0 h-[120%]">
-                  <Image
-                    loader={sanityImageLoader}
-                    src={staticSlides[current].image}
-                    alt={current === 0 ? campaign.imageAlt : "Crown Dental"}
-                    fill
-                    priority={current === 0}
-                    sizes="100vw"
-                    className={current === 0 ? "object-cover object-[65%_center]" : "object-cover"}
-                  />
-                </div>
-              )
-              : <div className="w-full h-full bg-slate-800 animate-pulse" />}
-            <div className="absolute inset-0 bg-gradient-to-r from-gray-950/95 via-gray-950/70 to-gray-950/15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/70 via-transparent to-gray-950/30" />
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
-      {current !== 0 && <div className="absolute bottom-0 left-0 right-0 h-56 bg-gradient-to-t from-white to-transparent z-10" />}
-      <div className="absolute inset-0 z-[1] opacity-[0.03]" style={{ backgroundImage:'linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px)', backgroundSize:'80px 80px' }} />
-
-      <motion.div style={prefersReducedMotion ? undefined : { y:textY, opacity }} className="relative z-20 container mx-auto px-4 md:px-8">
-        <div className="max-w-3xl">
-          <h1 className="mb-3 text-base font-bold tracking-wide text-sky-200 sm:text-lg">{siteHeading('clinicHeading')}</h1>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={current} initial={prefersReducedMotion ? false : { opacity:0, y:24 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-24 }} transition={{ duration:prefersReducedMotion ? 0 : 0.45 }}>
-              <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 border border-white/20 backdrop-blur-xl rounded-full text-sky-300 text-xs sm:text-sm font-bold tracking-wider uppercase mb-6">
-                <Sparkles className="w-4 h-4" /> {slideData[current]?.tag}
-              </div>
-              <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white mb-6 leading-[0.95] tracking-tight">
-                {slideData[current]?.titleTop}{' '}<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">{slideData[current]?.titleBottom}</span>
-              </h2>
-              <p className={current === 0 ? "mb-5 flex items-center gap-3 text-lg font-bold text-emerald-200 sm:text-2xl" : "text-lg sm:text-xl md:text-2xl text-gray-300 mb-12 leading-relaxed max-w-2xl font-light"}>{current === 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />}{slideData[current]?.subtitle}</p>
-              {current === 0 && <>
-                <ul className="mb-5 flex max-w-xl flex-wrap gap-2">{campaign.services.map((service, index) => <li key={service}><Link href={p + openingServicePaths[index]} className="inline-flex min-h-11 items-center rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20">{service}</Link></li>)}</ul>
-                <p className="mb-7 flex items-start gap-2 text-sm text-slate-300"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />2500 Esztergom, Helischer József út 6.</p>
-              </>}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <motion.a href={staticSlides[current].href} whileHover={prefersReducedMotion ? undefined : { scale:1.03 }} whileTap={prefersReducedMotion ? undefined : { scale:0.97 }} className="group flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-5 bg-sky-700 hover:bg-sky-800 text-white text-lg font-bold rounded-2xl shadow-[0_0_60px_rgba(14,165,233,0.4)] transition-all">
-                  {staticSlides[current].icon} {slideData[current]?.primaryText} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </motion.a>
-                <ClinicPhoneLinks tone="dark" clinic={current === 0 ? "primas-sziget" : undefined} />
-              </div>
-            </motion.div>
-          </AnimatePresence>
-          <div className="flex items-center gap-2 mt-10">
-            {[0,1,2,3].map(i => <button key={i} onClick={() => setCurrent(i)} className={`h-1.5 rounded-full transition-all ${i===current?'w-10 bg-sky-400':'w-5 bg-white/30 hover:bg-white/50'}`} aria-label={`Slide ${i+1}`} />)}
-            {!prefersReducedMotion && <button type="button" onClick={() => setIsManuallyPaused((paused) => !paused)} aria-pressed={isManuallyPaused} aria-label={isManuallyPaused ? carouselControl.play : carouselControl.pause} className="ml-2 rounded-full border border-white/20 bg-white/10 p-2 text-white/80 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300">
-              {isManuallyPaused ? <Play className="h-4 w-4"/> : <Pause className="h-4 w-4"/>}
+    <section data-cta-location="home_hero" className={campaignStyles.hero}
+      onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
+      onFocusCapture={() => setInteracting(true)}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}>
+      <div className={campaignStyles.heroInner}>
+        <div className={campaignStyles.heroCopy}>
+          <h1>{siteHeading('clinicHeading')}</h1>
+          <h2>{current === 0 ? hero.title : `${slide.titleTop} ${slide.titleBottom}`}</h2>
+          <p>{current === 0 ? hero.subtitle : slide.subtitle}</p>
+          <Link href={current === 0 ? prefix + '/hollywood-mosoly' : original[current - 1].href} className={campaignStyles.heroAction}>
+            {current === 0 ? hero.action : slide.primaryText}<ArrowRight size={18} aria-hidden="true"/>
+          </Link>
+          {current > 0 && <ClinicPhoneLinks tone="light" />}
+          <div className={campaignStyles.controls}>
+            {[hero.title, ...slides.map(s => s.titleTop + ' ' + s.titleBottom)].map((label, index) => (
+              <button key={label} type="button" aria-label={label} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /></button>
+            ))}
+            {!prefersReducedMotion && <button type="button" onClick={() => setManuallyPaused(value => !value)} aria-label={controls[manuallyPaused ? 1 : 0]} aria-pressed={manuallyPaused}>
+              {manuallyPaused ? <Play size={14}/> : <Pause size={14}/>}
             </button>}
           </div>
         </div>
-      </motion.div>
-      <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:1.2 }} className="absolute bottom-28 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-2 text-white/40">
-        <span className="text-xs tracking-widest uppercase">{tCommon('scrollDown')}</span>
-        <motion.div animate={prefersReducedMotion ? undefined : { y:[0,8,0] }} transition={prefersReducedMotion ? undefined : { duration:1.5, repeat:Infinity }}><ChevronDown className="w-5 h-5" /></motion.div>
-      </motion.div>
+        <div className={campaignStyles.heroPhoto}>
+          {current === 0 ? <VeneerImage image="portrait" hero alt="" />
+            : original[current - 1].image && <Image src={original[current - 1].image} loader={sanityImageLoader} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />}
+        </div>
+      </div>
     </section>
   );
 }
@@ -1043,9 +993,10 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, vouch
   return (
     <div className="bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main className="pt-20">
-        {voucherSeason && <ChristmasVoucherBanner locale={openingLocale} />}
+        {voucherSeason && <ChristmasVoucherRibbon locale={openingLocale} />}
         <HeroSlider images={sanityImages.hero} />
         <HomeHygiene locale={openingLocale} />
+        {voucherSeason && <ChristmasVoucherBanner locale={openingLocale} />}
         <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.hero.primas} />
         <div className="crown-page crown-home-sections">
         <TrustBadges />

@@ -1,3 +1,4 @@
+import { funnelStages, type FunnelStage } from './funnelStages';
 import { isVoucherAmount } from './vouchers/amount';
 import { NFC_CARDS } from './nfcCards';
 import { CONSENT_STORAGE_KEY, parseStoredConsent, type StoredConsent } from './cookieConsent';
@@ -19,6 +20,8 @@ export function ensureGtag() {
   window.gtag = window.gtag ?? function () {
     // eslint-disable-next-line prefer-rest-params
     window.dataLayer?.push(arguments);
+    if ((window.dataLayer?.length ?? 0) > 64) window.dataLayer?.shift();
+    if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('crown-measurement-command'));
   };
   return window.gtag;
 }
@@ -28,6 +31,7 @@ export function setAnalyticsConsent(consent: StoredConsent | null) {
   if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('crown-measurement-consent'));
   window['ga-disable-G-9BS3P1DC4T'] = !consent?.analytics;
   if (!consent?.analytics) {
+    if (window.dataLayer) window.dataLayer.length = 0;
     try {
       window.sessionStorage.removeItem(SOURCE_KEY);
       window.sessionStorage.removeItem(VOUCHER_RECEIPT_KEY);
@@ -59,6 +63,12 @@ export function measurementPage(pathname: string) {
   return 'other';
 }
 
+// Never pass a treatment slug, article, NFC card, full URL or actual referrer to vendors.
+export function externalPage(page: string) {
+  if (page === 'karacsonyi-utalvanyok') return 'gift_shop';
+  return ['home', 'booking', 'booking_success', 'direct'].includes(page) ? page : 'information';
+}
+
 function bookingSource() {
   try {
     const stored = JSON.parse(window.sessionStorage.getItem(SOURCE_KEY) ?? 'null');
@@ -78,7 +88,13 @@ export function rememberBookingSource(pathname: string) {
   } catch { /* Attribution storage is optional. */ }
 }
 
-export type SiteEvent = 'booking_cta_click' | 'phone_click' | 'booking_form_view'
+export function trackFunnelStage(placement: FunnelStage) {
+  if (!canMeasure() || !funnelStages.includes(placement)) return false;
+  window.dispatchEvent(new CustomEvent('crown-site-event', { detail: { event: 'engagement', placement } }));
+  return true;
+}
+
+export type SiteEvent = 'calculator_use' | 'booking_cta_click' | 'phone_click' | 'booking_form_view'
   | 'booking_start' | 'booking_step_view' | 'booking_step_complete'
   | 'booking_submit' | 'booking_success' | 'booking_error' | 'booking_validation_error';
 export type EventOptions = {
@@ -89,13 +105,14 @@ export type EventOptions = {
 
 export function trackSiteEvent(event: SiteEvent, locale: string, options: EventOptions = {}) {
   if (!canMeasure()) return false;
+  if (event === 'calculator_use') return trackFunnelStage(event);
   try {
     if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('crown-site-event', { detail: { event, step: options.step, placement: options.placement } }));
     ensureGtag()('event', event, {
       send_to: GOOGLE_TAG_ID,
       site_language: ['hu', 'en', 'de', 'sk'].includes(locale) ? locale : 'hu',
-      source_page: measurementPage(window.location.pathname),
-      booking_source: bookingSource(),
+      source_page: externalPage(measurementPage(window.location.pathname)),
+      booking_source: externalPage(bookingSource()),
       ...(options.step ? { booking_step: options.step } : {}),
       ...(options.placement ? { cta_location: options.placement } : {}),
       ...(options.error ? { error_type: options.error } : {}),

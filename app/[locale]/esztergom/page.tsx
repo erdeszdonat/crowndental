@@ -52,12 +52,14 @@ function useSanityImage(slug: string, fallback: string = '') {
 }
 
 function useTreatmentImage(slug: string) {
+  const editorialImage = slug === 'esztetikai-fogaszat' ? '/images/smile-editorial/bright.webp' : '';
   const [url, setUrl] = useState('');
   useEffect(() => {
+    if (editorialImage) return;
     const query = `*[_type == "treatment" && slug.current == "${slug}"][0]{"url": mainImage.asset->url}`;
     client.fetch(query).then((r: any) => {
       if (r?.url) {
-        const isLarge = slug.includes('fokep') || slug === 'esztetikai-fogaszat';
+        const isLarge = slug.includes('fokep');
         setUrl(`${r.url}?auto=format&w=${isLarge ? 1920 : 800}&q=75`);
       } else {
         const fb = `*[_type == "location" && name == "${slug}"][0]{"url": image.asset->url}`;
@@ -67,8 +69,8 @@ function useTreatmentImage(slug: string) {
       const fb = `*[_type == "location" && name == "${slug}"][0]{"url": image.asset->url}`;
       client.fetch(fb).then((r2: any) => { if (r2?.url) setUrl(`${r2.url}?auto=format&w=1920&q=75`); }).catch(() => {});
     });
-  }, [slug]);
-  return url;
+  }, [slug, editorialImage]);
+  return editorialImage || url;
 }
 
 const germanText = locationGerman.esztergom as Record<string, string>;
@@ -633,7 +635,7 @@ function WhyUsSection() {
   );
 }
 
-function BeforeAfterBanner() {
+function SmileDesignSection() {
   const locale = useLocale();
   const p = locale === 'hu' ? '' : `/${locale}`;
   const esteticImage = useTreatmentImage('esztetikai-fogaszat');
@@ -670,7 +672,7 @@ function BeforeAfterBanner() {
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
             <div className="rounded-3xl overflow-hidden shadow-2xl bg-gray-100">
-              {esteticImage && <img src={esteticImage} alt="Aesthetic Dentistry – Crown Dental" loading="lazy" className="w-full h-[400px] lg:h-[500px] object-cover" />}
+              {esteticImage && <img src={esteticImage} alt="" loading="lazy" className="w-full h-[400px] lg:h-[500px] object-cover" />}
             </div>
             <div className="absolute -bottom-4 -left-4 md:bottom-8 md:-left-8 bg-white rounded-2xl p-5 shadow-xl border border-gray-100">
               <div className="flex items-center gap-3">
@@ -909,7 +911,7 @@ export default function EsztergomPage() {
       <AICalculatorBanner />
       <ServicesSection />
       <WhyUsSection />
-      <BeforeAfterBanner />
+      <SmileDesignSection />
       <GoogleReviewsCta />
       <InlineCalculatorCTA />
       <CTASection />

@@ -123,7 +123,7 @@ function CookieContent() {
                 <ul>
                   <li><strong>Alapvető működés:</strong> a sütiválasztás és az adott munkamenethez tartozó űrlapállapot megjegyzéséhez.</li>
                   <li><strong>Statisztika:</strong> annak megértéséhez, hogyan használják a látogatók az oldalt, és mely tartalmak szorulnak fejlesztésre.</li>
-                  <li><strong>Marketing:</strong> a Google Ads- és Meta-kampányok eredményességének méréséhez és – ha engedélyezi – relevánsabb hirdetések megjelenítéséhez.</li>
+                  <li><strong>Marketing:</strong> marketing-hozzájárulással a főoldal megnyitását mérjük a Google Ads és a Meta segítségével.</li>
                 </ul>
               </div>
               <div id="suti-tipusok" className="scroll-mt-32">
@@ -139,7 +139,7 @@ function CookieContent() {
                   </div>
                   <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
                     <h3 className="!m-0 !text-lg">Marketing</h3>
-                    <p className="!mt-2 text-sm">Google Ads és Meta Pixel. Csak a „Marketing” kategória engedélyezése után aktiválódik.</p>
+                    <p className="!mt-2 text-sm">A Google Ads és a Meta Pixel kizárólag a főoldalon, a „Marketing” kategória engedélyezése után indul.</p>
                   </div>
                 </div>
               </div>
@@ -174,6 +174,7 @@ function CookieContent() {
                 <h2>5. Harmadik fél szolgáltatók</h2>
                 <ul>
                   <li><strong>Google Ireland Limited / Google LLC:</strong> Google Analytics, Google Ads és a helyszínoldalon megjelenő Google Maps-tartalom. A Google saját adatkezelési feltételei is alkalmazandók.</li>
+                  <li>Statisztikai hozzájárulással a külső mérés általános oldalkategóriákat használ. A kalkulátor használatát, az utalványvásárlás lépéseit és a kezelési oldal szerinti forrást a rendelő saját mérésében összesítjük. A hirdetési szolgáltatók a kezelési oldalak címét és az űrlapmezők tartalmát nem kapják meg.</li>
                   <li><strong>Meta Platforms Ireland Limited:</strong> Meta Pixel kampánymérés kizárólag marketing-hozzájárulás esetén.</li>
                 </ul>
                 <p>A statisztikai és marketingcélú technológiák jogalapja az Ön önkéntes hozzájárulása. A hozzájárulás megtagadása nem akadályozza a weboldal alapvető használatát.</p>

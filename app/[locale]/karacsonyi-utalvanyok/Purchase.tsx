@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { canMeasure, trackVoucherEvent, VOUCHER_RECEIPT_KEY } from '@/lib/siteAnalytics';
+import { canMeasure, trackFunnelStage, trackVoucherEvent, VOUCHER_RECEIPT_KEY } from '@/lib/siteAnalytics';
 import { startVoucherReturnMeasurement } from '@/lib/vouchers/returnMeasurement';
 import copy from '@/lib/vouchers/storefront-copy.json';
 import { voucherShopPath, type VoucherLocale } from '@/lib/vouchers/storefront';
@@ -34,6 +34,11 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
   const prefix = slovak ? '/sk' : '';
   const formatValue = (value: number) => value.toLocaleString(slovak ? 'sk-SK' : 'hu-HU');
   const currency = slovak ? 'HUF' : 'Ft';
+  const giftIdeas = [
+    { amount: 10000, label: slovak ? 'Vstupné vyšetrenie' : 'Elővizsgálat' },
+    { amount: 30000, label: slovak ? 'Odstránenie zubného kameňa' : 'Fogkőeltávolítás' },
+    { amount: 90000, label: slovak ? 'Ambulantné bielenie' : 'Rendelői fogfehérítés' },
+  ];
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -47,12 +52,18 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
   const example = examples.filter(item => item.treatmentPrice <= amount).at(-1);
   const [business, setBusiness] = useState(false);
   const [recipientName, setRecipientName] = useState('');
+  const formStarted = useRef(false);
+  function markFormStarted() {
+    if (!formStarted.current) formStarted.current = trackFunnelStage('voucher_form_start');
+  }
   const checkoutAttempt = useRef<{ attempt: string; amount: number; delivery: string; billingHash: string; locale: VoucherLocale } | null>(null);
   async function buy(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || !salesOpen) return;
     setError('');
     setBusy(true);
+    markFormStarted();
+    trackFunnelStage('voucher_pay_attempt');
     try {
       const form = new FormData(e.currentTarget);
       const billing = {
@@ -100,6 +111,7 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
         try { sessionStorage.removeItem('crown-voucher-checkout'); } catch { /* No stored attempt. */ }
       }
       if (!response.ok) {
+        trackFunnelStage('voucher_pay_error');
         const result = await response.json().catch(() => null);
         setError(
           result?.error ||
@@ -109,6 +121,7 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
         return;
       }
       const result = await response.json();
+      if (result.url.startsWith('https://checkout.stripe.com/')) trackFunnelStage('voucher_checkout');
       if (canMeasure() && typeof result.receipt === 'string') {
         try {
           if (sessionStorage.getItem(VOUCHER_RECEIPT_KEY) !== result.receipt) {
@@ -119,6 +132,7 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
       }
       location.assign(result.url);
     } catch {
+      trackFunnelStage('voucher_pay_error');
       setError(t.error);
       setBusy(false);
     }
@@ -129,6 +143,7 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
       <div className="crown-container crown-hero-grid">
         <div><h1>{t.heroLead} <span>{t.heroAccent}</span></h1>
           <p>{t.intro}</p>
+          <p className="voucher-delivery-detail">{slovak ? 'Od 10 000 HUF · PDF e-mailom alebo osobné prevzatie' : '10 000 Ft-tól · PDF e-mailben vagy személyes átvétellel'}</p>
           <a className="crown-button" href="#utalvany-vasarlas">{t.configure} <span aria-hidden="true">↓</span></a>
         </div>
         <div className="voucher-art">
@@ -145,12 +160,16 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
       method="post"
       action={salesOpen ? '/api/utalvany/checkout' : undefined}
       onSubmit={buy}
+      onChangeCapture={markFormStarted}
       className="voucher-form"
     >
-      <label>{t.recipient} <span className="voucher-optional">{t.optional}</span>
-        <input name="recipientName" type="text" maxLength={60} autoComplete="off"
-          value={recipientName} onChange={e => setRecipientName(e.target.value)} placeholder={t.recipientPlaceholder} />
-      </label>
+      <fieldset className="voucher-ideas">
+        <legend>{slovak ? 'Akú sumu darovať?' : 'Mekkora összeget ajándékozzak?'}</legend>
+        <div>{giftIdeas.map(idea => <button key={idea.amount} type="button" aria-pressed={amount === idea.amount}
+          onClick={() => { setPreset(String(idea.amount)); markFormStarted(); }}>
+          <strong>{formatValue(idea.amount)} {currency}</strong><span>{idea.label}</span>
+        </button>)}</div>
+      </fieldset>
       <label>
         {t.value}
         <select
@@ -185,6 +204,10 @@ export default function Purchase({ salesOpen, locale, initialAmount }: { salesOp
         ? t.example + ': ' + (slovak ? example?.descriptionSk : example?.description)
         : t.amountHint} <Link href={prefix + '/kezelesek'} className="underline">{t.priceList}</Link></p>
       {locale === 'hu' && <p><Link href={'/blog/' + patientGuideLinks.voucher.slug} className="underline">{patientGuideLinks.voucher.label}</Link></p>}
+      <label>{t.recipient} <span className="voucher-optional">{t.optional}</span>
+        <input name="recipientName" type="text" maxLength={60} autoComplete="off"
+          value={recipientName} onChange={e => setRecipientName(e.target.value)} placeholder={t.recipientPlaceholder} />
+      </label>
       <fieldset className="grid gap-2">
         <legend className="mb-2">{t.delivery}</legend>
         <label>

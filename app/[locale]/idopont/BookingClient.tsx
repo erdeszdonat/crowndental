@@ -16,6 +16,7 @@ import { bookingTreatmentIds, type BookingTreatmentId } from '@/lib/bookingTreat
 import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { isValidEmail, isValidPhone } from '@/lib/contactValidation';
+import { isSmileTreatment, onSmileConsultation, smileCountLabel, type SmileSelection } from '@/lib/smileConsultation';
 import VeneerOfferCard from '@/components/VeneerOffer';
 
 type VeneerOffer = ReturnType<typeof getVeneerOffer>;
@@ -127,7 +128,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
   const veneerLabels = veneerBookingLabels(safeLocale);
   const router = useRouter();
   const p = safeLocale === 'hu' ? '' : `/${safeLocale}`;
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(isSmileTreatment(initialTreatmentSlug) ? 2 : 1);
   // A native submit before hydration would navigate away from the form.
   const [interactive, setInteractive] = useState(false);
   useEffect(() => { setInteractive(true); }, []);
@@ -143,10 +144,23 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({ name: '', nickname: '', email: '', phone: '', treatment: initialTreatmentSlug ?? '' });
+  const [smileSelection, setSmileSelection] = useState<SmileSelection | null>(null);
   const [otherNote, setOtherNote] = useState('');
   const [upgradeRequested, setUpgradeRequested] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const idempotencyKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isSmileTreatment(initialTreatmentSlug)) return;
+    return onSmileConsultation(selection => {
+      if (busyRef.current) return;
+      idempotencyKeyRef.current = null;
+      setSmileSelection(selection);
+      setFormData(prev => ({ ...prev, treatment: selection.treatment }));
+      setUpgradeRequested(false);
+      setSubmitError(null);
+      setStep(2);
+    });
+  }, [initialTreatmentSlug]);
   const otherNotePlaceholders: Record<string, string> = {
     hu: 'Írja le röviden, mi a panasza vagy mit szeretne...',
     en: 'Briefly describe your concern or what you would like...',
@@ -161,6 +175,8 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
   const upgrade = hygieneUpgradeFor(formData.treatment);
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
   const treatmentLabel = treatmentLabels[selectedTreatment] ?? '';
+  const countLabel = smileCountLabel(smileSelection, safeLocale);
+  const treatmentDetail = isOther ? otherNote : countLabel;
   const upgradePrice = upgrade ? t('hygieneUpgrade.perArch', { price: hygieneFee(safeLocale, upgrade.price) }) : '';
 
   useEffect(() => {
@@ -200,7 +216,10 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
     idempotencyKeyRef.current = null;
     setSubmitError(null);
     const { name, value } = e.currentTarget;
-    if (name === 'treatment') setUpgradeRequested(false);
+    if (name === 'treatment') {
+      setUpgradeRequested(false);
+      setSmileSelection(null);
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -234,7 +253,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
         name, nickname, email, phone,
         city: 'Esztergom',
         treatmentId: selectedTreatment,
-        treatment: isOther && otherNote ? `${treatmentLabel}: ${otherNote}` : treatmentLabel,
+        treatment: treatmentDetail ? `${treatmentLabel}: ${treatmentDetail}` : treatmentLabel,
         analytics: bookingAnalyticsContext(),
         locale: safeLocale,
         idempotencyKey,
@@ -340,6 +359,10 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
               </div>}
           </>}
           {step === 2 && <>
+              {isSmileTreatment(selectedTreatment) && <p className="rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800" aria-live="polite">
+                <strong>{treatmentLabel}</strong>
+                {countLabel && <span className="mt-1 block">{countLabel}</span>}
+              </p>}
               {upgradeRequested && upgrade && (
                 <p className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-slate-800">
                   <strong>{treatmentLabel}</strong> · {upgradePrice}
@@ -372,7 +395,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
             <ClinicPhoneLinks tone="light" />
           </div>}
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3">
-            {step > 1 && <button type="button" onClick={() => { setSubmitError(null); setStep(1); }} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{t('prevStep')}</button>}
+            {step > 1 && <button type="button" onClick={() => { setSubmitError(null); setStep(1); }} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
             <button type="submit" className="crown-button flex-1" disabled={isSubmitting}>
               {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('submitting')}</> : <>{t(step === 2 ? 'submit' : 'nextStep')}<ArrowRight size={18} aria-hidden="true" /></>}
             </button>

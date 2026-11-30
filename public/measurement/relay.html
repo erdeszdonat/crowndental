@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Crown Dental</title></head>
+<body>
+<script>
+  // This document runs at an opaque origin. Third-party tags cannot read the
+  // parent page. Only the public site can activate the frame after consent.
+  const analyticsId = 'G-9BS3P1DC4T';
+  const adsId = 'AW-16510822421';
+  const publicOrigins = ['https://www.crowndental.hu', 'https://crowndental.hu'];
+  let configured = false;
+  let analyticsEnabled = false;
+  window.dataLayer = [];
+  function gtag() { window.dataLayer.push(arguments); }
+  function loadScript(url) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = url;
+    document.head.appendChild(script);
+  }
+
+  window.addEventListener('message', function (message) {
+    if (window.parent === window || message.source !== window.parent || !publicOrigins.includes(message.origin)) return;
+    const data = message.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'configure' && !configured) {
+      configured = true;
+      analyticsEnabled = data.analytics === true;
+      const marketing = data.marketing === true;
+      if (!analyticsEnabled && !marketing) return;
+      const site = message.origin + '/';
+      gtag('consent', 'default', {
+        analytics_storage: analyticsEnabled ? 'granted' : 'denied',
+        ad_storage: marketing ? 'granted' : 'denied',
+        ad_personalization: 'denied',
+        ad_user_data: 'denied',
+      });
+      gtag('set', { page_location: site, page_referrer: '', page_title: 'Crown Dental',
+        allow_google_signals: false, allow_ad_personalization_signals: false });
+      gtag('js', new Date());
+      if (analyticsEnabled) gtag('config', analyticsId, { send_page_view: false, client_id: crypto.randomUUID() });
+      if (marketing) {
+        gtag('config', adsId);
+        window.fbq = function () {
+          if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+          else fbq.queue.push(arguments);
+        };
+        fbq.queue = [];
+        fbq.push = fbq;
+        fbq.loaded = true;
+        fbq.version = '2.0';
+        window._fbq = fbq;
+        fbq('set', 'autoConfig', false, '1245020569792754');
+        fbq('init', '1245020569792754');
+        fbq('track', 'PageView');
+        loadScript('https://connect.facebook.net/en_US/fbevents.js');
+      }
+      loadScript('https://www.googletagmanager.com/gtag/js?id=' + (analyticsEnabled ? analyticsId : adsId));
+      return;
+    }
+    if (data.type === 'event' && analyticsEnabled && data.parameters?.send_to === analyticsId) {
+      gtag('event', data.event, data.parameters);
+    }
+  });
+</script>
+</body>
+</html>

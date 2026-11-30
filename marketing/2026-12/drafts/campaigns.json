@@ -1,0 +1,60 @@
+{
+  "01-hollywood-smile": {
+    "name": "Crown Dental / 2026. december / Mennyibe kerül egy hollywoodi mosoly?",
+    "from": "Crown Dental <info@crowndental.hu>",
+    "reply_to": "info@crowndental.hu",
+    "subject": "Ennyibe kerül most egy hollywoodi mosoly",
+    "subject_variants": [
+      "Új mosolyt tervez? Héjak 47 500 Ft-tól",
+      "Hollywood Smile – a két héjtípus ára egymás mellett",
+      "Akár egyetlen alkalom is elég lehet?",
+      "A mosoly, amire mindig is vágyott"
+    ],
+    "preview_text": "Direkt héj 47 500 Ft/fog, egyedi porcelánhéj 75 000 Ft/fog. Számolja ki a saját árpéldáját.",
+    "utm_campaign": "dec26-01"
+  },
+  "02-mosolystilusok": {
+    "name": "Crown Dental / 2026. december / Milyen mosolyt érezne a sajátjának?",
+    "from": "Crown Dental <info@crowndental.hu>",
+    "reply_to": "info@crowndental.hu",
+    "subject": "Lágyabb formák vagy határozottabb mosolyív?",
+    "subject_variants": [
+      "A fehérnek is több árnyalata van"
+    ],
+    "preview_text": "Két esztétikai irány képekben. Válassza ki, mi tetszik, és beszélje meg fogorvosával.",
+    "utm_campaign": "dec26-02"
+  },
+  "03-direkt-vagy-porcelan": {
+    "name": "Crown Dental / 2026. december / Direkt héj vagy porcelán?",
+    "from": "Crown Dental <info@crowndental.hu>",
+    "reply_to": "info@crowndental.hu",
+    "subject": "Direkt héj vagy porcelán? Így készül a kettő",
+    "subject_variants": [
+      "Mit ad hozzá a saját fogtechnikai labor?"
+    ],
+    "preview_text": "Anyag, technika és ár. Nyolc fog esetén 380 000 Ft vagy 600 000 Ft a héjak díja.",
+    "utm_campaign": "dec26-03"
+  },
+  "04-unnepek-elott": {
+    "name": "Crown Dental / 2026. december / Az ünnepek előtt egyeztetne?",
+    "from": "Crown Dental <info@crowndental.hu>",
+    "reply_to": "info@crowndental.hu",
+    "subject": "Mikor férne bele egy mosolytervezési konzultáció?",
+    "subject_variants": [
+      "Karácsony előtt egyeztetne a mosolyáról?"
+    ],
+    "preview_text": "Jelezze, mikor ér rá. A recepció visszahívja, és az aktuális rendelési időpontokból ajánl lehetőséget.",
+    "utm_campaign": "dec26-04"
+  },
+  "05-ev-vegi-ajanlat": {
+    "name": "Crown Dental / 2026. december / Meddig érvényes a direkt héj kedvezménye?",
+    "from": "Crown Dental <info@crowndental.hu>",
+    "reply_to": "info@crowndental.hu",
+    "subject": "December 31-ig érvényes a direkt héj kezelési ára",
+    "subject_variants": [
+      "Direkt héj decemberben – 7500 Ft megtakarítás foganként"
+    ],
+    "preview_text": "A decemberben elvégzett direkt héjas kezelések ára 47 500 Ft/fog. Mutatunk egy teljes árpéldát is.",
+    "utm_campaign": "dec26-05"
+  }
+}

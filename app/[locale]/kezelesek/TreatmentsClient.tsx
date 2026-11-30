@@ -2,6 +2,8 @@
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import SharedTreatmentCard from '@/components/TreatmentCard';
 import { getSiteCopy } from '@/lib/siteCopy';
+import { smileEditorial, type SmileImage } from '@/lib/smileEditorial';
+import { normalizeVeneerLocale } from '@/lib/veneerI18n';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
 import { useVeneerOffer } from '@/components/VeneerOffer';
 import { getVeneerLabels, getVeneerOfferCopy, veneerPath } from '@/lib/veneerI18n';
@@ -34,31 +36,26 @@ function HeroSection() {
   );
 }
 
-function TreatmentCard({ card, imageUrl, imageIsBeforeAfter }: { card: { id: string; title: string; description: string; href?: string }; index: number; imageUrl?: string; imageIsBeforeAfter?: boolean }) {
-  const locale = useLocale();
-  const t = useTranslations('treatments');
-  return <SharedTreatmentCard href={veneerPath(locale, card.href || `/kezelesek/${card.id}`)} title={card.title} description={card.description} imageUrl={imageUrl} imageAlt={imageIsBeforeAfter ? t('veneerBeforeAfterAlt') : undefined} imageFit={imageIsBeforeAfter ? 'contain' : undefined} linkLabel={getSiteCopy(locale).details} />;
-}
-
 function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, string> }) {
   const t = useTranslations('treatments');
   const cards = t.raw('cards') as Array<{ id: string; title: string; description: string; href?: string }>;
   const hygieneImages: Record<string, string> = { itop: '/images/blog/biofilmfestes-fogmosas-utan.webp', 'air-polishing': '/images/hygiene/air-polishing.webp', 'premium-biofilm-terapia': '/images/hygiene/premium-biofilm-terapia.webp' };
-  const directImage = sanityImages['direkt-hej'] || sanityImages['hollywood-mosoly'];
+  const language = normalizeVeneerLocale(useLocale());
+  const smilePhotos: Record<string, SmileImage> = { 'hollywood-mosoly': 'portrait', 'direkt-hej': 'natural', 'indirekt-hej': 'ceramic', 'esztetikai-fogaszat': 'bright' };
   return (
     <section className="py-12 sm:py-16 bg-white">
       <div className="container mx-auto px-4">
         <h2 className="sr-only">{t('heroTitle1')} {t('heroTitle2')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {cards.map((card, index) => (
-            <TreatmentCard
-              key={card.id}
-              card={card}
-              index={index}
-              imageUrl={hygieneImages[card.id] || (card.id === 'direkt-hej' ? directImage : sanityImages[card.id]) || (['direkt-hej', 'indirekt-hej'].includes(card.id) ? sanityImages['esztetikai-fogaszat'] : undefined)}
-              imageIsBeforeAfter={Boolean(card.id === 'direkt-hej' ? directImage : card.id === 'hollywood-mosoly' && sanityImages[card.id])}
-            />
-          ))}
+          {cards.map(card => <SharedTreatmentCard
+            key={card.id}
+            href={veneerPath(language, card.href || `/kezelesek/${card.id}`)}
+            title={card.title}
+            description={card.description}
+            imageUrl={hygieneImages[card.id] || sanityImages[card.id]}
+            imageAlt={smilePhotos[card.id] ? smileEditorial[language].image[smilePhotos[card.id]] : ''}
+            linkLabel={getSiteCopy(language).details}
+          />)}
         </div>
       </div>
     </section>

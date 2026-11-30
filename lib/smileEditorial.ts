@@ -1,0 +1,78 @@
+import { type VeneerLocale } from './veneerI18n';
+
+export type SmileImage = 'portrait' | 'natural' | 'ceramic' | 'atelier' | 'bright' | 'shade';
+
+export function smileImagePath(image: SmileImage, mobile = false) {
+  return `/images/smile-editorial/${image}${mobile ? '-mobile' : ''}.webp`;
+}
+
+export const smileEditorial = {
+  hu: {
+    trust: 'Esztergom · Saját fogtechnikai labor · 1994 óta',
+    hollywood: 'Milyen mosolyt szeretne?', direct: 'Új forma, egy ülésben is.', indirect: 'Porcelán héj, Önre formálva.',
+    directLead: 'Fogorvosa közvetlenül a fogon alakítja ki a kívánt színt és formát. Megfelelő állapot esetén a direkt héj akár egy kezelési alkalom alatt elkészülhet.',
+    indirectLead: 'A kerámia héj finom fényáteresztése és egyedi felszíne adja a mosoly karakterét. A fogorvos és a fogtechnikus együtt tervezi meg a részleteket.',
+    hollywoodLead: 'Finoman változtatna a fogformán, vagy világosabb árnyalatot szeretne? Nézze meg a lehetőségeket és számolja ki a héjak árát.',
+    calcTitle: 'Mennyibe kerülne a mosolyom?', calcLink: 'Árkalkulátor', calcIntro: 'Válasszon anyagot és fogszámot a héjak díjának kiszámításához.',
+    kind: 'Héj típusa', upper: 'Felső fogak', lower: 'Alsó fogak', presets: 'Példák fogszám szerint', count: 'héj', total: 'A héjak becsült díja', regular: 'Eredeti összeg', saving: 'Megtakarítás',
+    priceNote: 'A kalkulátor kizárólag a héjak díját mutatja. A szükséges fogszámot, az előkezeléseket és a teljes árat a vizsgálat után egyeztetjük.',
+    styles: 'Melyik mosoly áll közel Önhöz?', inspiration: 'Szemléltető mosolytervek. Az egyéni lehetőségeket a konzultáción beszéljük át.',
+    natural: 'Természetes árnyalat', naturalDetail: 'Melegebb tónus, finom különbségek a fogak formájában.', bright: 'Ragyogóbb összhatás', brightDetail: 'Világosabb árnyalat és egyenletesebb mosolyív.',
+    shadeTitle: 'Hogyan választunk fogszínt?', shadeBody: 'A rendelőben fogszínmintákkal nézzük meg, mely árnyalatok illenek a környező fogakhoz és az Ön elképzeléséhez. A választott kompozitból a fogorvos közvetlenül a fogon építi fel a formát, majd polírozza a felszínt.',
+    lab: 'A kerámia héj útja a laborban', labBody: 'A fogorvos a rendelőben egyezteti Önnel a színt és a formát. Saját fogtechnikai laborunkban a technikus ezek alapján alakítja ki a héj felszínét. A kész héjakat rögzítés előtt felpróbáljuk.',
+    labLink: 'Fogtechnikai laborunk', team: 'Ismerje meg fogorvosainkat', reviews: 'Pácienseink Google-értékelései',
+    image: { bright: 'Világos mosolyív közelről', shade: 'Fogszínminták finom árnyalatkülönbségekkel', portrait: 'Közeli portré világos tónusú mosollyal', natural: 'Mosolypélda természetes fogformákkal', ceramic: 'Vékony kerámia héj fényben', atelier: 'Fogtechnikai munkafolyamat részlete' },
+    prep: 'Alkalmasság és utógondozás',
+  },
+  en: {
+    trust: 'Esztergom · In-house dental laboratory · Since 1994',
+    hollywood: 'How would you like to smile?', direct: 'A new shape in as little as one visit.', indirect: 'Porcelain veneers, made for you.',
+    directLead: 'Your dentist shapes the composite directly on your tooth. In suitable cases the veneers can be completed in one treatment visit.',
+    indirectLead: 'Subtle translucency and a hand-finished surface give ceramic veneers their character. Your dentist and dental technician plan the details together.',
+    hollywoodLead: 'A subtle change of shape or a brighter shade? Explore two approaches and estimate the cost of your veneers.',
+    calcTitle: 'What might my veneers cost?', calcLink: 'Cost calculator', calcIntro: 'Choose a material and the number of teeth to estimate your veneer fees.',
+    kind: 'Type of veneer', upper: 'Upper teeth', lower: 'Lower teeth', presets: 'Examples by number of teeth', count: 'veneers', total: 'Estimated veneer fees', regular: 'Regular total', saving: 'Saving',
+    priceNote: 'The estimate covers the veneers only. Your dentist will confirm the number of teeth, any preparation and the full cost after examining you.',
+    styles: 'Which smile feels like you?', inspiration: 'Illustrative smile concepts. Your dentist can discuss the options for your own teeth at your consultation.',
+    natural: 'A natural shade', naturalDetail: 'Warmer tones and gentle variation in tooth shape.', bright: 'A brighter look', brightDetail: 'A lighter shade and a more even smile line.',
+    shadeTitle: 'Choosing a shade for composite', shadeBody: 'In the clinic, we compare shade tabs with your surrounding teeth and discuss how light you want your smile to look. Your dentist shapes the selected composite directly on the tooth and polishes the surface.',
+    lab: 'How a ceramic veneer is made', labBody: 'Your dentist discusses the shape and shade with you. In our own laboratory, a technician uses these details to finish the surface. We check the fit and appearance before bonding.',
+    labLink: 'Our dental laboratory', team: 'Meet our dentists', reviews: 'Read patient reviews on Google',
+    image: { bright: 'A bright smile in close-up', shade: 'Dental shade tabs in a range of enamel tones', portrait: 'Close portrait with a bright smile', natural: 'Illustration of a smile with natural tooth shapes', ceramic: 'A thin ceramic veneer in the light', atelier: 'Detail of a dental laboratory technique' },
+    prep: 'Suitability and aftercare',
+  },
+  de: {
+    trust: 'Esztergom · Eigenes Dentallabor · Seit 1994',
+    hollywood: 'Welches Lächeln wünschen Sie sich?', direct: 'Komposit-Veneers nach Wunsch.', indirect: 'Keramik-Veneers nach Maß.',
+    directLead: 'Ihr Zahnarzt formt das Komposit direkt auf dem Zahn. Bei geeigneten Voraussetzungen können die Veneers in einer Behandlungssitzung fertiggestellt werden.',
+    indirectLead: 'Die feine Lichtdurchlässigkeit und die individuell ausgearbeitete Oberfläche prägen das Aussehen von Keramik-Veneers. Zahnarzt und Zahntechniker stimmen die Details gemeinsam ab.',
+    hollywoodLead: 'Eine sanfte Formkorrektur oder ein hellerer Farbton? Entdecken Sie beide Möglichkeiten und berechnen Sie die Kosten Ihrer Veneers.',
+    calcTitle: 'Was könnten meine Veneers kosten?', calcLink: 'Preisrechner', calcIntro: 'Wählen Sie das Material und die Zahnanzahl, um die Kosten Ihrer Veneers zu berechnen.',
+    kind: 'Veneer-Art', upper: 'Zähne im Oberkiefer', lower: 'Zähne im Unterkiefer', presets: 'Beispiele nach Zahnanzahl', count: 'Veneers', total: 'Voraussichtliche Veneer-Kosten', regular: 'Regulärer Gesamtpreis', saving: 'Ersparnis',
+    priceNote: 'Der Rechner erfasst nur die Veneer-Kosten. Zahnanzahl, mögliche Vorbehandlungen und Gesamtkosten besprechen wir nach der Untersuchung.',
+    styles: 'Welches Lächeln passt zu Ihnen?', inspiration: 'Illustrative Gestaltungsbeispiele. Welche Möglichkeiten für Ihre Zähne infrage kommen, besprechen wir bei der Beratung.',
+    natural: 'Natürlicher Farbton', naturalDetail: 'Wärmere Töne und sanfte Unterschiede in der Zahnform.', bright: 'Strahlenderes Gesamtbild', brightDetail: 'Ein hellerer Farbton und eine gleichmäßigere Lachlinie.',
+    shadeTitle: 'So wählen wir die Kompositfarbe', shadeBody: 'In der Praxis vergleichen wir Farbmuster mit Ihren Nachbarzähnen und besprechen den gewünschten Farbton. Ihr Zahnarzt modelliert das gewählte Komposit direkt auf dem Zahn und poliert die Oberfläche.',
+    lab: 'Wie ein Keramik-Veneer entsteht', labBody: 'Ihr Zahnarzt stimmt Form und Farbe mit Ihnen ab. In unserem eigenen Labor gestaltet der Zahntechniker anhand dieser Angaben die Oberfläche. Vor der Befestigung prüfen wir Passform und Aussehen.',
+    labLink: 'Unser Dentallabor', team: 'Unsere Zahnärzte kennenlernen', reviews: 'Patientenbewertungen auf Google',
+    image: { bright: 'Ein helles Lächeln in Nahaufnahme', shade: 'Zahnfarbmuster mit feinen Farbabstufungen', portrait: 'Nahporträt mit hellem Lächeln', natural: 'Gestaltungsbeispiel mit natürlichen Zahnformen', ceramic: 'Ein dünnes Keramik-Veneer im Licht', atelier: 'Detail einer zahntechnischen Arbeit' },
+    prep: 'Eignung und Nachsorge',
+  },
+  sk: {
+    trust: 'Ostrihom · Vlastné zubné laboratórium · Od roku 1994',
+    hollywood: 'Aký úsmev si želáte?', direct: 'Nový tvar aj za jednu návštevu.', indirect: 'Keramické fazety na mieru.',
+    directLead: 'Zubný lekár vytvaruje kompozit priamo na zube. Ak je stav zubov vhodný, priame fazety môže zhotoviť aj počas jednej návštevy.',
+    indirectLead: 'Jemná priesvitnosť a individuálne spracovaný povrch dodávajú keramickým fazetám ich vzhľad. Detaily spolu plánujú zubný lekár a zubný technik.',
+    hollywoodLead: 'Jemná zmena tvaru alebo svetlejší odtieň? Pozrite si možnosti a vypočítajte si orientačnú cenu faziet.',
+    calcTitle: 'Koľko by stáli moje fazety?', calcLink: 'Cenová kalkulačka', calcIntro: 'Vyberte si materiál a počet zubov na výpočet ceny faziet.',
+    kind: 'Typ fazety', upper: 'Horné zuby', lower: 'Dolné zuby', presets: 'Príklady podľa počtu zubov', count: 'faziet', total: 'Odhadovaná cena faziet', regular: 'Pôvodná celková cena', saving: 'Úspora',
+    priceNote: 'Výpočet zahŕňa iba cenu faziet. Potrebný počet zubov, prípravné ošetrenia a celkovú cenu upresníme po vyšetrení.',
+    styles: 'Ktorý úsmev je vám bližší?', inspiration: 'Ilustračné návrhy úsmevu. Možnosti pre vaše zuby posúdime na konzultácii.',
+    natural: 'Prirodzený odtieň', naturalDetail: 'Teplejšie tóny a jemné rozdiely v tvare zubov.', bright: 'Žiarivejší vzhľad', brightDetail: 'Svetlejší odtieň a rovnomernejšia línia úsmevu.',
+    shadeTitle: 'Ako vyberáme odtieň kompozitu?', shadeBody: 'V ambulancii porovnáme vzorky odtieňov s okolitými zubami a zohľadníme vašu predstavu. Zvolený kompozit vytvaruje zubný lekár priamo na zube a jeho povrch vyleští.',
+    lab: 'Ako vzniká keramická fazeta', labBody: 'Zubný lekár s vami preberie tvar a odtieň. Podľa týchto údajov zubný technik vo vlastnom laboratóriu dotvorí povrch fazety. Pred upevnením skontrolujeme priliehanie a vzhľad.',
+    labLink: 'Naše zubné laboratórium', team: 'Spoznajte našich zubných lekárov', reviews: 'Hodnotenia pacientov na Google',
+    image: { bright: 'Detail žiarivého úsmevu', shade: 'Vzorkovník jemných odtieňov zubnej skloviny', portrait: 'Detailný portrét so žiarivým úsmevom', natural: 'Ukážka úsmevu s prirodzeným tvarom zubov', ceramic: 'Tenká keramická fazeta vo svetle', atelier: 'Detail zubnotechnickej práce' },
+    prep: 'Vhodnosť ošetrenia a následná starostlivosť',
+  },
+} satisfies Record<VeneerLocale, object>;

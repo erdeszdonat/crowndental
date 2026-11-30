@@ -1,11 +1,26 @@
 import type { Metadata } from 'next';
 import { SITE_URL, HREFLANG_BY_LOCALE, buildLocalizedMetadata, localizedUrl, safeJsonLd } from '@/lib/seo';
-import { buildVeneerOfferSchema, VENEERS } from '@/lib/veneers.mjs';
-import { getVeneerLabels, normalizeVeneerLocale } from '@/lib/veneerI18n';
+import { buildVeneerOfferSchema, getVeneerOffer, VENEERS } from '@/lib/veneers.mjs';
+import { formatLocalizedVeneerPrice, getVeneerLabels, normalizeVeneerLocale } from '@/lib/veneerI18n';
 import { getVeneerContent, getVeneerUi, type VeneerFaq, type VeneerSlug } from './VeneerContent';
 
-export function veneerMetadata(title: string, description: string, path: string, locale = 'hu'): Metadata {
-  return buildLocalizedMetadata({ locale, path, title, description });
+export function veneerMetadata(description: string, path: string, locale = 'hu'): Metadata {
+  const language = normalizeVeneerLocale(locale);
+  const slug = path === VENEERS['indirekt-hej'].path ? 'indirekt-hej' : 'direkt-hej';
+  const isHollywood = path === '/hollywood-mosoly';
+  const price = formatLocalizedVeneerPrice(getVeneerOffer(slug).price, language);
+  const labels = getVeneerLabels(language);
+  const treatment = isHollywood
+    ? { hu: 'Hollywoodi mosoly', en: 'Hollywood smile', sk: 'Hollywoodsky úsmev', de: 'Hollywood Smile' }[language]
+    : slug === 'direkt-hej' ? labels.directShortName : labels.indirectShortName;
+  const priceTitle = {
+    hu: isHollywood ? `${treatment} · foganként ${price}-tól | Crown Dental` : `${treatment} · ${price}/fog | Crown Dental`,
+    en: `${treatment} · ${isHollywood ? 'from ' : ''}${price}/tooth | Crown Dental`,
+    de: `${treatment} · ${isHollywood ? 'ab ' : ''}${price}/Zahn | Crown Dental`,
+    sk: `${treatment} · ${isHollywood ? 'od ' : ''}${price}/zub | Crown Dental`,
+  }[language];
+  const imageName = isHollywood ? 'portrait' : slug === 'direkt-hej' ? 'natural' : 'ceramic';
+  return buildLocalizedMetadata({ locale, path, title: priceTitle, description, image: `/images/smile-editorial/${imageName}-og.jpg` });
 }
 
 export default function VeneerSeo({ name, path, faqs, slug, now, locale = 'hu' }: {
@@ -25,8 +40,17 @@ export default function VeneerSeo({ name, path, faqs, slug, now, locale = 'hu' }
     ...(slug ? [{ '@type': 'ListItem', position: 2, name: ui.treatments, item: localizedUrl(language, '/kezelesek') }] : []),
     { '@type': 'ListItem', position: slug ? 3 : 2, name, item: url },
   ];
-  const treatmentName = slug === 'direkt-hej' ? labels.directName : labels.indirectName;
-  const offer = slug ? buildVeneerOfferSchema(slug, SITE_URL, now) : null;
+  const service = (treatmentSlug: VeneerSlug) => {
+    const treatmentUrl = localizedUrl(language, VENEERS[treatmentSlug].path);
+    const treatmentName = treatmentSlug === 'direkt-hej' ? labels.directName : labels.indirectName;
+    const offer = buildVeneerOfferSchema(treatmentSlug, SITE_URL, now);
+    return {
+      '@type': 'Service', '@id': `${treatmentUrl}#service`, url: treatmentUrl, name: treatmentName,
+      description: getVeneerContent(treatmentSlug, language).description, serviceType: treatmentName,
+      provider: { '@id': `${SITE_URL}/#organization` }, areaServed: { '@type': 'City', name: 'Esztergom' },
+      offers: { ...offer, url: treatmentUrl, priceSpecification: { ...offer.priceSpecification, unitText: labels.perTooth } },
+    };
+  };
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -44,25 +68,12 @@ export default function VeneerSeo({ name, path, faqs, slug, now, locale = 'hu' }
           acceptedAnswer: { '@type': 'Answer', text: faq.answer },
         })),
       },
-      ...(slug && offer ? [{
-        '@type': 'Service', '@id': `${url}#service`, url,
-        name: treatmentName, description: getVeneerContent(slug, language).description,
-        serviceType: treatmentName,
-        provider: { '@id': `${SITE_URL}/#organization` },
-        areaServed: { '@type': 'City', name: 'Esztergom' },
-        offers: {
-          ...offer,
-          url,
-          priceSpecification: { ...offer.priceSpecification, unitText: labels.perTooth },
-        },
-      }] : [{
+      slug ? service(slug) : {
         '@type': 'ItemList', name: ui.serviceList,
-        itemListElement: Object.values(VENEERS).map((treatment, index) => ({
-          '@type': 'ListItem', position: index + 1,
-          name: treatment.slug === 'direkt-hej' ? labels.directName : labels.indirectName,
-          url: localizedUrl(language, treatment.path),
+        itemListElement: (['direkt-hej', 'indirekt-hej'] as const).map((key, index) => ({
+          '@type': 'ListItem', position: index + 1, item: service(key),
         })),
-      }]),
+      },
     ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />;

@@ -1,3 +1,4 @@
+import { funnelStages } from './funnelStages';
 import { NFC_CARDS } from './nfcCards';
 // Shared allowlists: no contact details, full URLs, form values or arbitrary event properties.
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -42,5 +43,5 @@ export function cleanAnalyticsEvent(value: unknown): AnalyticsEvent | null {
     at: typeof v.at === 'number' && v.at >= now - 300000 && v.at <= now ? v.at : now,
     duration: v.event === 'engagement' && Number.isFinite(v.duration) ? Math.max(0, Math.min(30000, Math.round(Number(v.duration)))) : 0,
     step: v.step === 1 || v.step === 2 || v.step === 3 ? v.step : 0,
-    placement: ['navigation','footer','content','home_hero','treatment_hero','mobile_bar','treatment_card','landing_hero','landing_offer','landing_form','quote_result','nfc_card'].includes(String(v.placement)) ? String(v.placement) : '' };
+    placement: [...funnelStages, 'navigation','footer','content','home_hero','treatment_hero','mobile_bar','treatment_card','landing_hero','landing_offer','landing_form','quote_result','nfc_card'].includes(String(v.placement)) ? String(v.placement) : '' };
 }

@@ -57,3 +57,17 @@ test('invalid treatment and time input never silently return a promotional price
   assert.throws(() => getVeneerOffer('unknown'), RangeError);
   assert.throws(() => getVeneerOffer('direkt-hej', 'not-a-date'), RangeError);
 });
+
+test('estimates use current per-tooth prices for either arch and all five presets', async () => {
+  const { veneerEstimate } = await import('../lib/veneers.mjs');
+  const direct = getVeneerOffer('direkt-hej', '2026-12-01');
+  for (const [upper, lower, total] of [[6, 0, 285000], [8, 0, 380000], [6, 6, 570000], [8, 8, 760000], [10, 10, 950000]]) {
+    const result = veneerEstimate(direct, upper, lower);
+    assert.equal(result.total, total);
+    assert.equal(result.saving, (upper + lower) * 7500);
+  }
+  assert.equal(veneerEstimate(getVeneerOffer('indirekt-hej'), 0, 1).total, 75000);
+  assert.equal(veneerEstimate(getVeneerOffer('direkt-hej', '2027-01-01'), 8, 8).saving, 0);
+  assert.equal(veneerEstimate(direct, 0, 0).percentage, 0);
+  assert.throws(() => veneerEstimate(direct, 11, 0), RangeError);
+});

@@ -7,17 +7,17 @@ type Props = {
 
 const metadataByLocale: Record<string, { title: string; description: string; canonical: string }> = {
   hu: {
-    title: 'Sikeres foglalás | Crown Dental',
+    title: 'Időpontkérés beérkezett | Crown Dental',
     description: 'Köszönjük az időpontkérést. Kollégánk hamarosan felveszi Önnel a kapcsolatot a visszaigazoláshoz.',
     canonical: 'https://www.crowndental.hu/idopont/sikeres',
   },
   en: {
-    title: 'Booking received | Crown Dental',
+    title: 'Appointment request received | Crown Dental',
     description: 'Thank you for your appointment request. Our colleague will contact you shortly to confirm the details.',
     canonical: 'https://www.crowndental.hu/en/idopont/sikeres',
   },
   sk: {
-    title: 'Rezervácia prijatá | Crown Dental',
+    title: 'Žiadosť o termín prijatá | Crown Dental',
     description: 'Ďakujeme za vašu žiadosť o termín. Náš kolega vás čoskoro kontaktuje kvôli potvrdeniu.',
     canonical: 'https://www.crowndental.hu/sk/idopont/sikeres',
   },

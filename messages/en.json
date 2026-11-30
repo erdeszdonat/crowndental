@@ -453,7 +453,6 @@
     "veneerPricesTitle": "Dental veneers – Hollywood Smile",
     "veneerComparison": "Composite or porcelain veneers? Compare your options.",
     "veneerPriceNote": "The final treatment plan and the cost of any additional care are agreed during your consultation. Prices are in Hungarian forints (HUF).",
-    "veneerBeforeAfterAlt": "Smile before and after direct composite veneer treatment – Hollywood Smile",
     "cards": [
       { "id": "fogszabalyozas", "title": "Orthodontics", "description": "Fixed and removable braces for children and adults." },
       { "id": "allapotfelmeres", "title": "Dental Assessment", "description": "Detailed consultation, panoramic X-ray and personalised treatment plan." },

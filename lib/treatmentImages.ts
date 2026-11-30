@@ -19,5 +19,13 @@ export const getTreatmentImages = cache(async (): Promise<Record<string, string>
     if (item.slug && item.url?.startsWith('https://cdn.sanity.io/')) images[item.slug] = item.url;
   }
   images['fogtechnikai-megoldasok'] = images['fogtechnikai-megoldasok'] || images.fogtechnika || '';
-  return images;
+  // These entries are editorial illustrations shared by the marketing pages.
+  // Keep unapproved clinical reference photographs out of treatment cards as well.
+  return {
+    ...images,
+    'esztetikai-fogaszat': '/images/smile-editorial/bright.webp',
+    'hollywood-mosoly': '/images/smile-editorial/portrait.webp',
+    'direkt-hej': '/images/smile-editorial/natural.webp',
+    'indirekt-hej': '/images/smile-editorial/ceramic.webp',
+  };
 });

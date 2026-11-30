@@ -39,12 +39,22 @@ const copy = {
   },
 } as const;
 
-export function ChristmasVoucherBanner({ locale }: { locale: SupportedLocale }) {
+export function ChristmasVoucherRibbon({ locale }: { locale: SupportedLocale }) {
+  const shopLocale = locale === 'sk' ? 'sk' : 'hu';
+  const amount = { hu: '10 000 Ft-tól', sk: 'od 10 000 HUF', en: 'from 10,000 HUF', de: 'ab 10.000 HUF' }[locale];
+  return <aside className={styles.ribbon}>
+    <Link href={voucherShopPath(shopLocale)} hrefLang={shopLocale} prefetch={false} data-voucher-placement="ribbon">
+      {copy[locale].gift} · {amount}<ArrowRight size={15} aria-hidden="true" />
+    </Link>
+  </aside>;
+}
+
+export function ChristmasVoucherBanner({ locale, placement = 'feature' }: { locale: SupportedLocale; placement?: 'feature' | 'confirmation' }) {
   const t = copy[locale];
   const shopLocale = locale === 'sk' ? 'sk' : 'hu';
   return (
     <aside aria-label={t.gift} className={styles.voucher}>
-      <Link href={voucherShopPath(shopLocale)} hrefLang={shopLocale} prefetch={false} className={styles.offer}>
+      <Link href={voucherShopPath(shopLocale)} hrefLang={shopLocale} prefetch={false} className={styles.offer} data-voucher-placement={placement}>
         <div className={styles.offerCopy}>
           <strong>{t.gift}</strong>
           <span>{t.detail}</span>

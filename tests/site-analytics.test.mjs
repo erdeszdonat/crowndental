@@ -73,7 +73,7 @@ test('revocation stops events, disables GA and clears attribution', () => {
   e.analytics.setAnalyticsConsent(e.consent.createConsentRecord({ analytics: false, marketing: false }));
   assert.equal(e.window['ga-disable-G-9BS3P1DC4T'], true);
   assert.equal(e.analytics.trackSiteEvent('booking_submit', 'en'), false);
-  assert.equal(e.window.dataLayer.length, 1);
+  assert.equal(e.window.dataLayer.length, 0);
   assert.equal(e.data.has('crown_booking_source_v1'), false);
 });
 
@@ -92,7 +92,7 @@ test('public source is preserved without queries, personal data or form content'
   e.analytics.rememberBookingSource('/de/idopont'); // A redundant nav CTA must not overwrite origin.
   e.analytics.trackSiteEvent('booking_success', 'de', { step: 2, email: 'private@example.com', treatment: 'private concern' });
   const parameters = e.window.dataLayer[0][2];
-  assert.equal(parameters.booking_source, 'kezelesek/implantatum');
+  assert.equal(parameters.booking_source, 'information');
   const allData = JSON.stringify([...e.data.values()]) + JSON.stringify(parameters);
   assert.equal(allData.includes('private'), false);
   assert.equal(parameters.source_page, 'booking');
@@ -107,7 +107,7 @@ test('unknown paths and IDs cannot leak through route parameters', () => {
   assert.equal(analytics.measurementPage('/sk/karacsonyi-utalvanyok?osszeg=25000'), 'karacsonyi-utalvanyok');
 });
 
-test('veneer campaigns retain their public page attribution in all four locales', () => {
+test('veneer campaigns retain first-party attribution and send only a generic category externally in all four locales', () => {
   for (const locale of ['hu', 'en', 'de', 'sk']) {
     for (const page of ['hollywood-mosoly', 'kezelesek/direkt-hej', 'kezelesek/indirekt-hej']) {
       const e = environment(); e.grant();
@@ -117,23 +117,23 @@ test('veneer campaigns retain their public page attribution in all four locales'
       e.analytics.rememberBookingSource(`${pathname}?utm_campaign=private-value#konzultacio`);
       e.analytics.trackSiteEvent('booking_cta_click', locale, { placement: 'landing_hero' });
       const click = e.window.dataLayer[0][2];
-      assert.equal(click.source_page, page);
-      assert.equal(click.booking_source, page);
+      assert.equal(click.source_page, 'information');
+      assert.equal(click.booking_source, 'information');
       assert.equal(click.cta_location, 'landing_hero');
       // The embedded form attributes a view to its landing page.
       e.analytics.rememberBookingSource(e.window.location.pathname);
       e.analytics.trackSiteEvent('booking_form_view', locale, { step: 1 });
-      assert.equal(e.window.dataLayer.at(-1)[2].source_page, page);
-      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, page);
+      assert.equal(e.window.dataLayer.at(-1)[2].source_page, 'information');
+      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, 'information');
       // The standalone form also calls rememberBookingSource on view/start;
       // that call must preserve the originating treatment or campaign page.
       e.window.location.pathname = `${locale === 'hu' ? '' : `/${locale}`}/idopont`;
       e.analytics.rememberBookingSource(e.window.location.pathname);
       e.analytics.trackSiteEvent('booking_form_view', locale, { step: 1 });
       assert.equal(e.window.dataLayer.at(-1)[2].source_page, 'booking');
-      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, page);
+      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, 'information');
       e.analytics.trackSiteEvent('booking_success', locale, { step: 2 });
-      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, page);
+      assert.equal(e.window.dataLayer.at(-1)[2].booking_source, 'information');
       assert.equal(JSON.stringify([...e.data.values()]).includes('private'), false);
     }
   }
