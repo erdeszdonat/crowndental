@@ -24,6 +24,7 @@ import { filterAdminRecords, type AdminListOptions } from '@/lib/adminLists';
 import type { StaffIdentity } from '@/lib/staffAuth';
 import AppointmentConfirmationDialog, { type AppointmentConfirmationModalState } from './AppointmentConfirmationDialog';
 import { getAppointmentClinic } from '@/lib/appointmentClinics';
+import { getCareerExperienceLabel } from '@/lib/career';
 import { BLOG_CATEGORIES, BLOG_LANGUAGES, normalizeBlogCategory, normalizeBlogLanguage } from '@/lib/blogConfig';
 
 const TeamManager = nextDynamic(() => import('./TeamManager'));
@@ -714,8 +715,20 @@ export default function AdminDashboard() {
                           <div className="bg-white rounded-xl p-3 border border-amber-100">
                             <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-1 flex items-center gap-1"><MapPin className="w-3 h-3" /> Tapasztalat</p>
                             <p className="font-black text-gray-900 text-sm uppercase">{item.location}</p>
-                            <p className="text-gray-500 text-xs">{item.experience === '5' ? 'Szenior (5+ év)' : `${item.experience} év`}</p>
+                            <p className="text-gray-500 text-xs">{getCareerExperienceLabel(item.experience)}</p>
                           </div>
+                          {item.education_institution && (
+                            <div className="bg-white rounded-xl p-3 border border-amber-100">
+                              <p className="text-xs font-semibold text-amber-800 mb-1">Oktatási intézmény</p>
+                              <p className="text-sm text-gray-900 break-words">{item.education_institution}</p>
+                            </div>
+                          )}
+                          {item.highest_education && (
+                            <div className="bg-white rounded-xl p-3 border border-amber-100">
+                              <p className="text-xs font-semibold text-amber-800 mb-1">Legmagasabb befejezett végzettség</p>
+                              <p className="text-sm text-gray-900 break-words">{item.highest_education}</p>
+                            </div>
+                          )}
                         </div>
                         {item.message && (
                           <div className="bg-white rounded-xl p-3 border border-amber-100 relative overflow-hidden">

@@ -1,27 +1,28 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { CAREER_POSITIONS, getCareerPositionLabel } from '@/lib/career';
 import { motion } from 'framer-motion';
 import { sanityImageLoader } from '@/lib/sanityImage';
 import { getContactCopy, OFFICE_EMAIL } from '@/lib/contact';
 import {
-  Briefcase,
   Users,
   TrendingUp,
   Heart,
   CheckCircle2,
   ArrowRight,
-  Gem,
+  MapPin,
   MessageSquare
 } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 const benefitIcons = [
-  <Gem className="w-6 h-6" />,
-  <Users className="w-6 h-6" />,
-  <TrendingUp className="w-6 h-6" />,
-  <Heart className="w-6 h-6" />,
+  <MapPin key="locations" className="w-6 h-6" />,
+  <Users key="lab" className="w-6 h-6" />,
+  <TrendingUp key="development" className="w-6 h-6" />,
+  <Heart key="team" className="w-6 h-6" />,
 ];
 
 type SupportedLocale = 'hu' | 'en' | 'sk' | 'de';
@@ -89,9 +90,6 @@ function CareerHero({ imageUrl }: { imageUrl: string | null }) {
       <div className="relative z-10 container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white shadow-sm border border-gray-100 rounded-full text-sky-600 text-sm font-bold tracking-wide uppercase mb-6">
-              <Briefcase className="w-4 h-4" /> {t('heroBadge')}
-            </div>
             <h1 className="text-4xl md:text-5xl lg:text-7xl font-extrabold text-gray-900 mb-6 leading-tight tracking-tight">
               {t('heroTitle')} <br/> <span className="text-sky-600">{t('heroTitleHighlight')}</span>
             </h1>
@@ -105,18 +103,15 @@ function CareerHero({ imageUrl }: { imageUrl: string | null }) {
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="relative">
             <div className="absolute -inset-4 bg-sky-100 rounded-[3rem] -z-10 transform rotate-3"></div>
             <div className="relative rounded-[2rem] overflow-hidden shadow-2xl aspect-[4/3] bg-gray-100">
-              {imageUrl && (
-                <Image
-                  loader={sanityImageLoader}
-                  src={imageUrl}
-                  alt="Crown Dental Csapat"
-                  fill
-                  priority
-                  quality={78}
-                  sizes="(max-width: 1023px) calc(100vw - 2rem), 50vw"
-                  className="object-cover animate-in fade-in duration-700"
-                />
-              )}
+              <Image
+                loader={imageUrl ? sanityImageLoader : undefined}
+                src={imageUrl || '/images/smile-editorial/atelier.webp'}
+                alt={imageUrl ? '' : t('labImageAlt')}
+                fill
+                preload
+                sizes="(max-width: 1023px) calc(100vw - 2rem), 50vw"
+                className="object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent" />
             </div>
           </motion.div>
@@ -128,7 +123,6 @@ function CareerHero({ imageUrl }: { imageUrl: string | null }) {
 
 function MissionAndBenefits() {
   const t = useTranslations('career');
-  // @ts-ignore
   const benefits = t.raw('benefits') as Array<{ title: string; desc: string }>;
   return (
     <section className="py-24 bg-white text-left">
@@ -155,7 +149,6 @@ function MissionAndBenefits() {
 
 function EmployeeReviews() {
   const t = useTranslations('career');
-  // @ts-ignore
   const reviews = t.raw('employeeReviews') as Array<{ role: string; text: string }>;
   const extendedReviews = [...reviews, ...reviews, ...reviews];
   return (
@@ -174,7 +167,7 @@ function EmployeeReviews() {
               <MessageSquare className="w-5 h-5 text-sky-400" />
               <span className="font-bold text-sky-300">{review.role}</span>
             </div>
-            <p className="text-gray-200 leading-relaxed font-medium">"{review.text}"</p>
+            <p className="text-gray-200 leading-relaxed font-medium"><q>{review.text}</q></p>
           </div>
         ))}
       </div>
@@ -191,8 +184,16 @@ function CareerForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [formData, setFormData] = useState({ location: '', position: '', experience: '0', name: '', email: '', phone: '', message: '' });
+  const [formData, setFormData] = useState({
+    location: '', position: '', experienceYears: '', name: '', email: '', phone: '', message: '',
+    educationInstitution: '', highestEducation: '',
+  });
   const idempotencyKeyRef = useRef<string | null>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (isSuccess) successHeadingRef.current?.focus();
+  }, [isSuccess]);
 
   const updateField = (field: keyof typeof formData, value: string) => {
     idempotencyKeyRef.current = null;
@@ -213,7 +214,12 @@ function CareerForm() {
           'Content-Type': 'application/json',
           'Idempotency-Key': idempotencyKey,
         },
-        body: JSON.stringify({ ...formData, locale: safeLocale, idempotencyKey }),
+        body: JSON.stringify({
+          ...formData,
+          highestEducation: formData.position === 'Pácienskoordinátor' ? formData.highestEducation : undefined,
+          locale: safeLocale,
+          idempotencyKey,
+        }),
       });
       const data = await response.json().catch(() => ({})) as { success?: boolean };
       if (!response.ok || data.success !== true) {
@@ -236,42 +242,59 @@ function CareerForm() {
   };
 
   if (isSuccess) return (
-    <div className="py-24 text-center bg-white">
-      <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-      <h3 className="text-2xl font-bold">{t('formSuccess')}</h3>
-    </div>
+    <section id="jelentkezes" className="bg-white py-24 text-center">
+      <CheckCircle2 aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-green-500" />
+      <h2 ref={successHeadingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold">{t('formSuccess')}</h2>
+    </section>
   );
 
   return (
-    <section id="jelentkezes" className="py-24 bg-white text-left">
+    <section id="jelentkezes" className="scroll-mt-20 bg-white py-16 text-left md:py-24">
       <div className="container mx-auto px-4 max-w-3xl">
-        <div className="mb-10 rounded-[2rem] border border-sky-100 bg-sky-50 p-6 md:p-10">
-          <h2 className="text-2xl font-black text-gray-950">{contactCopy.careerTitle}</h2>
-          <p className="mt-3 leading-relaxed text-gray-600">{contactCopy.careerDescription}</p>
-          <a href={`mailto:${OFFICE_EMAIL}`} className="mt-4 inline-block break-words text-xl font-bold text-sky-700 underline underline-offset-4 hover:text-sky-900">{OFFICE_EMAIL}</a>
-          <p className="mt-2 text-sm text-gray-600">{contactCopy.careerAction}</p>
-        </div>
         <form onSubmit={handleSubmit} className="bg-gray-50 rounded-[2rem] shadow-xl p-6 md:p-10 space-y-8">
+          <h2 className="text-2xl font-bold text-gray-950 md:text-3xl">{t('formTitle')}</h2>
           <div className="grid sm:grid-cols-2 gap-5">
+            <label className="grid gap-2 text-sm font-semibold text-gray-800" htmlFor="career-position">
+              {t('formPosition')}
+              <select id="career-position" required name="position" value={formData.position} className="min-w-0 rounded-xl border bg-white p-3.5 text-base font-normal" onChange={(e) => updateField('position', e.target.value)}>
+                <option value="">{t('formPositionPlaceholder')}</option>
+                {CAREER_POSITIONS.map((position) => (
+                  <option key={position} value={position}>{getCareerPositionLabel(position, safeLocale)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-semibold text-gray-800" htmlFor="career-location">
+              {t('formLocation')}
+              <select id="career-location" required name="location" value={formData.location} className="min-w-0 rounded-xl border bg-white p-3.5 text-base font-normal" onChange={(e) => updateField('location', e.target.value)}>
+                <option value="">{t('formLocationPlaceholder')}</option>
+                <option value="Esztergom">Esztergom</option>
+                <option value="Budapest">{t('plannedBudapest')}</option>
+              </select>
+            </label>
             <label htmlFor="career-name" className="sr-only">{t('formName')}</label>
             <input id="career-name" required autoComplete="name" placeholder={t('formName')} name="name" value={formData.name} onChange={(e) => updateField('name', e.target.value)} className="p-3.5 rounded-xl border w-full" />
             <label htmlFor="career-phone" className="sr-only">{t('formPhone')}</label>
             <input id="career-phone" required autoComplete="tel" inputMode="tel" type="tel" placeholder={t('formPhone')} name="phone" value={formData.phone} onChange={(e) => updateField('phone', e.target.value)} className="p-3.5 rounded-xl border w-full" />
             <label htmlFor="career-email" className="sr-only">{t('formEmail')}</label>
             <input id="career-email" required autoComplete="email" placeholder={t('formEmail')} type="email" name="email" value={formData.email} onChange={(e) => updateField('email', e.target.value)} className="p-3.5 rounded-xl border w-full sm:col-span-2" />
-            <label htmlFor="career-location" className="sr-only">{t('formLocationPlaceholder')}</label>
-            <select id="career-location" required name="location" value={formData.location} className="p-3.5 rounded-xl border w-full" onChange={(e) => updateField('location', e.target.value)}>
-               <option value="">{t('formLocationPlaceholder')}</option>
-               <option value="Esztergom">Esztergom</option>
-               <option value="Budapest">Budapest</option>
-            </select>
-            <label htmlFor="career-position" className="sr-only">{t('formPositionPlaceholder')}</label>
-            <select id="career-position" required name="position" value={formData.position} className="p-3.5 rounded-xl border w-full" onChange={(e) => updateField('position', e.target.value)}>
-               <option value="">{t('formPositionPlaceholder')}</option>
-               <option value="Fogorvos">{t('formPositionDoctor')}</option>
-               <option value="Asszisztens">{t('formPositionAssistant')}</option>
-            </select>
+            <label htmlFor="career-experience" className="grid gap-2 text-sm font-semibold text-gray-800 sm:col-span-2">
+              {t('formExperience')}
+              <input id="career-experience" name="experienceYears" type="number" inputMode="numeric" min={0} max={99} step={1} value={formData.experienceYears} onChange={(e) => updateField('experienceYears', e.target.value)} className="w-full rounded-xl border p-3.5 text-base font-normal sm:max-w-40" />
+            </label>
+            <label htmlFor="career-school" className="grid gap-2 text-sm font-semibold text-gray-800 sm:col-span-2">
+              {formData.position === 'Fogtechnikus tanuló' ? t('formCurrentSchool') : t('formSchool')}
+              <input id="career-school" name="educationInstitution" maxLength={160} value={formData.educationInstitution} onChange={(e) => updateField('educationInstitution', e.target.value)} className="w-full rounded-xl border p-3.5 text-base font-normal" />
+            </label>
+            {formData.position === 'Pácienskoordinátor' && (
+              <label htmlFor="career-highest-education" className="grid gap-2 text-sm font-semibold text-gray-800 sm:col-span-2">
+                {t('formHighestEducation')}
+                <input id="career-highest-education" name="highestEducation" maxLength={160} placeholder={t('formHighestEducationExample')} value={formData.highestEducation} onChange={(e) => updateField('highestEducation', e.target.value)} className="w-full rounded-xl border p-3.5 text-base font-normal" />
+              </label>
+            )}
           </div>
+          <Link href={`${safeLocale === 'hu' ? '' : `/${safeLocale}`}/adatkezeles`} className="inline-block text-sm font-semibold text-sky-800 underline underline-offset-4">
+            {t('formPrivacy')}
+          </Link>
           {submitError && (
             <p role="alert" aria-live="assertive" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
               {submitError}
@@ -281,6 +304,12 @@ function CareerForm() {
             {isSubmitting ? t('formSubmitting') : t('formSubmit')}
           </button>
         </form>
+        <div className="mt-10 rounded-[2rem] border border-sky-100 bg-sky-50 p-6 md:p-10">
+          <h2 className="text-xl font-bold text-gray-950">{contactCopy.careerTitle}</h2>
+          <p className="mt-3 leading-relaxed text-gray-600">{contactCopy.careerDescription}</p>
+          <a href={`mailto:${OFFICE_EMAIL}`} className="mt-4 inline-block break-words text-xl font-bold text-sky-700 underline underline-offset-4 hover:text-sky-900">{OFFICE_EMAIL}</a>
+          <p className="mt-2 text-sm text-gray-600">{contactCopy.careerAction}</p>
+        </div>
       </div>
     </section>
   );
@@ -288,11 +317,11 @@ function CareerForm() {
 
 export default function CareerClient({ heroImageUrl }: { heroImageUrl: string | null }) {
   return (
-    <div className="bg-white min-h-screen">
+    <main className="bg-white min-h-screen">
       <CareerHero imageUrl={heroImageUrl} />
+      <CareerForm />
       <MissionAndBenefits />
       <EmployeeReviews />
-      <CareerForm />
-    </div>
+    </main>
   );
 }

@@ -561,7 +561,11 @@ function adminDataEnvironment({ failedTable, role = 'admin' } = {}) {
       { id: 'confirmed-appointment', status: 'processed', confirmed_clinic_id: 'primas-sziget', confirmed_appointment_local: '2026.11.03. 14:30' },
       { id: 'legacy-appointment', status: 'processed', confirmed_clinic_id: null, confirmed_appointment_local: '2026.10.01. 09:00' },
     ],
-    career_applications: [], quote_leads: [], marketing_subscribers: [],
+    career_applications: [
+      { id: 1, education_institution: 'Test institute', highest_education: 'Test qualification' },
+      { id: 2, education_institution: null, highest_education: null },
+    ],
+    quote_leads: [], marketing_subscribers: [],
   };
   const json = (body, options) => Response.json(body, options);
   const api = load('app/api/admin-data/route.ts', {
@@ -613,6 +617,82 @@ test('admin reload returns the saved clinic while preserving unassigned legacy a
   assert.equal(result.appointments[0].confirmed_appointment_local, '2026.11.03. 14:30');
   assert.equal(result.appointments[1].confirmed_clinic_id, null);
   assert.ok(env.queries.find(query => query.table === 'appointments').selected.includes('confirmed_clinic_id'));
+});
+
+test('admins receive optional education fields for new and legacy career applications', async () => {
+  const result = await (await adminDataEnvironment().submit()).json();
+  assert.deepEqual(result.applications, [
+    { id: 1, education_institution: 'Test institute', highest_education: 'Test qualification' },
+    { id: 2, education_institution: null, highest_education: null },
+  ]);
+});
+
+test('career submissions retain canonical roles, save relevant education and localize receipts', async () => {
+  const saved = [];
+  const emails = [];
+  const career = load('lib/career.ts');
+  const db = {
+    from(table) {
+      assert.equal(table, 'career_applications');
+      return {
+        insert(row) {
+          saved.push(row);
+          return { select: () => ({ single: async () => ({ data: { id: saved.length } }) }) };
+        },
+        update: () => ({ eq: async () => ({ error: null }) }),
+      };
+    },
+  };
+  const security = load('lib/serverSecurity.ts', {
+    'node:crypto': { createHash, randomUUID },
+    'next/server': { NextResponse: Response },
+    '@supabase/supabase-js': {},
+    './contactValidation': load('lib/contactValidation.ts'),
+  });
+  const route = load('app/api/career_applications/route.ts', {
+    '@supabase/supabase-js': { createClient: () => db },
+    '@/lib/career': career,
+    '@/lib/names': { getPreferredGreetingName: name => name },
+    '@/lib/serverSecurity': security,
+    '@/lib/addToAudience': { sendTransactionalEmail: async email => { emails.push(email); return { ok: true }; } },
+  }, { process: { env: { NEXT_PUBLIC_SUPABASE_URL: 'https://example.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture' } } });
+  async function submit(position, educationFields = {}) {
+    return route.POST(new Request('https://example.invalid/api/career_applications', {
+      method: 'POST', headers: { 'x-forwarded-for': `192.0.2.${saved.length + 1}` },
+      body: JSON.stringify({ name: 'Test', email: 'test@example.invalid', phone: '+3612345678', locale: 'en', location: 'Esztergom', position, ...educationFields }),
+    }));
+  }
+  for (const [position, english] of [['Fogorvos', 'Dentist'], ['Asszisztens', 'Dental assistant'],
+    ['Fogtechnikus', 'Dental technician'], ['Fogtechnikus tanuló', 'Trainee dental technician'], ['Pácienskoordinátor', 'Patient coordinator']]) {
+    const fields = position === 'Fogorvos' ? {} : { educationInstitution: ' Test institute ', highestEducation: 'Test qualification' };
+    assert.equal((await submit(position, fields)).status, 200, position);
+    assert.equal(saved.at(-1).position, position);
+    assert.equal(saved.at(-1).education_institution, position === 'Fogorvos' ? null : 'Test institute');
+    assert.equal(saved.at(-1).highest_education, position === 'Pácienskoordinátor' ? 'Test qualification' : null);
+    assert.ok(emails.at(-1).html.includes(english));
+    assert.ok(emails.at(-1).html.includes('Preferred location'));
+  }
+  assert.equal((await submit('Pácienskoordinátor')).status, 200);
+  assert.equal(saved.at(-1).highest_education, null);
+  assert.equal((await submit('Unknown')).status, 400);
+  assert.equal(saved.length, 6);
+
+  for (const [fields, stored, rendered] of [
+    [{}, '', 'Nincs megadva'],
+    [{ experienceYears: '', experience: '0' }, '', 'Nincs megadva'],
+    [{ experienceYears: '0' }, '0 év', '0 év'],
+    [{ experienceYears: '5' }, '5 év', '5 év'],
+    [{ experienceYears: 99 }, '99 év', '99 év'],
+    [{ experience: '0' }, '0', '0 év (a korábbi űrlap alapértéke)'],
+    [{ experience: '5' }, '5', '5 vagy több év'],
+  ]) {
+    assert.equal((await submit('Fogtechnikus tanuló', fields)).status, 200);
+    assert.equal(saved.at(-1).experience, stored);
+    assert.equal(career.getCareerExperienceLabel(stored), rendered);
+  }
+  for (const invalid of [-1, 1.5, 100, 'unknown']) {
+    assert.equal((await submit('Fogtechnikus tanuló', { experienceYears: invalid })).status, 400);
+  }
 });
 
 test('admin data read failure returns an error rather than presenting an incomplete empty appointment list', async () => {

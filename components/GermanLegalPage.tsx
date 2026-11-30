@@ -50,7 +50,7 @@ const documents: Record<GermanLegalDocument, { eyebrow: string; title: string; l
     eyebrow: 'Datenschutz',
     title: 'Datenschutzerklärung',
     lead: 'Informationen darüber, wie Crown Dental personenbezogene Daten verarbeitet, schützt und für die Patientenkommunikation verwendet.',
-    updated: 'Stand: 20. Juli 2026',
+    updated: 'Stand: 30. November 2026',
     sections: [
       {
         title: '1. Verantwortlicher',
@@ -58,7 +58,7 @@ const documents: Record<GermanLegalDocument, { eyebrow: string; title: string; l
       },
       {
         title: '2. Verarbeitete Daten und Zwecke',
-        items: ['Terminanfragen: Name, gewünschte Anrede, E-Mail-Adresse, Telefonnummer, Praxis, gewünschte Behandlung und Mitteilung.', 'Behandlung: die gesetzlich erforderlichen Gesundheits- und Behandlungsdaten sowie medizinische Dokumentation.', 'Karriere: Bewerbungs- und Kontaktdaten sowie freiwillig übermittelte Informationen.', 'Marketing nur nach Einwilligung: Name, E-Mail-Adresse, Telefonnummer, gewählte Praxis, Sprache, Quelle und Zeitpunkt der Einwilligung.', 'Technische Daten: notwendige Sicherheits-, Protokoll- und Cookie-Informationen.'],
+        items: ['Terminanfragen: Name, gewünschte Anrede, E-Mail-Adresse, Telefonnummer, Praxis, gewünschte Behandlung und Mitteilung.', 'Behandlung: die gesetzlich erforderlichen Gesundheits- und Behandlungsdaten sowie medizinische Dokumentation.', 'Bei Bewerbungen für eine Stelle oder einen Ausbildungsplatz verarbeiten wir Kontaktdaten, gewünschte Position und Standort sowie freiwillig mitgeteilte berufliche Angaben und Unterlagen. Sie können Ihre Schule oder Ausbildungsstätte angeben. Bei Bewerbungen für die Patientenkoordination können Sie auch Ihren höchsten Bildungsabschluss nennen.', 'Marketing nur nach Einwilligung: Name, E-Mail-Adresse, Telefonnummer, gewählte Praxis, Sprache, Quelle und Zeitpunkt der Einwilligung.', 'Technische Daten: notwendige Sicherheits-, Protokoll- und Cookie-Informationen.'],
       },
       {
         title: '3. Rechtsgrundlagen und Speicherdauer',

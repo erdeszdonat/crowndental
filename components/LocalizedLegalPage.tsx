@@ -83,7 +83,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Data protection',
       title: 'Privacy Notice',
       lead: 'How Crown Dental collects, uses, protects and retains personal data in connection with its clinics and website.',
-      updated: 'Last updated: 20 July 2026',
+      updated: 'Last updated: 30 November 2026',
       sections: [
         {
           title: '1. Data controller',
@@ -100,7 +100,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
             'Appointment requests: name, preferred form of address, email address, telephone number, selected clinic, requested treatment and message, so that we can contact you and arrange care.',
             'Dental care: identification, health, diagnostic, treatment and billing records required for safe care and statutory medical documentation.',
             'AI quotation comparison: contact details, the uploaded quotation or image, extracted treatment items and the generated comparison, so that we can prepare the requested preliminary analysis.',
-            'Careers: contact details, professional information and any documents voluntarily submitted with an application.',
+            'For job and trainee applications, we process contact details, the role and preferred location, and any professional information or documents you choose to send. You may include your school or training institution. Patient coordinator applicants may also include their highest completed qualification.',
             'Marketing: contact details, preferred clinic, language, consent source and consent time only where separate marketing consent has been given.',
             'Website security and operation: IP address, request logs, consent settings and other necessary technical information.',
           ],
@@ -295,7 +295,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Ochrana osobných údajov',
       title: 'Oznámenie o ochrane osobných údajov',
       lead: 'Ako Crown Dental zhromažďuje, používa, chráni a uchováva osobné údaje v súvislosti s ambulanciami a webovou stránkou.',
-      updated: 'Aktualizované: 22. novembra 2026',
+      updated: 'Aktualizované: 30. novembra 2026',
       sections: [
         {
           title: '1. Prevádzkovateľ',
@@ -312,7 +312,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
             'Žiadosti o termín: meno, oslovenie, e-mail, telefón, zvolená ambulancia, požadované ošetrenie a správa, aby sme vás mohli kontaktovať a dohodnúť starostlivosť.',
             'Zubná starostlivosť: identifikačné, zdravotné, diagnostické, liečebné a platobné údaje potrebné na bezpečné ošetrenie a zákonnú zdravotnú dokumentáciu.',
             'Porovnanie ponuky pomocou AI: kontaktné údaje, nahratá ponuka alebo obrázok, rozpoznané položky ošetrenia a vytvorené porovnanie, aby sme mohli pripraviť požadovanú predbežnú analýzu.',
-            'Kariéra: kontaktné a profesijné údaje a dokumenty, ktoré dobrovoľne priložíte k žiadosti.',
+            'Pri žiadostiach o zamestnanie alebo odbornú prax spracúvame kontaktné údaje, zvolenú pozíciu, preferované pracovisko a profesijné údaje či dokumenty, ktoré nám dobrovoľne poskytnete. Môžete uviesť aj školu alebo vzdelávaciu inštitúciu. Pri pozícii koordinátora pacientov môžete uviesť aj najvyššie ukončené vzdelanie.',
             'Marketing: kontaktné údaje, preferovaná ambulancia, jazyk, zdroj a čas súhlasu iba po udelení osobitného marketingového súhlasu.',
             'Bezpečnosť a prevádzka webu: IP adresa, protokoly požiadaviek, nastavenia súhlasu a ďalšie nevyhnutné technické údaje.',
           ],

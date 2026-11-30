@@ -28,6 +28,8 @@ const CAREER_ADMIN_FIELDS = [
   'location',
   'position',
   'experience',
+  'education_institution',
+  'highest_education',
   'name',
   'email',
   'phone',
