@@ -170,7 +170,9 @@
     },
     "lab": {
       "badge": "Vlastné zubné laboratórium",
-      "title": "Kľúč k dokonalosti: všetko vyrábame u nás.",
+      "title": "Digitálny návrh zubnej korunky",
+      "planIntro": "V našom laboratóriu zubný technik prispôsobuje tvar korunky susedným zubom. Na otočnom modeli si môžete pozrieť, ako zvýraznená stolička zapadá do zubného oblúka.",
+      "featuresTitle": "Čo ponúka naše vlastné laboratórium?",
       "features": [
         "Digitálny dizajn a výroba CAD/CAM",
         "Korunky, mosty, protézy do 3 dní",
@@ -178,7 +180,7 @@
         "Žiadne sprostredkovateľské prirážky – šetríte priamo",
         "Prémiové materiály: zirkón, porcelán, PEEK"
       ],
-      "learnMore": "Spoznajte naše laboratórium"
+      "learnMore": "Viac o digitálnom návrhu v laboratóriu"
     },
     "services": {
       "label": "Vybrané ošetrenia",
@@ -958,6 +960,8 @@
       "guideSlug": "neviditelny-alebo-fixny-strojcek-v-dospelosti"
     },
     "fogtechnikai-megoldasok": {
+      "planTitle": "Ako korunka zapadá medzi ostatné zuby?",
+      "planIntro": "Na digitálnom modeli horného zubného oblúka sme zvýraznili navrhovanú korunku stoličky. Pri pohľade zhora si všimnite ryhy na žuvacej ploche. Zboku môžete porovnať výšku korunky so susednými zubami.",
       "heroBadge": "Motor za úsmevmi",
       "heroTitle": "Vlastné zubnotechnické laboratórium",
       "heroDesc": "V rovnakom budove ako naši lekári od roku 1994. Prémiové náhrady bez kompromisov – expresná oprava protézy za 1 deň!",

@@ -20,7 +20,6 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 const emptyHomeSanityImages: HomeSanityImages = {
   hero: { fokep: '', fokep1: '', fokep2: '' },
   locations: {},
-  labImage: '',
   services: {},
 };
 
@@ -43,15 +42,12 @@ async function fetchSanityData<T>(query: string): Promise<T | null> {
 }
 
 async function getHomeSanityImages(): Promise<HomeSanityImages> {
-  const [heroResults, locationResults, labResult, treatmentResults] = await Promise.all([
+  const [heroResults, locationResults, treatmentResults] = await Promise.all([
     fetchSanityData<Array<{ slug?: string; imageUrl?: string }>>(
       `*[_type=="treatment"&&slug.current in ["fokep","fokep1","fokep2"]]{"slug":slug.current,"imageUrl":coalesce(mainImage.asset->url,heroImage.asset->url)}`
     ),
     fetchSanityData<Array<{ name?: string; title?: string; address?: string; tag?: string; imageUrl?: string }>>(
       `*[_type=="location" && !(_id in path("drafts.**"))]{name,title,address,tag,"imageUrl":image.asset->url}`
-    ),
-    fetchSanityData<{ url?: string }>(
-      `*[_type=="treatment"&&slug.current=="fogtechnika"][0]{"url":coalesce(mainImage.asset->url,heroImage.asset->url)}`
     ),
     getTreatmentImages(),
   ]);
@@ -80,7 +76,6 @@ async function getHomeSanityImages(): Promise<HomeSanityImages> {
   return {
     hero: { ...hero, primas: locations['primas-sziget']?.imageUrl?.split('?')[0] },
     locations,
-    labImage: labResult?.url ? optimizeSanityImage(labResult.url, 1200, 800) : '',
     services,
   };
 }

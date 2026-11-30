@@ -92,6 +92,11 @@ const studioSecurityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: {
+    resolveAlias: {
+      'three/examples/jsm/libs/meshopt_decoder.module.js': './lib/dental-model/meshopt.mjs',
+    },
+  },
   outputFileTracingIncludes: {
     '/api/utalvany/webhook': ['./prototypes/karacsonyi-utalvanyok/teli-mese-a5.pdf'],
     '/api/admin/utalvanyok': ['./prototypes/karacsonyi-utalvanyok/teli-mese-a5.pdf'],

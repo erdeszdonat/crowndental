@@ -194,7 +194,9 @@
     },
     "lab": {
       "badge": "Unser eigenes Dentallabor",
-      "title": "Der Schlüssel zur Perfektion: alles aus einer Hand.",
+      "title": "Der digitale Entwurf einer Zahnkrone",
+      "planIntro": "In unserem Labor stimmt die Zahntechnik die Form jeder Krone auf die Nachbarzähne ab. Am drehbaren Modell sehen Sie, wie sich der hervorgehobene Backenzahn in den Zahnbogen einfügt.",
+      "featuresTitle": "Was bietet unser eigenes Dentallabor?",
       "features": [
         "CAD/CAM digitales Design und Fertigung",
         "Herstellung und Anprobe abgestimmt auf den Behandlungsplan",
@@ -202,7 +204,7 @@
         "Kein Zwischenhändlerzuschlag – Sie sparen direkt",
         "Premium-Materialien: Zirkonoxid, Porzellan, PEEK"
       ],
-      "learnMore": "Entdecken Sie unser Labor"
+      "learnMore": "Mehr über die digitale Planung im Labor"
     },
     "services": {
       "label": "Behandlungsschwerpunkte",
@@ -1763,6 +1765,8 @@
       "guideSlug": "aligner-oder-feste-zahnspange-erwachsene"
     },
     "fogtechnikai-megoldasok": {
+      "planTitle": "Wie passt eine Krone zu den Nachbarzähnen?",
+      "planIntro": "Am digitalen Modell des Oberkiefers ist die geplante Krone eines Backenzahns hervorgehoben. Von oben sehen Sie die Rillen der Kaufläche. Von der Seite können Sie die Höhe der Krone mit der ihrer Nachbarzähne vergleichen.",
       "heroBadge": "Der Motor hinter dem Lächeln",
       "heroTitle": "Unser eigenes Dentallabor",
       "heroDesc": "Im selben Gebäude wie unsere Zahnärzte seit 1994. Premium-Restaurationen ohne Kompromisse – Express-Prothesenreparatur in nur 1 Tag!",

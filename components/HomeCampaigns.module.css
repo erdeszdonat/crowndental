@@ -68,6 +68,9 @@
 .controls button { min-width:34px; height:40px; display:grid; place-items:center; color:#55514a; }
 .controls button span { width:20px; height:2px; background:#bdb5a7; }
 .controls button[aria-pressed=true] span { background:#171717; }
+@media (prefers-reduced-motion: reduce) {
+  .controls .slideshowToggle { display: none; }
+}
 .smileCardImage { position:relative; aspect-ratio:16/10; overflow:hidden; background:#f6f3ee; }
 @media (max-width:700px) {
   .heroInner { grid-template-columns:1fr; min-height:0; }

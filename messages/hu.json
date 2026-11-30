@@ -170,7 +170,9 @@
     },
     "lab": {
       "badge": "Saját fogtechnikai labor",
-      "title": "A tökéletesség kulcsa: minden házon belül készül.",
+      "title": "Egy fogkorona digitális terve",
+      "planIntro": "Laborunkban a fogtechnikus a mellette lévő fogakhoz igazítja a korona formáját. A forgatható modellen közelről megnézheti, hogyan illeszkedik a kiemelt őrlőfog a fogívbe.",
+      "featuresTitle": "Mit kínál a saját laborunk?",
       "features": [
         "CAD/CAM digitális tervezés és gyártás",
         "A kezeléshez igazított gyártás és próba",
@@ -178,7 +180,7 @@
         "Nincs közvetítői felár – közvetlenül spórol",
         "Prémium anyagok: cirkónium, porcelán, PEEK"
       ],
-      "learnMore": "Ismerje meg laborunkat"
+      "learnMore": "Bővebben a fogtechnikai tervezésről"
     },
     "services": {
       "label": "Kiemelt kezeléseink",
@@ -958,6 +960,8 @@
       "guideSlug": "lathatatlan-sin-vagy-rogzitett-fogszabalyozo-felnottkorban"
     },
     "fogtechnikai-megoldasok": {
+      "planTitle": "Hogyan illeszkedik egy korona a többi foghoz?",
+      "planIntro": "A felső fogív digitális modelljén egy őrlőfog tervezett koronáját emeltük ki. Felülről láthatja a rágófelszín barázdáit, oldalról pedig összehasonlíthatja a korona magasságát a szomszédos fogakéval.",
       "heroBadge": "A mosolyok mögötti motor",
       "heroTitle": "Saját Fogtechnikai Laboratórium",
       "heroDesc": "1994 óta egy épületben az orvosokkal. Prémium fogpótlások kompromisszumok nélkül, expressz fogsor javítás akár 1 nap alatt!",
