@@ -10,6 +10,8 @@ test('the interactive crown can lift independently of the prepared tooth', () =>
 
   const jsonEnd = 20 + file.readUInt32LE(12);
   const scene = JSON.parse(file.toString('utf8', 20, jsonEnd));
+  assert.ok(!(scene.extensionsRequired ?? []).includes('EXT_meshopt_compression'),
+    'the interactive model must work without the optional WebAssembly decoder');
   const binary = file.subarray(jsonEnd + 8);
   const animation = scene.animations.find(({ name }) => name === 'LiftCrown');
   assert.ok(animation, 'the crown lift control requires the LiftCrown clip');
