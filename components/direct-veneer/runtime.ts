@@ -36,9 +36,12 @@ export function attachTimeline(host: Host) {
   let autoStart = mode === 'autoplay'
   const visible = () => active && !document.hidden && !destroyed
   let stickyTop = 0
+  let pinned = false
+  let manualAtY: number | null = null
   const measureTrack = () => {
-    trackTop = root.getBoundingClientRect().top + window.scrollY - stickyTop
-    trackDistance = Math.max(1, root.offsetHeight - panel.offsetHeight)
+    const sectionTop = root.getBoundingClientRect().top + window.scrollY
+    trackTop = sectionTop - (pinned ? stickyTop : window.innerHeight * 0.48)
+    trackDistance = Math.max(1, pinned ? root.offsetHeight - panel.offsetHeight : root.offsetHeight)
   }
   function mark() {
     const encoded = progress.toFixed(4)
@@ -72,7 +75,7 @@ export function attachTimeline(host: Host) {
       const o = read()
       const rate = Math.max(0.01, o.speed ?? 1) / Math.max(1, o.duration ?? 17.5)
       target = clamp(target + dt * rate)
-      if (mode === 'scroll') {
+      if (mode === 'scroll' && pinned) {
         drivenScroll = Math.round(trackTop + trackDistance * target)
         window.scrollTo({ top: drivenScroll, behavior: 'instant' })
       }
@@ -100,7 +103,10 @@ export function attachTimeline(host: Host) {
     if (notify && mode === 'controlled') { read().onSeek?.(p); return }
     target = p
     measureTrack()
-    if (mode === 'scroll') window.scrollTo({ top: trackTop + trackDistance * p, behavior: 'instant' })
+    if (mode === 'scroll') {
+      if (pinned) window.scrollTo({ top: trackTop + trackDistance * p, behavior: 'instant' })
+      else manualAtY = window.scrollY
+    }
     dirty = true
     schedule()
   }
@@ -109,6 +115,7 @@ export function attachTimeline(host: Host) {
     if (compare !== null) { compare = null; host.endCompare() }
     if (target >= 0.999) { target = 0; progress = 0 }
     measureTrack()
+    if (!pinned) manualAtY = window.scrollY
     playing = true
     host.playing(true)
     stamp = 0
@@ -116,8 +123,14 @@ export function attachTimeline(host: Host) {
   }
   function onScroll() {
     if (mode !== 'scroll') return
+    // On touch layouts playback and chapter selection control only the model.
+    // Keep that choice across resize/visibility callbacks until the page actually moves.
+    if (!pinned && manualAtY !== null) {
+      if (Math.abs(window.scrollY - manualAtY) < 1) return
+      manualAtY = null
+    }
     if (playing) {
-      if (!Number.isFinite(drivenScroll) || Math.abs(window.scrollY - drivenScroll) <= 1) return
+      if (pinned && (!Number.isFinite(drivenScroll) || Math.abs(window.scrollY - drivenScroll) <= 1)) return
       pause()
     }
     if (!active && !playing) return
@@ -154,7 +167,9 @@ export function attachTimeline(host: Host) {
     if (!destroyed) failure()
   }
   function resize() {
-    stickyTop = parseFloat(getComputedStyle(panel).top) || 0
+    const style = getComputedStyle(panel)
+    pinned = style.position === 'sticky'
+    stickyTop = parseFloat(style.top) || 0
     const box = canvas.getBoundingClientRect()
     width = Math.round(box.width)
     height = Math.round(box.height)
