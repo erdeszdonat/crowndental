@@ -10,6 +10,7 @@ import s from './study.module.css';
 export default function DirectVeneerStudy(props: DirectVeneerAnimationProps) {
   const { locale = 'hu', progress, assetBase = '/images/veneer-study', mode = progress === undefined ? 'scroll' : 'controlled' } = props;
   const c = studyCopy[locale];
+  const manual = mode === 'manual';
   const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -48,7 +49,25 @@ export default function DirectVeneerStudy(props: DirectVeneerAnimationProps) {
     setCompare(!compare);
   }
   const folder = assetBase.replace(/\/$/, '');
-  const [name, description] = c.steps[stage];
+  const [name, chapterCopy] = c.steps[stage];
+  const description = manual && stage === c.steps.length - 1 ? c.manualResult : chapterCopy;
+  const orbitReady = manual && state === 'ready' && !props.disabled;
+  const showSplit = !manual && compare;
+  const poster = manual ? (staticView ? (atEnd ? '/after.webp' : '/before.webp') : '/poster.webp')
+    : showSplit ? '/before.webp' : stage >= 3 ? '/after.webp' : '/poster.webp';
+  const playLabel = playing ? c.pause : atEnd ? (manual && staticView ? c.showBefore : c.replay) : c.play;
+  const stageElements = c.steps.map(([label], i) => {
+    const indicator = <><span className={s.rail} aria-hidden="true"/><span className={s.number} aria-hidden="true">{String(i+1).padStart(2,'0')}</span><span>{label}</span></>;
+    const stageProps = {
+      className: s.step,
+      'data-veneer-stage': i,
+      'aria-current': i === stage ? 'step' as const : undefined,
+      'data-past': i < stage,
+    };
+    return manual ? <li key={i} {...stageProps}>{indicator}</li> : <button key={i} type="button" {...stageProps}
+      disabled={mode === 'controlled' && !props.onSeek} aria-label={c.chapter+' '+(i+1)+'. '+label}
+      onClick={() => timeline.current?.seek(stagePositions[i])}>{indicator}</button>;
+  });
 
   return <section id="mosoly-atalakulas" ref={root} className={s.root} data-veneer-scroll="" data-veneer-state={state} data-mode={mode} aria-labelledby="smile-study-title">
     <a className={s.skip} href="#ajanlatok" onClick={() => timeline.current?.pause()}>{c.skip}</a>
@@ -66,21 +85,25 @@ export default function DirectVeneerStudy(props: DirectVeneerAnimationProps) {
         <div className={s.studio}>
           <div className={s.toolbar}>
             <span className={s.identifier}><i aria-hidden="true"/>{staticView ? c.static : c.live}<span className={s.hairline} aria-hidden="true"/>{c.region}</span>
-            <button type="button" className={s.compare} aria-pressed={compare} onClick={toggleCompare} data-veneer-compare="">
+            {manual && <p className={s.orbitHint} id="smile-study-orbit" aria-hidden={!orbitReady}>{c.orbitHint}</p>}
+            {!manual && <button type="button" className={s.compare} aria-pressed={compare} onClick={toggleCompare} data-veneer-compare="">
               {compare ? <X size={15} aria-hidden="true"/> : <Columns2 size={15} aria-hidden="true"/>}{compare ? c.close : c.compare}
-            </button>
+            </button>}
           </div>
           <div className={s.viewport}>
             {state !== 'ready' && <div className={s.still} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={folder+(compare ? '/before.webp' : stage >= 3 ? '/after.webp' : '/poster.webp')} alt="" width="1400" height="545" loading="lazy"/>
-              {compare && <div style={{clipPath:'inset(0 0 0 '+split*100+'%)'}}>
+              <img src={folder+poster} alt="" width="1400" height="545" loading="lazy"/>
+              {showSplit && <div style={{clipPath:'inset(0 0 0 '+split*100+'%)'}}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={folder+'/after.webp'} alt="" width="1400" height="545"/>
               </div>}
             </div>}
-            <canvas ref={canvas} className={s.canvas} data-ready={state === 'ready'} role="img" aria-label={c.model}/>
-            {compare && <div className={s.splitLayer} style={{'--split':(split*100)+'%'} as CSSProperties}>
+            <canvas ref={canvas} className={s.canvas} data-ready={state === 'ready'}
+              role={orbitReady ? 'application' : 'img'} aria-label={c.model} tabIndex={orbitReady ? 0 : undefined}
+              aria-describedby={orbitReady ? 'smile-study-orbit' : undefined}
+              aria-keyshortcuts={orbitReady ? 'ArrowLeft ArrowRight' : undefined}/>
+            {showSplit && <div className={s.splitLayer} style={{'--split':(split*100)+'%'} as CSSProperties}>
               <span className={s.before}>{c.before}</span><span className={s.after}>{c.after}</span>
               <span className={s.divider} aria-hidden="true"><b>‹ ›</b></span>
               <input type="range" min="0" max="100" step="1" value={Math.round(100*split)} aria-label={c.divider} data-veneer-split=""
@@ -94,18 +117,14 @@ export default function DirectVeneerStudy(props: DirectVeneerAnimationProps) {
         </div>
         <div className={s.controls}>
           <div className={s.playSlot}>
-            {!staticView && mode !== 'controlled' ? <button type="button" className={s.play} onClick={() => playing ? timeline.current?.pause() : timeline.current?.play()} data-veneer-play="">
+            {manual || (!staticView && mode !== 'controlled') ? <button type="button" className={s.play}
+              disabled={manual && (props.disabled || state === 'disabled' || state === 'loading')} onClick={() => playing ? timeline.current?.pause() : timeline.current?.play()} data-veneer-play="">
               {playing ? <Pause size={15} fill="currentColor" aria-hidden="true"/> : atEnd ? <RotateCcw size={15} aria-hidden="true"/> : <Play size={15} fill="currentColor" aria-hidden="true"/>}
-              {playing ? c.pause : atEnd ? c.replay : c.play}
+              {playLabel}
             </button> : <span>{c.timeline}</span>}
           </div>
-          <nav className={s.steps} aria-label={c.timeline}>
-            {c.steps.map(([label], i) => <button key={i} type="button" className={s.step} data-veneer-stage={i}
-              aria-current={i === stage ? 'step' : undefined} disabled={mode === 'controlled' && !props.onSeek}
-              aria-label={c.chapter+' '+(i+1)+'. '+label} data-past={i < stage} onClick={() => timeline.current?.seek(stagePositions[i])}>
-              <span className={s.rail} aria-hidden="true"/><span className={s.number}>{String(i+1).padStart(2,'0')}</span><span>{label}</span>
-            </button>)}
-          </nav>
+          {manual ? <ol className={s.steps} role="list" aria-label={c.timeline}>{stageElements}</ol>
+            : <nav className={s.steps} aria-label={c.timeline}>{stageElements}</nav>}
         </div>
       </div>
       <p className={s.note}>{c.note}</p>

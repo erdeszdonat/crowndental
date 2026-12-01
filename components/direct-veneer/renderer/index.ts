@@ -5,6 +5,7 @@ import {
 import type { DentalAssets } from './assets';
 export { loadDentalAssets } from './assets';
 import { createSurfaceMaterial } from './materials';
+import { MAX_ROTATION } from '../rotation';
 
 export interface RendererOptions {
   context?: WebGL2RenderingContext;
@@ -73,6 +74,7 @@ export function createDentalRenderer(canvas: HTMLCanvasElement, options: Rendere
   const preferredDpr = Math.min(window.devicePixelRatio || 1, cap);
   let dpr = preferredDpr, width = 1, height = 1, disposed = false;
   let previousPose = NaN, renders = 0, drawMs = 0, gpuMs: number | null = null;
+  let rotation = 0;
   let probes = 0, lastAdjust = 0;
 
   const gl = gpu.getContext() as WebGL2RenderingContext;
@@ -99,6 +101,10 @@ export function createDentalRenderer(canvas: HTMLCanvasElement, options: Rendere
     const application = clamp((p - .295) / .432, 0, 1);
     const finish = smooth((p - .70) / .23);
     const macro = inspect * (1 - finish);
+    const turn = Math.abs(rotation) / MAX_ROTATION;
+    // At a side view, widen the macro gate and move its pivot back into the arch
+    // so the closest premolars do not obscure the working tooth.
+    const framedMacro = macro * (1 - smooth(turn) * .9);
     const workFront = application * (9.40 + 1.32 * (1 - application));
     const active = clamp(workFront - 1.18, .24, 6.76);
     const slot = Math.floor(active);
@@ -107,13 +113,16 @@ export function createDentalRenderer(canvas: HTMLCanvasElement, options: Rendere
     // of the frame follows the actual crown receiving the composite increments.
     activeCrown.x *= .81;
     activeCrown.y += 1.25;
-    target.set(0, 1, -6).lerp(activeCrown, macro);
+    target.set(0, 1, -6).lerp(activeCrown, framedMacro);
     const crossArch = smooth((application - .24) / .72);
     const workingYaw = -30.0 + crossArch * 57.0;
-    const yaw = (-37.5 * (1 - inspect) + workingYaw * macro + 3.2 * finish + (options.camera?.orbit ?? 0)) * rad;
+    const cinematicYaw = -37.5 * (1 - inspect) + workingYaw * macro + 3.2 * finish;
+    // Either side is reachable from any choreography angle. Turning the model
+    // to the right is equivalent to orbiting the camera to the left.
+    const yaw = (cinematicYaw * (1 - turn) - rotation + (options.camera?.orbit ?? 0)) * rad;
     const elevation = (-10.0 * (1 - inspect) + (-3.9 + 1.2 * crossArch) * macro - 2.4 * finish + (options.camera?.elevation ?? 0)) * rad;
     const roll = (-6.5 * (1 - inspect) + (-3.6 + 5.2 * crossArch) * macro - .55 * finish) * rad;
-    const distance = 122 - 44 * macro;
+    const distance = 122 - 44 * framedMacro;
     camera.position.set(
       target.x + distance * Math.sin(yaw) * Math.cos(elevation),
       target.y + distance * Math.sin(elevation),
@@ -141,11 +150,11 @@ export function createDentalRenderer(canvas: HTMLCanvasElement, options: Rendere
     // short gallery panels, and show at least three neighbouring teeth on phones.
     const gateHeight = Math.max(16.8, (mobile ? 26.0 : 30.0) / camera.aspect);
     const macroTan = gateHeight / (2 * distance);
-    const tangent = Math.exp(Math.log(overviewTan) * (1 - macro) + Math.log(macroTan) * macro) / zoom;
+    const tangent = Math.exp(Math.log(overviewTan) * (1 - framedMacro) + Math.log(macroTan) * framedMacro) / zoom;
     camera.fov = 2 * Math.atan(tangent) / rad;
     camera.updateProjectionMatrix();
-    camera.projectionMatrix.elements[8] = (right + left) * .5 * (1 - macro) / (tangent * camera.aspect);
-    camera.projectionMatrix.elements[9] = (top + bottom) * .5 * (1 - macro) / tangent;
+    camera.projectionMatrix.elements[8] = (right + left) * .5 * (1 - framedMacro) / (tangent * camera.aspect);
+    camera.projectionMatrix.elements[9] = (top + bottom) * .5 * (1 - framedMacro) / tangent;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
@@ -203,6 +212,13 @@ export function createDentalRenderer(canvas: HTMLCanvasElement, options: Rendere
   const setupMs = performance.now() - start;
   return {
     render, resize,
+    setRotation(degrees: number) {
+      if (!Number.isFinite(degrees)) return;
+      const next = clamp(degrees, -MAX_ROTATION, MAX_ROTATION);
+      if (next === rotation) return;
+      rotation = next;
+      previousPose = NaN;
+    },
     stats: () => ({
       renders, calls: gpu.info.render.calls, triangles: gpu.info.render.triangles,
       geometries: gpu.info.memory.geometries, textures: gpu.info.memory.textures,

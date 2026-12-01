@@ -1,6 +1,6 @@
 # Hollywood Smile interactive veneer study
 
-The Hollywood Smile landing page shows how direct composite can close a small gap and restore worn incisal edges. Its five chapters follow a synthetic maxillary arch from the initial examination through build-up, polishing and the final result. Eight teeth change shape in place, from the right first premolar through the left first premolar. Four posterior teeth provide context. The portrait alongside the model illustrates the editorial section. The before/after slider compares two views of the same dental anatomy.
+The Hollywood Smile landing page shows how direct composite can close a small gap and restore worn incisal edges. Its five chapters follow a synthetic maxillary arch from the initial examination through build-up, polishing and the final result. Eight teeth change shape in place, from the right first premolar through the left first premolar. Four posterior teeth provide context. Visitors can turn the arch horizontally with a drag or the left and right arrow keys. Pressing Play starts the treatment. Pause holds the current state for inspection.
 
 ## Page integration
 
@@ -9,11 +9,11 @@ The Hollywood Smile landing page shows how direct composite can close a small ga
 ```tsx
 import DirectVeneerStudy from '@/components/direct-veneer/DirectVeneerStudy';
 
-<DirectVeneerStudy locale="hu" />
+<DirectVeneerStudy locale="hu" mode="manual" />
 ```
 
 - Mount one instance per document. The study's entry anchor is `#mosoly-atalakulas`. The heading ID is `smile-study-title`. The keyboard skip link targets the next section, `#ajanlatok`. Preserve that destination after the study or update the link to the next section's ID when moving the component.
-- Keep the outer section in normal document flow. On narrow screens and devices with a coarse primary pointer, the panel scrolls with the page. Progress follows its passage through the viewport, and tapping Play or choosing a chapter operates the model in place. On wider screens with a fine pointer the inner panel pins beneath the header for a `255svh` scroll track. Set `--head` on the study root in `study.module.css` to match the host header height (80 px here).
+- In the clinic's manual mode the panel stays in normal document flow at all widths. Vertical swipes scroll the page. The treatment stays at its current state until the visitor starts or resumes playback. When the playing model leaves the viewport, playback pauses. The optional scroll mode links progress to the page and pins the panel on wider screens with a fine pointer. Set `--head` on the study root in `study.module.css` to match the host header height (80 px here).
 - Place the study outside independently scrolling or overflow-clipped layout wrappers. The module uses `overflow-x: clip` on the document when the study is present so horizontal clipping preserves viewport-based sticky positioning.
 - To transfer the study, copy `components/direct-veneer/` and `public/images/veneer-study/`. Both `content.ts` and `types.ts` import the `VeneerLocale` type from `@/lib/veneerI18n`. The host must resolve that alias and type, or supply the equivalent local union `'hu' | 'en' | 'de' | 'sk'`. Text and chapter labels are in `content.ts`, and the CSS module controls the portrait layout, palette and typography.
 - The clinic uses Next.js 16.3.1, React and React DOM 19.2.8, Three.js 0.183.2 and Lucide React for control icons. TypeScript builds use `@types/three`. The live renderer loads on the client when visible and uses WebGL 2, native gzip decompression and typed arrays. Posters support the loading, reduced-motion and fallback states.
@@ -25,7 +25,7 @@ The default export accepts `DirectVeneerAnimationProps` from `components/direct-
 | Prop | Behavior |
 | --- | --- |
 | `locale` | Selects Hungarian (default), English, German or Slovak via `hu`, `en`, `de` or `sk`. |
-| `mode`, `progress` | Modes are `scroll`, `autoplay` and `controlled`. Omitting both props selects scroll. Supplying only normalized `progress` selects controlled mode. |
+| `mode`, `progress` | `manual` enables free inspection and button-driven playback. Its stage labels report progress. The other modes are `scroll`, `autoplay` and `controlled`. Omitting both props selects scroll. Supplying only normalized `progress` selects controlled mode. |
 | `onProgressChange`, `onSeek` | The first callback observes normalized progress. In controlled mode a chapter click requests a value through `onSeek` for the parent to apply to `progress`. Chapter buttons are read-only without that callback. Pass callbacks from a client component. |
 | `speed`, `duration` | Playback multiplier and base duration in seconds. Defaults are 1 and 17.5. Manual scrolling follows the visitor's position. |
 | `quality`, `mobile` | Quality accepts `auto`, `low`, `medium` or `high`. Auto selects the low mesh at widths up to 700 px. Medium uses high geometry with a smaller pixel budget than high. `mobile.quality` and `mobile.maxDpr` override the narrow layout. |

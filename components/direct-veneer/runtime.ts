@@ -1,4 +1,5 @@
 import { clamp, stageAt } from './content'
+import { attachRotation } from './rotation'
 import type { DirectVeneerAnimationProps, SceneStatus } from './types'
 import type { createDentalRenderer } from './renderer'
 
@@ -15,7 +16,7 @@ export function attachTimeline(host: Host) {
   const narrow = window.matchMedia('(max-width: 700px)')
   const reduced = () => read().reducedMotion === 'always' || (read().reducedMotion !== 'never' && motion.matches)
   const mode = read().mode ?? (read().progress === undefined ? 'scroll' : 'controlled')
-  let target = clamp(read().progress ?? 0)
+  let target = mode === 'manual' ? 0 : clamp(read().progress ?? 0)
   let progress = target
   let stage = -1
   let playing = false
@@ -26,6 +27,7 @@ export function attachTimeline(host: Host) {
   let loading = false
   let failed = false
   let renderer: Renderer | undefined
+  let rotation = 0
   let frame = 0
   let stamp = 0
   let compare: number | null = null
@@ -82,7 +84,7 @@ export function attachTimeline(host: Host) {
       if (target === 1) pause()
     }
     const before = progress
-    if (mode === 'controlled' || playing || reduced() || Math.abs(target - progress) < 0.00035) progress = target
+    if (mode === 'manual' || mode === 'controlled' || playing || reduced() || Math.abs(target - progress) < 0.00035) progress = target
     else progress += (target - progress) * (1 - Math.exp(-13 * dt))
     if (dirty || before !== progress) {
       mark()
@@ -97,6 +99,7 @@ export function attachTimeline(host: Host) {
     else stamp = 0
   }
   function sought(value: number, notify: boolean) {
+    if (mode === 'manual') return
     const p = clamp(value)
     if (compare !== null) { compare = null; host.endCompare() }
     pause()
@@ -111,11 +114,21 @@ export function attachTimeline(host: Host) {
     schedule()
   }
   function play() {
-    if (reduced() || failed || read().disabled || mode === 'controlled') return
+    if (read().disabled || mode === 'controlled') return
+    if (reduced() || failed) {
+      if (mode === 'manual') {
+        target = progress = target >= .999 ? 0 : 1
+        mark()
+      }
+      return
+    }
+    if (mode === 'manual' && !renderer) return
     if (compare !== null) { compare = null; host.endCompare() }
     if (target >= 0.999) { target = 0; progress = 0 }
-    measureTrack()
-    if (!pinned) manualAtY = window.scrollY
+    if (mode === 'scroll') {
+      measureTrack()
+      if (!pinned) manualAtY = window.scrollY
+    }
     playing = true
     host.playing(true)
     stamp = 0
@@ -167,13 +180,15 @@ export function attachTimeline(host: Host) {
     if (!destroyed) failure()
   }
   function resize() {
-    const style = getComputedStyle(panel)
-    pinned = style.position === 'sticky'
-    stickyTop = parseFloat(style.top) || 0
+    if (mode === 'scroll') {
+      const style = getComputedStyle(panel)
+      pinned = style.position === 'sticky'
+      stickyTop = parseFloat(style.top) || 0
+      measureTrack()
+    }
     const box = canvas.getBoundingClientRect()
     width = Math.round(box.width)
     height = Math.round(box.height)
-    measureTrack()
     if (visible() && renderer && width && height) renderer.resize(width, height)
     dirty = true
     onScroll()
@@ -190,21 +205,22 @@ export function attachTimeline(host: Host) {
       // its still immediately without transferring an engine or any model data.
       const context = canvas.getContext('webgl2', { alpha:true, antialias:true, stencil:false, powerPreference:'low-power' })
       if (!context) { failure(); return }
-      const module = await import('./renderer')
+      const { loadDentalAssets, createDentalRenderer } = await import('./renderer')
       if (destroyed || token !== init || !visible()) return
       const o = read()
       const quality = (narrow.matches ? o.mobile?.quality : undefined) ?? o.quality ?? 'auto'
       const low = quality === 'low' || (quality === 'auto' && narrow.matches)
-      const model = await module.loadDentalAssets(o.assetBase ?? '/images/veneer-study', low, controller.signal)
+      const model = await loadDentalAssets(o.assetBase ?? '/images/veneer-study', low, controller.signal)
       if (destroyed || token !== init || !visible()) {
         model.enamel.dispose(); model.gingiva.dispose(); model.texture.dispose()
         return
       }
-      renderer = module.createDentalRenderer(canvas, {
+      renderer = createDentalRenderer(canvas, {
         quality, context,
         maxDpr: narrow.matches ? o.mobile?.maxDpr : undefined, mobile: narrow.matches,
         camera: o.camera, reducedMotion: reduced()
       }, model)
+      renderer.setRotation(rotation)
       resize()
       if (width && height) renderer.render(progress, compare)
       canvas.dataset.veneerStats = JSON.stringify(renderer.stats())
@@ -216,6 +232,7 @@ export function attachTimeline(host: Host) {
   function visibility() {
     if (visible()) { void activate(); resize(); schedule() }
     else {
+      if (mode === 'manual') pause()
       stopFrame()
       if (loading) {
         ++init
@@ -230,7 +247,7 @@ export function attachTimeline(host: Host) {
     loading = false
     detachRenderer()
     failed = false
-    const resumePlayback = playing || autoStart
+    const resumePlayback = mode !== 'manual' && (playing || autoStart)
     pause()
     autoStart = resumePlayback
     host.status(read().disabled ? 'disabled' : reduced() ? 'reduced' : 'loading')
@@ -239,6 +256,12 @@ export function attachTimeline(host: Host) {
     schedule()
   }
   const intersection = new IntersectionObserver(([entry]) => { active = entry.isIntersecting; visibility() })
+  const detachRotation = mode === 'manual' ? attachRotation(canvas, degrees => {
+    rotation = degrees
+    renderer?.setRotation(degrees)
+    dirty = true
+    schedule()
+  }) : undefined
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   observer.observe(panel)
@@ -247,14 +270,16 @@ export function attachTimeline(host: Host) {
   canvas.addEventListener('webglcontextrestored', reconfigure)
   canvas.addEventListener('webglcontextlost', contextLost)
   document.addEventListener('visibilitychange', visibility)
-  window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', resize)
-  window.addEventListener('wheel', interrupt, { passive: true })
-  window.addEventListener('touchmove', interrupt, { passive: true })
-  window.addEventListener('keydown', interrupt)
+  if (mode !== 'manual') {
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('wheel', interrupt, { passive: true })
+    window.addEventListener('touchmove', interrupt, { passive: true })
+    window.addEventListener('keydown', interrupt)
+  }
   motion.addEventListener('change', reconfigure)
   narrow.addEventListener('change', reconfigure)
-  measureTrack()
+  if (mode === 'scroll') measureTrack()
   onScroll()
   mark()
   host.status(read().disabled ? 'disabled' : reduced() ? 'reduced' : 'loading')
@@ -262,12 +287,16 @@ export function attachTimeline(host: Host) {
   return {
     seek: (p: number) => sought(p, true), play, pause, getProgress: () => progress,
     controlled: (p: number) => { if (mode === 'controlled') { target = clamp(p); dirty = true; schedule() } },
-    compare: (p: number | null) => { pause(); compare = p === null ? p : clamp(p); dirty = true; schedule() },
+    compare: (p: number | null) => {
+      if (mode === 'manual') return
+      pause(); compare = p === null ? p : clamp(p); dirty = true; schedule()
+    },
     dispose: () => {
       destroyed = true
       pending?.abort()
       ++init
       stopFrame()
+      detachRotation?.()
       intersection.disconnect()
       observer.disconnect()
       canvas.removeEventListener('veneer-stats', sampleStats)
