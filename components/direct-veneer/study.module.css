@@ -1,5 +1,5 @@
 /* Clip horizontal overflow without making the body the sticky panel's scroll container. */
-:global(body):has(.root), :global(html):has(.root) {overflow-x:clip}
+:global(body):has(.root[data-mode="scroll"]), :global(html):has(.root[data-mode="scroll"]) {overflow-x:clip}
 .root {
   --studio:#181916;--paper:#f6f3eb;--muted:#c0beb3;--gold:#dcc5a1;--rule:#515149;--head:80px;
   --panel-height:calc(100svh - var(--head) - var(--booking-bar,0px));
@@ -85,3 +85,26 @@
 }
 @media(max-height:650px){.panel{padding-block:3px}.note{margin-top:2px}.kicker{margin:0 0 4px}.caption{padding-bottom:4px}.caption p{font-size:.76rem}.toolbar{padding-top:0}.controls{padding-block:5px}.frame{min-height:0}}
 @media(max-width:700px) and (max-height:570px){.frame{grid-template-rows:52px minmax(0,1fr) auto}.titles{bottom:7px}.titles h2{font-size:23px}.titles em{display:inline}.kicker{display:none}.controls{display:grid;grid-template-columns:66px 1fr;gap:9px}.playSlot{order:0}.play{min-width:0;padding:0 7px;font-size:.65rem}.chapterName h3{font-size:21px}}
+
+.root[data-mode="manual"] .panel {position:relative;top:auto;height:auto}
+.root[data-mode="manual"] .frame {height:clamp(430px,var(--panel-height),800px)}
+.root[data-mode="manual"] .toolbar {gap:12px;min-height:44px}
+.orbitHint {margin:0;max-width:38ch;text-align:right;font-size:.79rem;line-height:1.35;color:var(--muted)}
+.orbitHint[aria-hidden="true"] {visibility:hidden}
+.root[data-mode="manual"] .canvas[data-ready="true"] {pointer-events:auto;touch-action:pan-y pinch-zoom;cursor:grab}
+.root[data-mode="manual"] .canvas[data-ready="true"]:active {cursor:grabbing}
+.root[data-mode="manual"] .canvas:focus-visible {outline:2px solid var(--gold);outline-offset:-3px}
+.root[data-mode="manual"] ol.steps {margin:0;padding:0;list-style:none}
+.root[data-mode="manual"] .step:not([aria-current]):hover {color:var(--muted)}
+.root[data-mode="manual"] .play:disabled {background:var(--paper);opacity:.55;cursor:default}
+@media(min-width:701px) and (max-width:940px) {.root[data-mode="manual"] .toolbar{flex-wrap:wrap;row-gap:5px}.orbitHint{text-align:left}}
+@media(max-width:700px) {
+  .root[data-mode="manual"] .frame {height:clamp(555px,var(--panel-height),750px)}
+  .root[data-mode="manual"] .toolbar {align-items:center;min-height:52px}
+  .orbitHint {max-width:26ch;font-size:.73rem}
+}
+@media(max-width:359px) {
+  .root[data-mode="manual"] .toolbar {flex-wrap:wrap;justify-content:flex-start;align-content:center;gap:3px;min-height:62px}
+  .orbitHint {max-width:none;flex-basis:100%;text-align:left}
+  .root[data-mode="manual"] .step {overflow-wrap:anywhere;min-width:0}
+}

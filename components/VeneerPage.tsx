@@ -69,7 +69,7 @@ export default function VeneerPage({ slug, locale = 'hu' }: { slug?: VeneerSlug;
       </div></section>}
 
       <SmileCalculator bookLabel={ui.book} locale={language} initialType={slug || 'direkt-hej'} direct={direct} indirect={indirect} />
-      {!slug && <DirectVeneerStudy locale={language} />}
+      {!slug && <DirectVeneerStudy locale={language} mode="manual" />}
 
       <section className={styles.section} id="ajanlatok" aria-labelledby="offers-title"><div className={styles.inner}>
         <h2 className={styles.sectionTitle} id="offers-title">{detail?.introTitle || copy.offerTitle}</h2>

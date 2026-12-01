@@ -4,7 +4,7 @@ export type Quality = 'auto' | 'low' | 'medium' | 'high';
 export type SceneStatus = 'loading' | 'ready' | 'fallback' | 'reduced' | 'disabled';
 export type DirectVeneerAnimationProps = {
   locale?: VeneerLocale;
-  mode?: 'scroll' | 'autoplay' | 'controlled';
+  mode?: 'manual' | 'scroll' | 'autoplay' | 'controlled';
   progress?: number;
   onProgressChange?: (p: number) => void;
   onSeek?: (p: number) => void;
