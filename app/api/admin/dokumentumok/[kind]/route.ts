@@ -13,7 +13,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   const document = staffDocumentDefinitions.find(item => item.id === kind);
   if (!document) return noStoreJson({ error: 'Ismeretlen nyomtatvány.' }, { status: 404 });
 
-  const months = new URL(request.url).searchParams.getAll('month');
+  const query = new URL(request.url).searchParams;
+  const months = query.getAll('month');
   const month = months[0] ?? currentClinicMonth();
   if (months.length > 1 || !isStaffDocumentMonth(month)) {
     return noStoreJson({ error: 'A hónapot ÉÉÉÉ-HH formában adja meg.' }, { status: 400 });
@@ -22,10 +23,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   try {
     const data = await generateStaffDocument(document.id, month);
     const filename = `crown-dental-${document.id}${document.monthly ? '-' + month : ''}.pdf`;
+    const disposition = document.id === 'orvosi-igazolas' && query.get('view') === 'inline' ? 'inline' : 'attachment';
     return new Response(new Uint8Array(data), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Disposition': `${disposition}; filename="${filename}"`,
         'Cache-Control': 'private, no-store',
         'Vary': 'Cookie',
         'X-Content-Type-Options': 'nosniff',

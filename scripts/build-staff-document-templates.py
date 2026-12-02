@@ -1,4 +1,4 @@
-"""Rebuild private A4 PDF masters using ReportLab and locally installed Liberation fonts.
+"""Rebuild private A4 PDF masters using ReportLab, pypdf and locally installed Liberation fonts.
 
 Usage: python scripts/build-staff-document-templates.py /path/to/liberation-fonts
 Staff downloads use the checked-in masters. No Python or host fonts are needed at runtime.
@@ -127,19 +127,20 @@ def logo():
     c.save()
 
 
-def log_header(c, title, location_field):
+def log_header(c, title, location_field=None):
     text(c, 107, 46, "CROWN DENTAL", 9.2, "SansBold", GOLD)
     text(c, 106, 76, title, 23.3, "SerifBold")
     rule(c, 36, 102, W-36, 102, GOLD, .8)
     text(c, 36, 124, "Időszak", 9.6, "SansBold")
-    text(c, 295, 124, location_field, 9.6, "SansBold")
-    start = 303 + pdfmetrics.stringWidth(location_field, "SansBold", 9.6)
-    rule(c, start, 125, W-36, 125)
+    if location_field:
+        text(c, 295, 124, location_field, 9.6, "SansBold")
+        start = 303 + pdfmetrics.stringWidth(location_field, "SansBold", 9.6)
+        rule(c, start, 125, W-36, 125)
 
 
 def fridge():
     c = master("huto-homerseklet", "Hűtőszekrény hőmérsékleti naplója")
-    log_header(c, "Hűtőszekrény hőmérsékleti naplója", "Hűtő azonosítója")
+    log_header(c, "Hűtőszekrény hőmérsékleti naplója")
     rectangle(c, 36, 144, W-72, 26, LIGHT)
     text(c, 47, 161, "Dátum", 10.3, "SansBold")
     text(c, 276, 161, "Mért hőmérséklet (°C)", 10.3, "SansBold")
@@ -190,6 +191,8 @@ def labels():
             rule(c, x+66, y+40, x+width-9, y+40)
             text(c, x+8, y+55.5, "Behatási idő:", 8.6)
             rule(c, x+63, y+56, x+width-32, y+56)
+            if product == "ROTASEPT":
+                text(c, x+67, y+55.5, "30", 8.6)
             text(c, x+width-27, y+55.5, "perc", 8.6)
             text(c, x+8, y+71.5, "Dátum:", 8.6)
             rule(c, x+94, y+72, x+width-9, y+72)
@@ -207,25 +210,30 @@ def labels():
 
 
 def medical():
+    from medical_acroform import add_medical_fields
+
+    fields = []
     c = master("orvosi-igazolas", "Orvosi Beutalás – Javaslat – Igazolás", dynamic=False)
     text(c, 108, 57, "Orvosi Beutalás – Javaslat – Igazolás*", 20, "SerifBold")
     text(c, 108, 81, "(szakrendelés, gyógyászati segédeszközre, megjelenésről stb.)", 11.6, "Serif")
     rule(c, 36, 108, W-36, 108, "#333333", .9)
 
-    def field(x, y, title, till):
+    def field(name, x, y, title, till, label=None):
         text(c, x, y, title, 13, "Serif")
         size = pdfmetrics.stringWidth(title, "Serif", 13)
         rule(c, x+size+7, y+1, till, y+1, "#777777")
-    field(38, 153, "Név:", W-38)
-    field(38, 200, "Szül. idő:", 274)
-    field(299, 200, "TAJ-szám:", W-38)
-    field(38, 247, "Anyja neve:", W-38)
-    field(38, 294, "Lakcíme:", W-38)
-    field(38, 341, "Beutaló kódja:", 274)
-    field(299, 341, "Naplószám:", W-38)
+        fields.append((name, label or title.rstrip(":"), (x+size+7, H-y+1.5, till, H-y+24), False))
+    field("nev", 38, 153, "Név:", W-38)
+    field("szuletesi_ido", 38, 200, "Szül. idő:", 274, "Születési idő")
+    field("taj_szam", 299, 200, "TAJ-szám:", W-38)
+    field("anyja_neve", 38, 247, "Anyja neve:", W-38)
+    field("lakcim", 38, 294, "Lakcíme:", W-38)
+    field("beutalo_kodja", 38, 341, "Beutaló kódja:", 274)
+    field("naploszam", 299, 341, "Naplószám:", W-38)
     rule(c, 36, 374, W-36, 374, "#333333", .75)
     text(c, 38, 406, "Kórisme:", 13, "Serif")
-    field(38, 637, "Kelt:", 246)
+    fields.append(("korisme", "Kórisme", (38, H-607, W-38, H-416), True))
+    field("kelt_hely", 38, 637, "Kelt:", 246, "Keltezés helye")
     text(c, 248, 637, ",", 13, "Serif")
     rule(c, 268, 638, 337, 638)
     text(c, 343, 637, "év", 12, "Serif")
@@ -233,12 +241,17 @@ def medical():
     text(c, 449, 637, "hó", 12, "Serif")
     rule(c, 475, 638, 521, 638)
     text(c, 525, 637, "-n.", 12, "Serif")
+    for key, label, left, right in [("kelt_ev", "Keltezés éve", 268, 337),
+                                    ("kelt_ho", "Keltezés hónapja", 367, 442),
+                                    ("kelt_nap", "Keltezés napja", 475, 521)]:
+        fields.append((key, label, (left, H-635.5, right, H-613), False))
     center(c, 164, 735, "P. H.", 12, "Serif")
     rule(c, 300, 722, W-45, 722, "#777777")
     center(c, (300+W-45)/2, 743, "Orvos aláírása", 12, "Serif")
     text(c, 38, 797, "*Az orvosi rendelésen való megjelenés igazolása táppénzre nem jogosít!", 10, "Serif")
     c.showPage()
     c.save()
+    add_medical_fields(OUT/"orvosi-igazolas.pdf", pdfmetrics.getFont("Sans").face, fields)
 
 
 if __name__ == "__main__":
