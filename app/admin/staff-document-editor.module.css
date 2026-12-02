@@ -1,0 +1,170 @@
+.workspace {
+  max-width: 64rem;
+  min-width: 0;
+  margin-inline: auto;
+  color: #17364b;
+}
+
+.back,
+.primary,
+.alternatives :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.back {
+  justify-content: flex-start;
+  margin-bottom: .65rem;
+  padding-inline: .25rem .75rem;
+  color: #305f78;
+}
+
+.back:hover { color: #064b70; }
+.workspace button:disabled { cursor: wait; opacity: .7; }
+
+.sheet {
+  border: 1px solid #d5e0e8;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: 0 5px 20px #1c3e5609;
+}
+
+.header,
+.section,
+.footer {
+  padding: clamp(1.15rem, 3vw, 2rem);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #eff7fa, #fff 82%);
+}
+
+.documentIcon {
+  display: grid;
+  flex: 0 0 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid #c9dfe9;
+  border-radius: .82rem;
+  background: #fff;
+  color: #176382;
+}
+
+.title {
+  scroll-margin-block-start: 10rem;
+  color: #17384c;
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.title:focus { outline: none; }
+.header p, .printNote { font-size: .9rem; line-height: 1.5; color: #526977; }
+.header p { margin-top: .35rem; }
+
+.section {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid #dce5eb;
+}
+
+.section h3 { font-size: 1.02rem; line-height: 1.45; color: #23465d; }
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.field { display: grid; align-content: start; gap: .4rem; grid-column: span 3; min-width: 0; }
+.field[data-width='full'] { grid-column: 1 / -1; }
+.field[data-width='third'] { grid-column: span 2; }
+.field label { color: #304858; font-size: .88rem; font-weight: 600; line-height: 1.35; }
+
+.field :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b7c8d3;
+  border-radius: .57rem;
+  padding: .6rem .78rem;
+  color: #142f42;
+  background: white;
+  line-height: 1.5;
+}
+
+.field :is(input, textarea):focus { border-color: #22779d; }
+.field :is(input, textarea)::placeholder { color: #637987; }
+.field :is(input, textarea):disabled { background: #f5f8fa; }
+.field textarea { min-height: 8rem; resize: vertical; }
+
+.footer {
+  border-top: 1px solid #dce5eb;
+  background: #f7fafb;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+.actionRow,
+.result,
+.alternatives,
+.result p,
+.error { display: flex; align-items: center; gap: .75rem; }
+.actionRow { justify-content: space-between; }
+.printNote { max-width: 25rem; }
+
+.primary {
+  flex-shrink: 0;
+  min-height: 48px;
+  margin-inline-start: auto;
+  padding: .75rem 1.15rem;
+  border-radius: .65rem;
+  background: #095576;
+  color: white;
+}
+
+.primary:hover:enabled { background: #073e58; }
+.spinner { animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.result, .error {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid #c0ddd0;
+  border-radius: .65rem;
+  background: #edf7f1;
+  color: #1b583e;
+  font-size: .9rem;
+}
+
+.result { flex-wrap: wrap; justify-content: space-between; }
+.result p { font-weight: 600; }
+.result svg, .error svg { flex: none; }
+.alternatives { flex-wrap: wrap; gap: .3rem 1rem; }
+.alternatives :is(a, button) { color: #22526c; text-decoration: underline; text-underline-offset: .2em; }
+.error { align-items: flex-start; background: #fff3f1; border-color: #eccbc6; color: #943b31; }
+.error svg { margin-top: .1em; }
+
+@media (min-width: 48rem) {
+  .section { grid-template-columns: minmax(8rem, 1fr) minmax(0, 3.2fr); gap: 1.7rem; }
+}
+
+@media (max-width: 35rem) {
+  .documentIcon { display: none; }
+  .field { grid-column: 1 / -1; }
+  .fields { gap: .9rem .65rem; }
+  .actionRow, .result { align-items: flex-start; flex-direction: column; }
+  .primary { width: 100%; }
+}

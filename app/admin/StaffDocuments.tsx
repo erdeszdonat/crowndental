@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import { Download, FilePenLine } from 'lucide-react';
+import StaffDocumentEditor from './StaffDocumentEditor';
+import { medicalCertificateForm, type StaffFormDefinition } from '@/lib/staffDocuments/formDefinitions';
 import { currentClinicMonth, isStaffDocumentMonth, staffDocumentDefinitions } from '@/lib/staffDocuments/catalog';
 
 type DocumentDefinition = (typeof staffDocumentDefinitions)[number];
@@ -10,7 +12,9 @@ const sectionClass = 'overflow-hidden rounded-2xl border border-slate-200 bg-whi
 const sectionTitle = 'text-lg font-bold tracking-tight text-slate-900';
 const downloadClass = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 hover:border-sky-300 hover:bg-sky-100 sm:self-center';
 
-function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string }) {
+function DocumentRow({ item, month, onFill, buttonRef }: {
+  item: DocumentDefinition; month?: string; onFill?: () => void; buttonRef?: Ref<HTMLButtonElement>;
+}) {
   const available = !item.monthly || (month !== undefined && isStaffDocumentMonth(month));
   const filename = '/api/admin/dokumentumok/' + item.id;
   const href = item.monthly ? filename + '?month=' + encodeURIComponent(month ?? '') : filename;
@@ -24,11 +28,10 @@ function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string
       </div>
       {available ? (
         <div className="flex flex-wrap gap-2 sm:justify-end">
-          {certificate && <a href={href + '?view=inline'} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-800 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-900"
-            aria-label="Orvosi igazolás kitöltése és nyomtatása új lapon">
-            <FilePenLine size={17} aria-hidden="true" /> Kitöltés és nyomtatás
-          </a>}
+          {onFill && <button type="button" onClick={onFill} ref={buttonRef}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-800 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-900">
+            <FilePenLine size={17} aria-hidden="true" /> Kitöltés
+          </button>}
           <a href={href} download className={downloadClass} aria-label={item.title + (certificate ? ' – Üres PDF letöltése' : ' – PDF letöltése') + (item.monthly ? ', ' + month : '')}>
             <Download size={17} aria-hidden="true" /> {certificate ? 'Üres PDF letöltése' : 'PDF letöltése'}
           </a>
@@ -40,7 +43,13 @@ function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string
 
 export default function StaffDocuments() {
   const [month, setMonth] = useState(() => currentClinicMonth());
+  const [editing, setEditing] = useState<StaffFormDefinition | null>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
   const valid = isStaffDocumentMonth(month);
+  if (editing) return <StaffDocumentEditor definition={editing} onBack={() => {
+    setEditing(null);
+    requestAnimationFrame(() => editButton.current?.focus());
+  }} />;
   return (
     <div className="space-y-5">
       <section className={sectionClass} aria-labelledby="staff-monthly-title">
@@ -62,7 +71,8 @@ export default function StaffDocuments() {
       </section>
       <section className={sectionClass} aria-labelledby="staff-medical-title">
         <header className="border-b border-slate-200 px-5 py-5 sm:px-7"><h2 id="staff-medical-title" className={sectionTitle}>Orvosi nyomtatvány</h2></header>
-        <ul>{staffDocumentDefinitions.filter(item => !item.monthly).map(item => <DocumentRow key={item.id} item={item}/>)}</ul>
+        <ul>{staffDocumentDefinitions.filter(item => !item.monthly).map(item =>
+          <DocumentRow key={item.id} item={item} buttonRef={editButton} onFill={item.id === medicalCertificateForm.id ? () => setEditing(medicalCertificateForm) : undefined} />)}</ul>
       </section>
       <section className={sectionClass + ' px-5 py-5 sm:px-7'} aria-labelledby="staff-consent-title">
         <h2 id="staff-consent-title" className={sectionTitle}>Beleegyező nyilatkozatok</h2>
