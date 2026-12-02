@@ -1,0 +1,63 @@
+'use client';
+
+import { useState } from 'react';
+import { Download } from 'lucide-react';
+import { currentClinicMonth, isStaffDocumentMonth, staffDocumentDefinitions } from '@/lib/staffDocuments/catalog';
+
+type DocumentDefinition = (typeof staffDocumentDefinitions)[number];
+
+const sectionClass = 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm';
+const sectionTitle = 'text-lg font-bold tracking-tight text-slate-900';
+const downloadClass = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 hover:border-sky-300 hover:bg-sky-100 sm:self-center';
+
+function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string }) {
+  const available = !item.monthly || (month !== undefined && isStaffDocumentMonth(month));
+  const filename = '/api/admin/dokumentumok/' + item.id;
+  const href = item.monthly ? filename + '?month=' + encodeURIComponent(month ?? '') : filename;
+
+  return (
+    <li className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7">
+      <div className="min-w-0">
+        <h3 className="font-semibold leading-snug text-slate-900">{item.title}</h3>
+        <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-600">{item.description}</p>
+      </div>
+      {available ? <a href={href} download className={downloadClass} aria-label={item.title + ' – PDF letöltése' + (item.monthly ? ', ' + month : '')}>
+        <Download size={17} aria-hidden="true" /> PDF letöltése
+      </a> : <span aria-disabled="true" className="self-start px-4 py-2 text-sm text-slate-500 sm:self-center">Válasszon hónapot</span>}
+    </li>
+  );
+}
+
+export default function StaffDocuments() {
+  const [month, setMonth] = useState(() => currentClinicMonth());
+  const valid = isStaffDocumentMonth(month);
+  return (
+    <div className="space-y-5">
+      <section className={sectionClass} aria-labelledby="staff-monthly-title">
+        <header className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-7">
+          <div>
+            <h2 id="staff-monthly-title" className={sectionTitle}>Havi dokumentumok</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">A naplók és a címkék a kiválasztott hónapra készülnek.</p>
+          </div>
+          <div className="min-w-0 shrink-0">
+            <label htmlFor="document-month" className="mb-1.5 block text-sm font-semibold text-slate-700">Hónap</label>
+            <input id="document-month" name="month" type="month" value={month} onChange={event => setMonth(event.target.value)}
+              placeholder="ÉÉÉÉ-HH" required aria-invalid={!valid} aria-describedby={valid ? undefined : 'document-month-error'}
+              className="block min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"/>
+          </div>
+        </header>
+        {!valid && <p id="document-month-error" className="px-5 pt-4 text-sm text-red-700 sm:px-7">Adja meg az évet és a hónapot ÉÉÉÉ-HH formátumban.</p>}
+        <ul className="divide-y divide-slate-100">{staffDocumentDefinitions.filter(item => item.monthly).map(item =>
+          <DocumentRow key={item.id} item={item} month={month}/>)}</ul>
+      </section>
+      <section className={sectionClass} aria-labelledby="staff-medical-title">
+        <header className="border-b border-slate-200 px-5 py-5 sm:px-7"><h2 id="staff-medical-title" className={sectionTitle}>Orvosi nyomtatvány</h2></header>
+        <ul>{staffDocumentDefinitions.filter(item => !item.monthly).map(item => <DocumentRow key={item.id} item={item}/>)}</ul>
+      </section>
+      <section className={sectionClass + ' px-5 py-5 sm:px-7'} aria-labelledby="staff-consent-title">
+        <h2 id="staff-consent-title" className={sectionTitle}>Beleegyező nyilatkozatok</h2>
+        <p className="mt-2 text-sm text-slate-600">Még nincs letölthető beleegyező nyilatkozat.</p>
+      </section>
+    </div>
+  );
+}

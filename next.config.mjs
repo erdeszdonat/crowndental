@@ -98,6 +98,7 @@ const nextConfig = {
     },
   },
   outputFileTracingIncludes: {
+    '/api/admin/dokumentumok/*': ['./lib/staffDocuments/assets/*.pdf', './lib/staffDocuments/assets/calendar-font.json'],
     '/api/utalvany/webhook': ['./prototypes/karacsonyi-utalvanyok/teli-mese-a5.pdf'],
     '/api/admin/utalvanyok': ['./prototypes/karacsonyi-utalvanyok/teli-mese-a5.pdf'],
   },

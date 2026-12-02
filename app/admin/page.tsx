@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -17,7 +18,7 @@ import StatsDashboard from './StatsDashboard';
 import StaffManager from './StaffManager';
 import nextDynamic from 'next/dynamic';
 import AccountSecurity from './AccountSecurity';
-import AdminShell, { type AdminTab } from './AdminShell';
+import AdminShell, { resolveAdminTab, type AdminTab } from './AdminShell';
 import AdminListFilters from './AdminListFilters';
 import MarketingContacts from './MarketingContacts';
 import { filterAdminRecords, type AdminListOptions } from '@/lib/adminLists';
@@ -27,6 +28,7 @@ import { getAppointmentClinic } from '@/lib/appointmentClinics';
 import { getCareerExperienceLabel } from '@/lib/career';
 import { BLOG_CATEGORIES, BLOG_LANGUAGES, normalizeBlogCategory, normalizeBlogLanguage } from '@/lib/blogConfig';
 
+const StaffDocuments = nextDynamic(() => import('./StaffDocuments'));
 const TeamManager = nextDynamic(() => import('./TeamManager'));
 const Vouchers = nextDynamic(() => import('./Vouchers'));
 
@@ -59,7 +61,16 @@ function formatMoneyRange(range: MoneyRange | null): string | null {
   return `${range.min.toLocaleString('hu-HU')}–${range.max.toLocaleString('hu-HU')} Ft`;
 }
 
+function WorkspaceLoading() {
+  return <main className="flex min-h-dvh items-center justify-center bg-slate-50"><div role="status" className="flex flex-col items-center gap-4 text-sm font-medium text-slate-500"><Loader2 className="h-6 w-6 animate-spin text-sky-700" />Munkatér betöltése…</div></main>;
+}
+
 export default function AdminDashboard() {
+  return <Suspense fallback={<WorkspaceLoading />}><AdminWorkspace /></Suspense>;
+}
+
+function AdminWorkspace() {
+  const searchParams = useSearchParams();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [identity, setIdentity] = useState<StaffIdentity | null>(null);
   const [usernameInput, setUsernameInput] = useState('');
@@ -67,7 +78,12 @@ export default function AdminDashboard() {
   const [isLoginLoading, setIsLoginLoading] = useState(false);
 
   const [hygienistFilter, setHygienistFilter] = useState('all');
-  const [activeTab, setActiveTab] = useState<AdminTab>('appointments');
+  const activeTab = resolveAdminTab(searchParams.get('tab'), identity?.role);
+  function tabHref(tab: AdminTab) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('tab', tab);
+    return '?' + params.toString();
+  }
   const [showLegacyStats, setShowLegacyStats] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
@@ -108,7 +124,7 @@ export default function AdminDashboard() {
         return;
       }
       if (session.user.role === 'assistant') {
-        setActiveTab(tab => tab === 'security' ? tab : 'appointments'); setApplications([]); setQuotes([]); setMarketingSubscribers([]); setPosts([]);
+        setApplications([]); setQuotes([]); setMarketingSubscribers([]); setPosts([]);
       }
       const res = await fetch('/api/admin-data', {
         method: 'POST',
@@ -119,7 +135,6 @@ export default function AdminDashboard() {
       if (data.success) {
         setIsAuthenticated(true);
         setIdentity(data.user);
-        if (data.user.role === 'assistant') setActiveTab(tab => tab === 'security' ? tab : 'appointments');
         setUpdatedAt(new Date());
         setAppointments(data.appointments || []);
         setApplications(data.applications || []);
@@ -374,7 +389,9 @@ export default function AdminDashboard() {
       setPasswordInput('');
       setUsernameInput('');
       setIdentity(null);
-      setActiveTab('appointments');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tab');
+      window.history.replaceState(null, '', url);
       setAppointments([]);
       setApplications([]);
       setQuotes([]);
@@ -473,7 +490,7 @@ export default function AdminDashboard() {
     URL.revokeObjectURL(url);
   };
 
-  if (checkingSession) return <main className="flex min-h-dvh items-center justify-center bg-slate-50"><div role="status" className="flex flex-col items-center gap-4 text-sm font-medium text-slate-500"><Loader2 className="h-6 w-6 animate-spin text-sky-700" />Munkatér betöltése…</div></main>;
+  if (checkingSession) return <WorkspaceLoading />;
 
   // ── LOGIN SCREEN ──────────────────────────────────────────────────────────
   if (isAuthenticated && identity && (identity.ownerSetup || !identity.mfa?.satisfied)) {
@@ -532,7 +549,7 @@ export default function AdminDashboard() {
   const statusOptions = [{ value: 'new', label: 'Új megkeresés' }, { value: 'processed', label: activeTab === 'appointments' ? 'Időpontot kapott' : 'Feldolgozva' }, ...(activeTab === 'appointments' ? [{ value: 'no_answer', label: 'Nem vette fel' }, { value: 'special', label: 'Különleges egyeztetés' }, { value: 'cancelled', label: 'Sztornózva' }] : [])];
 
   if (!identity) return null;
-  return (<AdminShell identity={identity} activeTab={activeTab} onSelect={tab => { setActiveTab(tab); setExpandedId(null); setVisibleLimit(40); }} refreshing={isLoading} onRefresh={() => void fetchSecureData()} onLogout={() => void handleLogout()} updatedAt={updatedAt} pendingCount={identity.role === 'admin' ? appointments.filter(item => !item.status || item.status === 'new').length : 0}>
+  return (<AdminShell identity={identity} activeTab={activeTab} tabHref={tabHref} onSelect={() => { setExpandedId(null); setVisibleLimit(40); }} refreshing={isLoading} onRefresh={() => void fetchSecureData()} onLogout={() => void handleLogout()} updatedAt={updatedAt} pendingCount={identity.role === 'admin' ? appointments.filter(item => !item.status || item.status === 'new').length : 0}>
           {dbError && (
             <div className="mb-4 p-4 bg-red-50 border-2 border-red-100 rounded-2xl flex items-center gap-3 text-red-700">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
@@ -546,7 +563,7 @@ export default function AdminDashboard() {
           <AnimatePresence mode="wait">
 
             {/* STATS */}
-            {activeTab === 'vouchers' && identity ? <Vouchers redemptionOnly={identity.role === 'assistant'}/> : activeTab === 'nfc' && identity?.role === 'admin' ? <NfcDashboard /> : activeTab === 'security' && identity ? (
+            {activeTab === 'documents' ? <StaffDocuments /> : activeTab === 'vouchers' && identity ? <Vouchers redemptionOnly={identity.role === 'assistant'}/> : activeTab === 'nfc' && identity?.role === 'admin' ? <NfcDashboard /> : activeTab === 'security' && identity ? (
               <motion.div key="security" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><AccountSecurity identity={identity} onReady={fetchSecureData} onLogout={handleLogout} /></motion.div>
             ) : activeTab === 'staff' && identity?.role === 'admin' ? (
               <motion.div key="staff" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><StaffManager identity={identity} /></motion.div>
