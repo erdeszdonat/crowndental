@@ -164,7 +164,7 @@
   backdrop-filter: blur(16px);
   box-shadow: 0 -4px 24px #1f415208;
 }
-.bottomNav > button {
+.bottomNav > :is(a, button) {
   flex: 1;
   min-width: 0;
   min-height: 54px;
@@ -178,7 +178,7 @@
   color: #5f7385;
   border-radius: 13px;
 }
-.bottomNav > button[aria-current] {
+.bottomNav > :is(a, button)[aria-current] {
   color: #075985;
   background: #edf7fc;
 }
@@ -225,7 +225,7 @@
   gap: 8px;
   margin-top: 24px;
 }
-.menuLinks button {
+.menuLinks a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -239,14 +239,14 @@
   color: #456075;
   text-align: left;
 }
-.menuLinks button > svg {
+.menuLinks a > svg {
   width: 21px;
   height: 21px;
 }
-.menuLinks button > svg:last-child {
+.menuLinks a > svg:last-child {
   display: none;
 }
-.menuLinks button[aria-current] {
+.menuLinks a[aria-current] {
   border-color: #b8dfef;
   background: #eef8fc;
   color: #075985;

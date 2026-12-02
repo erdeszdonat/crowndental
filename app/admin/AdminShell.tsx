@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ChevronRight,
   Crown,
+  FolderOpen,
   LayoutGrid,
   LockKeyhole,
   LogOut,
@@ -29,6 +30,7 @@ export type AdminTab =
   | "nfc"
   | "stats"
   | "appointments"
+  | "documents"
   | "career"
   | "quotes"
   | "blog"
@@ -44,6 +46,13 @@ const sections = [
     label: "Páciensek",
     description: "Megkeresések és időpontok egy helyen.",
     icon: CalendarDays,
+    group: "Rendelő",
+  },
+  {
+    id: "documents",
+    label: "Dokumentumok",
+    description: "Havi naplók, fertőtlenítőszer-címkék és rendelői nyomtatványok.",
+    icon: FolderOpen,
     group: "Rendelő",
   },
   {
@@ -110,9 +119,21 @@ const sections = [
   group: string;
 }[];
 
+const assistantTabs: AdminTab[] = ["appointments", "vouchers", "documents", "security"];
+
+function visibleToRole(tab: AdminTab, role: StaffIdentity["role"]) {
+  return role === "admin" || assistantTabs.includes(tab);
+}
+
+export function resolveAdminTab(value: string | null, role: StaffIdentity["role"] | undefined): AdminTab {
+  const match = sections.find(section => section.id === value);
+  return match && role && visibleToRole(match.id, role) ? match.id : "appointments";
+}
+
 export default function AdminShell({
   identity,
   activeTab,
+  tabHref,
   onSelect,
   refreshing,
   onRefresh,
@@ -123,7 +144,8 @@ export default function AdminShell({
 }: {
   identity: StaffIdentity;
   activeTab: AdminTab;
-  onSelect: (tab: AdminTab) => void;
+  tabHref: (tab: AdminTab) => string;
+  onSelect: () => void;
   refreshing: boolean;
   onRefresh: () => void;
   onLogout: () => void;
@@ -136,8 +158,7 @@ export default function AdminShell({
   const tabs = sections.map(tab => tab.id === "vouchers" && identity.role === "assistant"
     ? { ...tab, label: "Utalvány beváltása", description: "Utalvány ellenőrzése és beváltása kóddal." }
     : tab).filter(
-    (tab) =>
-      identity.role === "admin" || ["appointments", "vouchers", "security"].includes(tab.id),
+    (tab) => visibleToRole(tab.id, identity.role),
   );
   const current = tabs.find((tab) => tab.id === activeTab) || tabs[0];
   const primary = tabs.filter((tab) =>
@@ -163,10 +184,13 @@ export default function AdminShell({
     };
   }, [menuOpen]);
 
-  function select(tab: AdminTab) {
+  function select(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (window.location.href !== event.currentTarget.href) window.history.pushState(null, "", event.currentTarget.href);
     dialog.current?.close();
     setMenuOpen(false);
-    onSelect(tab);
+    onSelect();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -193,9 +217,10 @@ export default function AdminShell({
                   {tabs
                     .filter((tab) => tab.group === group)
                     .map(({ id, label, icon: Icon }) => (
-                      <button
+                      <a
                         key={id}
-                        onClick={() => select(id)}
+                        href={tabHref(id)}
+                        onClick={select}
                         aria-current={activeTab === id ? "page" : undefined}
                         className={styles.navItem}
                       >
@@ -204,7 +229,7 @@ export default function AdminShell({
                         {id === "appointments" && pendingCount > 0 && (
                           <span className={styles.badge}>{pendingCount}</span>
                         )}
-                      </button>
+                      </a>
                     ))}
                 </div>
               ),
@@ -295,9 +320,10 @@ export default function AdminShell({
 
       <nav aria-label="Mobil navigáció" className={styles.bottomNav}>
         {primary.map(({ id, label, icon: Icon }) => (
-          <button
+          <a
             key={id}
-            onClick={() => select(id)}
+            href={tabHref(id)}
+            onClick={select}
             aria-current={activeTab === id ? "page" : undefined}
           >
             <span className={styles.bottomIcon}>
@@ -307,7 +333,7 @@ export default function AdminShell({
               )}
             </span>
             <span>{label}</span>
-          </button>
+          </a>
         ))}
         <button
           aria-current={inMore ? "page" : undefined}
@@ -356,15 +382,16 @@ export default function AdminShell({
           </div>
           <nav aria-label="Összes menüpont" className={styles.menuLinks}>
             {tabs.map(({ id, label, icon: Icon }) => (
-              <button
+              <a
                 key={id}
-                onClick={() => select(id)}
+                href={tabHref(id)}
+                onClick={select}
                 aria-current={activeTab === id ? "page" : undefined}
               >
                 <Icon aria-hidden="true" />
                 <span>{label}</span>
                 <ChevronRight className="ml-auto" aria-hidden="true" />
-              </button>
+              </a>
             ))}
           </nav>
           <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-5">
