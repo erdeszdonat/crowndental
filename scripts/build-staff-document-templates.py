@@ -214,8 +214,7 @@ def medical():
 
     fields = []
     c = master("orvosi-igazolas", "Orvosi Beutalás – Javaslat – Igazolás", dynamic=False)
-    text(c, 108, 57, "Orvosi Beutalás – Javaslat – Igazolás*", 20, "SerifBold")
-    text(c, 108, 81, "(szakrendelés, gyógyászati segédeszközre, megjelenésről stb.)", 11.6, "Serif")
+    text(c, 108, 65, "Orvosi Beutalás – Javaslat – Igazolás*", 20, "SerifBold")
     rule(c, 36, 108, W-36, 108, "#333333", .9)
 
     def field(name, x, y, title, till, label=None):
@@ -231,8 +230,8 @@ def medical():
     field("beutalo_kodja", 38, 341, "Beutaló kódja:", 274)
     field("naploszam", 299, 341, "Naplószám:", W-38)
     rule(c, 36, 374, W-36, 374, "#333333", .75)
-    text(c, 38, 406, "Kórisme:", 13, "Serif")
-    fields.append(("korisme", "Kórisme", (38, H-607, W-38, H-416), True))
+    text(c, 38, 406, "Kórismeret:", 13, "Serif")
+    fields.append(("korisme", "Kórismeret", (38, H-607, W-38, H-416), True))
     field("kelt_hely", 38, 637, "Kelt:", 246, "Keltezés helye")
     text(c, 248, 637, ",", 13, "Serif")
     rule(c, 268, 638, 337, 638)

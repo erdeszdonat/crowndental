@@ -22,7 +22,7 @@ export const staffDocumentDefinitions = [
   {
     id: 'orvosi-igazolas',
     title: 'Orvosi beutalás, javaslat és igazolás',
-    description: 'A páciens adatai és a kórisme géppel is beírhatók. Bármely mező üresen hagyható. Az orvos a kinyomtatott lapot írja alá.',
+    description: 'A páciens adatai géppel is beírhatók. A „Kórismeret” mező többsoros. Az igazolás üresen is nyomtatható.',
     monthly: false,
   },
 ] as const;
