@@ -45,7 +45,7 @@ export const medicalCertificateForm: StaffFormDefinition = {
       fields: [
         { name: 'beutalo_kodja', label: 'Beutaló kódja' },
         { name: 'naploszam', label: 'Naplószám' },
-        { name: 'korisme', label: 'Kórisme', type: 'textarea', width: 'full' },
+        { name: 'korisme', label: 'Kórismeret', type: 'textarea', width: 'full' },
       ],
     },
     {
