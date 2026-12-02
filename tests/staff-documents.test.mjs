@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { PDFDocument } from 'pdf-lib';
 import ts from 'typescript';
 
 function load(file, imports = {}) {
@@ -48,7 +49,35 @@ test('signed-out and incomplete-MFA requests cannot reach PDF generation or vali
     const api = downloadFixture(status);
     assert.equal((await api.get('huto-homerseklet', '?month=2028-02')).status, status);
     assert.equal((await api.get('unknown', '?month=bad')).status, status);
+    assert.equal((await api.get('orvosi-igazolas', '?view=inline')).status, status);
     assert.equal(api.generations.length, 0);
+  }
+});
+
+test('only the certificate offers inline filling and both actions return the same private PDF', async () => {
+  const api = downloadFixture();
+  for (const { id } of catalog.staffDocumentDefinitions) {
+    const response = await api.get(id, '?view=inline');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-disposition').split(';')[0], id === 'orvosi-igazolas' ? 'inline' : 'attachment');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.deepEqual(await response.arrayBuffer(), await (await api.get(id)).arrayBuffer());
+  }
+});
+
+test('the certificate has blank optional text fields, a multiline diagnosis and space for a handwritten signature', async () => {
+  const master = new URL('../lib/staffDocuments/assets/orvosi-igazolas.pdf', import.meta.url);
+  const pdf = await PDFDocument.load(readFileSync(master));
+  const form = pdf.getForm();
+  const fields = ['nev', 'szuletesi_ido', 'taj_szam', 'anyja_neve', 'lakcim', 'beutalo_kodja',
+    'naploszam', 'korisme', 'kelt_hely', 'kelt_ev', 'kelt_ho', 'kelt_nap'];
+  assert.deepEqual(form.getFields().map(field => field.getName()).sort(), fields.sort());
+  for (const name of fields) {
+    const field = form.getTextField(name);
+    assert.ok(!field.getText(), name);
+    assert.equal(field.isRequired(), false, name);
+    assert.equal(field.isReadOnly(), false, name);
+    assert.equal(field.isMultiline(), name === 'korisme', name);
   }
 });
 

@@ -16,13 +16,13 @@ export const staffDocumentDefinitions = [
   {
     id: 'fertotlenitoszer-cimkek',
     title: 'Fertőtlenítőszer-címkék',
-    description: '24 kivágható címke. A dátumot, a behatási időt és a gyártási számot kézzel lehet ráírni.',
+    description: '24 kivágható címke. A Rotasept címkéin a behatási idő 30 perc. A többi szer behatási ideje kézzel írható be.',
     monthly: true,
   },
   {
     id: 'orvosi-igazolas',
     title: 'Orvosi beutalás, javaslat és igazolás',
-    description: 'Üres nyomtatvány a páciens adataihoz, az orvos bejegyzéséhez, aláírásához és bélyegzőjéhez.',
+    description: 'A páciens adatai és a kórisme géppel is beírhatók. Bármely mező üresen hagyható. Az orvos a kinyomtatott lapot írja alá.',
     monthly: false,
   },
 ] as const;

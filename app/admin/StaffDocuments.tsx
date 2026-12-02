@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, FilePenLine } from 'lucide-react';
 import { currentClinicMonth, isStaffDocumentMonth, staffDocumentDefinitions } from '@/lib/staffDocuments/catalog';
 
 type DocumentDefinition = (typeof staffDocumentDefinitions)[number];
@@ -14,6 +14,7 @@ function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string
   const available = !item.monthly || (month !== undefined && isStaffDocumentMonth(month));
   const filename = '/api/admin/dokumentumok/' + item.id;
   const href = item.monthly ? filename + '?month=' + encodeURIComponent(month ?? '') : filename;
+  const certificate = item.id === 'orvosi-igazolas';
 
   return (
     <li className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7">
@@ -21,9 +22,18 @@ function DocumentRow({ item, month }: { item: DocumentDefinition; month?: string
         <h3 className="font-semibold leading-snug text-slate-900">{item.title}</h3>
         <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-600">{item.description}</p>
       </div>
-      {available ? <a href={href} download className={downloadClass} aria-label={item.title + ' – PDF letöltése' + (item.monthly ? ', ' + month : '')}>
-        <Download size={17} aria-hidden="true" /> PDF letöltése
-      </a> : <span aria-disabled="true" className="self-start px-4 py-2 text-sm text-slate-500 sm:self-center">Válasszon hónapot</span>}
+      {available ? (
+        <div className="flex flex-wrap gap-2 sm:justify-end">
+          {certificate && <a href={href + '?view=inline'} target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-sky-800 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-900"
+            aria-label="Orvosi igazolás kitöltése és nyomtatása új lapon">
+            <FilePenLine size={17} aria-hidden="true" /> Kitöltés és nyomtatás
+          </a>}
+          <a href={href} download className={downloadClass} aria-label={item.title + (certificate ? ' – Üres PDF letöltése' : ' – PDF letöltése') + (item.monthly ? ', ' + month : '')}>
+            <Download size={17} aria-hidden="true" /> {certificate ? 'Üres PDF letöltése' : 'PDF letöltése'}
+          </a>
+        </div>
+      ) : <span aria-disabled="true" className="self-start px-4 py-2 text-sm text-slate-500 sm:self-center">Válasszon hónapot</span>}
     </li>
   );
 }
