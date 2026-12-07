@@ -44,7 +44,33 @@ function load(file, imports = {}, globals = {}) {
 }
 const cards = load("lib/nfcCards.ts"),
   clinics = load("lib/appointmentClinics.ts"),
-  copy = load("lib/nfcCopy.ts");
+  copy = load("lib/nfcCopy.ts"),
+  actions = load("lib/nfcCardActions.ts", {}, { URLSearchParams });
+
+test("clinic card actions point at two different verified Google listings and exact destinations", () => {
+  for (const [clinic, place, feature, street] of [
+    ["belvaros", "ChIJCzDxmYthakcRRz4aze9BR8A", "0x476a618b99f1300b:0xc04741efcd1a3e47", "Petőfi Sándor utca 11"],
+    ["primas-sziget", "ChIJJ0i7k7xhakcRD50KoJJdAIo", "0x476a61bc93bb4827:0x8a005d92a00a9d0f", "Helischer József út 6"],
+  ]) {
+    const links = actions.nfcClinicLinks(clinic);
+    const directions = new URL(links.directions);
+    assert.equal(directions.origin + directions.pathname, "https://www.google.com/maps/dir/");
+    assert.equal(directions.searchParams.get("destination_place_id"), place);
+    assert.ok(directions.searchParams.get("destination").includes(street));
+    assert.equal(links.review, `https://www.google.com/maps/place//data=!4m3!3m2!1s${feature}!12e1`);
+  }
+});
+
+test("personal card buttons name the hygienist in every supported language", () => {
+  for (const [id, name, hu] of [
+    ["ujvari-lili", "Lili", "Lilihez"],
+    ["berber-waller-oxana", "Oxána", "Oxánához"],
+    ["wierl-eva", "Éva", "Évához"],
+  ]) {
+    assert.equal(actions.nfcPersonalBook("hu", id), `Időpontot kérek ${hu}`);
+    for (const locale of ["en", "sk", "de"]) assert.ok(actions.nfcPersonalBook(locale, id).includes(name));
+  }
+});
 test("personal and clinic cards enforce the professional/clinic mapping and treatment allowlist", () => {
   for (const c of cards.NFC_CARDS) {
     for (const treatment of Object.keys(cards.HYGIENE_TREATMENTS)) {
