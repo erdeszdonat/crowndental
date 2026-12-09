@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import BookingClient from './BookingClient';
+import { diagnosticScans } from '@/lib/diagnosticBooking';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
 
 import { createClient } from 'next-sanity';
@@ -96,7 +97,8 @@ export default async function BookingPage(props: BookingPageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
-      <BookingClient key={JSON.stringify([locale, explicit, article])} directOffer={getVeneerOffer('direkt-hej')} initialTreatmentSlug={treatment} />
+      <BookingClient key={JSON.stringify([locale, explicit, article])} directOffer={getVeneerOffer('direkt-hej')}
+        initialTreatmentSlug={treatment} startAtContact={diagnosticScans.some(scan => scan.id === explicit)} />
     </>
   );
 }

@@ -10,6 +10,7 @@ import { MotionConfig } from 'framer-motion';
 import MobileContactBar from '@/components/MobileContactBar';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import { getSiteCopy } from '@/lib/siteCopy';
+import { imagingBookingForPath } from '@/lib/imagingGuides';
 import '@/app/site-system.css';
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +23,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   const isStudio = pathname?.includes('/studio') || pathname?.includes('/admin');
   const basePath = pathname.replace(/^\/(hu|en|sk|de)(?=\/|$)/, '') || '/';
-  const hasContactBar = basePath === '/' || basePath === '/hollywood-mosoly' || basePath === '/primas-sziget' || basePath === '/esztergom' || basePath === '/diagnosztika' || basePath.startsWith('/kezelesek');
+  const hasContactBar = basePath === '/' || basePath === '/hollywood-mosoly' || basePath === '/primas-sziget' || basePath === '/esztergom' || Boolean(imagingBookingForPath(pathname)) || basePath.startsWith('/kezelesek');
   const copy = getSiteCopy(locale);
 
   if (isStudio) {

@@ -3,6 +3,7 @@
 import { isVoucherLocale, voucherShopNames, voucherShopPath } from '@/lib/vouchers/storefront';
 import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
 import { bookingHref } from '@/lib/bookingTreatment';
+import { imagingBookingForPath } from '@/lib/imagingGuides';
 import { isSmileLanding } from '@/lib/smileConsultation';
 import { isNfcCardPath } from '@/lib/nfcCards';
 import { clinicCopy } from '@/lib/clinicLocations';
@@ -317,7 +318,7 @@ export default function Navigation() {
   const prefix = locale === 'hu' ? '' : `/${locale}`;
   const homeHref = prefix || '/';
   const hasLocalBooking = isNfcCardPath(pathname) || isSmileLanding(pathname);
-  const contactClinic = /\/diagnosztika\/?$/.test(pathname) ? 'belvaros' : undefined;
+  const contactClinic = imagingBookingForPath(pathname) ? 'belvaros' : undefined;
   const bookingInProgress = /^\/(?:hu\/|en\/|de\/|sk\/)?idopont\/?$/.test(pathname);
 
   const navLinks = [

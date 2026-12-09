@@ -521,10 +521,10 @@
           { "name": "Fémkerámia korona", "price": "55.000 Ft", "slug": "koronak-hidak" },
           { "name": "Cirkónium korona (fémmentes)", "price": "65.000 Ft", "highlight": true, "slug": "koronak-hidak" },
           { "name": "Egyéni fogszínek készítése (foganként)", "price": "15.000 Ft", "slug": "fogtechnikai-megoldasok" },
-          { "name": "Kivehető fogsor egy állcsontra (kompozit)", "price": "110.000 Ft", "slug": "fogsor" },
+          { "name": "Kivehető fogsor egy állcsontra (kompozit)", "price": "110.000 Ft", "slug": "fogsor", "feeId": "composite-denture" },
           { "name": "Fémlemezes fogsor egy állcsontra", "price": "150.000 Ft", "slug": "fogsor" },
           { "name": "Régi híd eltávolítása (pillér foganként)", "price": "12.000 Ft", "slug": "koronak-hidak" },
-          { "name": "Fogsor alábélelés", "price": "25.000 Ft", "slug": "fogsor" }
+          { "name": "Fogsor alábélelés", "price": "25.000 Ft", "slug": "fogsor", "feeId": "denture-reline" }
         ]
       },
       {

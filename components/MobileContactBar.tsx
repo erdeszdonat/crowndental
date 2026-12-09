@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isSmileLanding } from '@/lib/smileConsultation';
 import { bookingHref } from '@/lib/bookingTreatment';
+import { imagingBookingForPath } from '@/lib/imagingGuides';
 import { isNfcCardPath } from '@/lib/nfcCards';
 import { CLINIC_LOCATIONS } from '@/lib/clinicLocations';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
@@ -58,7 +59,7 @@ export default function MobileContactBar() {
   const copy = getSiteCopy(locale);
   const labels = barLabels[locale as keyof typeof barLabels] ?? barLabels.hu;
   const pathname = usePathname();
-  const diagnosticsPage = /\/diagnosztika\/?$/.test(pathname);
+  const diagnosticsPage = Boolean(imagingBookingForPath(pathname));
   const smilePage = isSmileLanding(pathname);
   const hasLocalBooking = smilePage || isNfcCardPath(pathname);
   const [formVisible, setFormVisible] = useState(false);

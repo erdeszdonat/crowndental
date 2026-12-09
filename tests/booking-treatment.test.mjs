@@ -15,8 +15,16 @@ function load(file, imports = {}) {
   return exports;
 }
 const diagnostics = load('lib/diagnosticBooking.ts');
+const imagingGuides = load('lib/imagingGuides.ts');
 const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } =
-  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics });
+  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides });
+
+test('links on published imaging articles book the same scan as their editorial CTA', () => {
+  for (const { slug, bookingTreatment } of imagingGuides.imagingPatientGuides) {
+    assert.equal(bookingHref('', '/blog/' + slug + '/'), '/idopont?kezeles=' + bookingTreatment);
+    assert.equal(imagingGuides.imagingBookingForPath('/en/blog/' + slug), undefined);
+  }
+});
 
 test('all locales offer consultation first and orthodontic consultation second, with a distinct later treatment', () => {
   assert.equal(bookingTreatmentIds[0], 'allapotfelmeres');

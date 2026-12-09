@@ -50,7 +50,7 @@ function ImageCaption({ image, sourceLabel }: { image: ArticleImageData; sourceL
   );
 }
 
-export default function BlogPostClient({ post }: { post: any }) {
+export default function BlogPostClient({ post, beforeCover }: { post: any; beforeCover?: React.ReactNode }) {
   const t = useTranslations('blog');
   const locale = useLocale();
   const p = locale === 'hu' ? '' : `/${locale}`;
@@ -91,7 +91,7 @@ export default function BlogPostClient({ post }: { post: any }) {
 
   return (
     <main className="min-h-screen bg-white">
-      <article className="pt-32 pb-20 container mx-auto px-4 max-w-4xl">
+      <article className={`pb-20 container mx-auto px-4 max-w-4xl ${beforeCover ? 'pt-20 sm:pt-32' : 'pt-32'}`}>
         <a href={`${p}/blog`} className="inline-flex items-center gap-2 text-sky-600 font-bold mb-8 bg-sky-50 px-4 py-2 rounded-full text-sm hover:bg-sky-100 transition-all group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {t('backToBlogLabel')}
         </a>
@@ -113,6 +113,7 @@ export default function BlogPostClient({ post }: { post: any }) {
           <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-8 tracking-tight italic">
             {post.title}
           </h1>
+          {beforeCover}
           {post.imageUrl && (
             <figure className="mb-12">
               <div className="relative aspect-video rounded-[2.5rem] overflow-hidden shadow-2xl border border-gray-100 group">
