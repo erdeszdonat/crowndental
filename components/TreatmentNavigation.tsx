@@ -37,7 +37,7 @@ const copy = {
   },
 };
 
-export default function TreatmentNavigation({ locale, city = false }: { locale: SupportedLocale; city?: boolean }) {
+export default function TreatmentNavigation({ locale, city = false, festive = false }: { locale: SupportedLocale; city?: boolean; festive?: boolean }) {
   const t = copy[locale];
   const prefix = localePrefix(locale);
   const filling = useTranslations('treatmentPages.fogtomes');
@@ -63,14 +63,15 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
   ];
   return (
     <>
-      <section className={styles.hero} aria-labelledby="clinic-heading" data-cta-location="home_hero">
+      <section className={styles.hero} data-christmas={festive || undefined} aria-labelledby="clinic-heading" data-cta-location="home_hero">
         <picture className={styles.photo}>
           <source media="(max-width: 700px)" srcSet="/images/clinic/esztergom-mobile.webp" />
           <img src="/images/clinic/esztergom.webp" width="1179" height="690" alt="" fetchPriority="high" loading="eager" />
         </picture>
+        {festive && <span className={styles.snow} aria-hidden="true" />}
         <div className={styles.heroInner}>
           <p className={styles.since}>{t.since}</p>
-          <h1 id="clinic-heading">{headline[0]} <em>{headline[1]}</em></h1>
+          <h1 id="clinic-heading" className={festive && locale === 'hu' ? styles.capped : undefined}>{headline[0]} <em>{headline[1]}</em></h1>
           <p className={styles.lead}>{t.lead}</p>
           <div className={styles.actions}>
             <Link href={prefix + '/idopont'} className={styles.book} prefetch={false}>{t.book}<ArrowRight size={15} aria-hidden="true" /></Link>

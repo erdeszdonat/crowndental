@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Clock3, MapPin, Phone } from 'lucide-react';
 import { CLINIC_LOCATIONS, clinicCopy } from '@/lib/clinicLocations';
+import { buildLocationSchema } from '@/lib/clinicSchema';
 import { diagnosticScans } from '@/lib/diagnosticBooking';
+import { imagingPatientGuides } from '@/lib/patientGuideLinks';
 import { SITE_URL, buildBreadcrumbJsonLd, buildLocalizedMetadata, localePrefix, localizedUrl, normalizeLocale, safeJsonLd } from '@/lib/seo';
 import { imagingCopy } from './content';
 import styles from './page.module.css';
@@ -26,6 +28,7 @@ export default async function DiagnosticsPage({ params }: Props) {
   const phoneHref = 'tel:' + clinic.phone;
   const booking = prefix + '/idopont?kezeles=';
   const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'HUF', maximumFractionDigits: 0, useGrouping: true });
+  const provider = buildLocationSchema(locale, 0);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -33,13 +36,27 @@ export default async function DiagnosticsPage({ params }: Props) {
     name: t.heading,
     url,
     description: t.description,
-    provider: { '@id': SITE_URL + '/' + clinic.path + '#dentist' },
+    provider,
+    availableChannel: {
+      '@type': 'ServiceChannel',
+      serviceLocation: { '@id': provider['@id'] },
+      servicePhone: { '@type': 'ContactPoint', telephone: clinic.phone },
+      serviceUrl: SITE_URL + booking + 'diagnosztika',
+    },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: t.scansTitle,
       itemListElement: diagnosticScans.map(({ id, fee }) => ({
-        '@type': 'Offer', price: fee, priceCurrency: 'HUF',
-        itemOffered: { '@type': 'Service', name: t.scans[id].name },
+        '@type': 'Offer',
+        price: fee,
+        priceCurrency: 'HUF',
+        url: SITE_URL + booking + id,
+        itemOffered: {
+          '@type': 'Service',
+          '@id': url + '#' + id,
+          name: t.scans[id].name,
+          description: t.scans[id].detail,
+        },
       })),
     },
   };
@@ -109,12 +126,6 @@ export default async function DiagnosticsPage({ params }: Props) {
               <h3>{t.referral}</h3>
               <p>{t.referralDetail}</p>
               <p>{t.report}</p>
-              {locale === 'hu' && (
-                <ul className={styles.guides} aria-label="Kapcsolódó cikkek">
-                  <li><Link href="/blog/panorama-rontgen-vagy-cbct">Panorámaröntgen vagy CBCT?<ArrowUpRight size={15} aria-hidden="true" /></Link></li>
-                  <li><Link href="/blog/fogaszati-rontgen-bejelentkezes-nelkul-esztergom">Hogyan kérhetek fogászati röntgent előjegyzés nélkül?<ArrowUpRight size={15} aria-hidden="true" /></Link></li>
-                </ul>
-              )}
             </div>
             <div className={styles.contact}>
               <h3>{t.clinic}</h3>
@@ -134,6 +145,20 @@ export default async function DiagnosticsPage({ params }: Props) {
           </div>
         </div>
       </section>
+      {locale === 'hu' && (
+        <section className={styles.guideSection} aria-labelledby="diagnostics-guides">
+          <div className={styles.container}>
+            <h2 id="diagnostics-guides">Fogászati CT és röntgen – páciensútmutatók</h2>
+            <ul className={styles.guides}>
+              {imagingPatientGuides.map(guide => (
+                <li key={guide.slug}>
+                  <Link href={'/blog/' + guide.slug}>{guide.shortLabel}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

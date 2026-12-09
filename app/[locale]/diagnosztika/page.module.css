@@ -26,7 +26,7 @@
 .illustration picture, .illustration img { width: 100%; height: 100%; display: block; }
 .illustration img { object-fit: cover; }
 .illustration figcaption { position: absolute; right: .55rem; bottom: .45rem; color: #fff; background: rgb(18 38 32 / 78%); padding: .15rem .4rem; border-radius: .25rem; font-size: .67rem; }
-.priceSection, .visit { padding-block: clamp(2.5rem, 6vw, 5.2rem); }
+.priceSection, .visit, .guideSection { padding-block: clamp(2.5rem, 6vw, 5.2rem); }
 .priceSection { scroll-margin-top: 5.4rem; }
 .main h2 { font-size: clamp(2rem, 3.5vw, 3.2rem); line-height: 1.12; }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .15rem 1rem; }
@@ -47,7 +47,9 @@
 .hours { margin: .85rem 0 .4rem; font-size: .92rem; color: #394b41; }
 .hours div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-block: .2rem; }
 .hours dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.guides { margin-top: .8rem; }
+.guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 clamp(1.5rem, 5vw, 5rem); margin-top: 1.25rem; }
+.guides li { border-top: 1px solid #dcd7ca; }
+.guides a { width: 100%; justify-content: space-between; padding-block: .8rem; }
 .guides svg, .contactLinks svg, .priceAction svg { flex: none; }
 @media (max-width: 760px) {
   .heroInner { grid-template-columns: 1fr; gap: 1rem; }
