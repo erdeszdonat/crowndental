@@ -26,6 +26,7 @@ export const TREATMENT_SLUGS = [
   'fogfeherites',
   'esztetikai-fogaszat',
   'foghuzas',
+  'fogtomes',
   'fogszabalyozas',
   'fogtechnikai-megoldasok',
   'gockutatas',
@@ -263,15 +264,16 @@ export function buildTreatmentJsonLd(locale: string, slug: TreatmentSlug) {
   const treatment = getTreatmentContent(normalizedLocale, slug);
   const url = localizedUrl(normalizedLocale, `kezelesek/${slug}`);
 
+  const serviceAtBothClinics = slug === 'fogszabalyozas' || slug === 'fogtomes';
   return {
     '@context': 'https://schema.org',
-    '@type': slug === 'fogszabalyozas' ? 'Service' : 'MedicalProcedure',
+    '@type': serviceAtBothClinics ? 'Service' : 'MedicalProcedure',
     '@id': `${url}#procedure`,
     name: treatment.heroTitle,
     description: treatment.heroDesc,
     url,
     inLanguage: normalizedLocale,
-    provider: slug === 'fogszabalyozas'
+    provider: serviceAtBothClinics
       ? [{ '@id': `${SITE_URL}/esztergom#dentist` }, { '@id': `${SITE_URL}/primas-sziget#dentist` }]
       : { '@id': `${SITE_URL}/esztergom#dentist` },
     mainEntityOfPage: { '@id': url },

@@ -457,6 +457,7 @@
     "veneerPriceNote": "A végleges kezelési tervet és az esetleg szükséges további ellátás költségét konzultáción egyeztetjük.",
     "cards": [
       { "id": "fogszabalyozas", "title": "Fogszabályozás", "description": "Rögzített és kivehető készülékek gyerekeknek és felnőtteknek." },
+      {"id": "fogtomes", "title": "Fogtömés", "description": "Szuvas fog vagy kiesett tömés vizsgálata. Árak és időpontkérés."},
       { "id": "allapotfelmeres", "title": "Állapotfelmérés", "description": "Részletes konzultáció, panoráma röntgen és személyre szabott kezelési terv." },
       { "id": "koronak-hidak", "title": "Koronák és Hidak", "description": "Fémkerámia és cirkónium koronák prémium minőségben, saját laborból." },
       { "id": "fogsor", "title": "Fogsorok", "description": "Kivehető és rögzített fogsorok, precíz illeszkedés, alábélelés." },
@@ -481,7 +482,7 @@
         "title": "Diagnosztika és Alapkezelések",
         "items": [
           { "name": "Elő-vizsgálat, írásos vélemény, góckutatás, kezelési terv", "price": "10.000 Ft", "slug": "allapotfelmeres" },
-          { "name": "Tömések", "price": "30.000 - 35.000 Ft" },
+          { "name": "Tömések", "price": "30.000 - 35.000 Ft", "slug": "fogtomes" },
           { "name": "Foghúzás", "price": "25.000 - 35.000 Ft", "slug": "foghuzas" },
           { "name": "Röntgen felvétel (kisröntgen / egy fogról)", "price": "5.000 Ft" },
           { "name": "Panoráma röntgen", "price": "8.000 Ft" },
@@ -504,7 +505,7 @@
         "id": "esztetika",
         "title": "Fogmegőrzés és Esztétika",
         "items": [
-          {"name": "Ultrahangos fogkőeltávolítás (állcsontonként)", "price": "15 000 Ft"},
+          {"name": "Ultrahangos fogkőeltávolítás (állcsontonként)", "price": "15 000 Ft", "slug": "air-polishing#fogko"},
           {"name": "Fogkőeltávolítás és air polishing (állcsontonként)", "price": "20 000 Ft", "slug": "air-polishing"},
           {"name": "iTOP – első alkalom szájápolási csomaggal (60 perc)", "price": "25 000 Ft", "slug": "itop"},
           {"name": "iTOP Control – kontroll (30 perc)", "price": "15 000 Ft", "slug": "itop#itop-kontroll"},
@@ -521,7 +522,7 @@
           { "name": "Ideiglenes korona (hosszútávú, max. 1 évre)", "price": "15.000 Ft", "slug": "koronak-hidak" },
           { "name": "Fémkerámia korona", "price": "55.000 Ft", "slug": "koronak-hidak" },
           { "name": "Cirkónium korona (fémmentes)", "price": "65.000 Ft", "highlight": true, "slug": "koronak-hidak" },
-          { "name": "Egyéni fogszínek készítése (foganként)", "price": "15.000 Ft" },
+          { "name": "Egyéni fogszínek készítése (foganként)", "price": "15.000 Ft", "slug": "fogtechnikai-megoldasok" },
           { "name": "Kivehető fogsor egy állcsontra (kompozit)", "price": "110.000 Ft", "slug": "fogsor" },
           { "name": "Fémlemezes fogsor egy állcsontra", "price": "150.000 Ft", "slug": "fogsor" },
           { "name": "Régi híd eltávolítása (pillér foganként)", "price": "12.000 Ft", "slug": "koronak-hidak" },
@@ -538,7 +539,7 @@
           { "name": "DIO Implantátum", "price": "240.000 Ft", "highlight": true, "slug": "implantatum" },
           { "name": "ALPHA BIO Implantátum", "price": "180.000 Ft", "slug": "implantatum" },
           { "name": "Csontpótlás (az ellátáshoz tartozó sinus lifttel)", "price": "200.000 Ft" },
-          {"name": "Implantátumfelépítmény", "price": "15.000–30.000 Ft"},
+          {"name": "Implantátumfelépítmény", "price": "15.000–30.000 Ft", "slug": "implantatum"},
           {"name": "Nagy műtéti díj", "price": "Díjmentes"},
           {"name": "Gyógyulási csavar", "price": "Díjmentes"},
           {"name": "Technikai analóg", "price": "Díjmentes"},
@@ -567,6 +568,31 @@
     "ariaLabel": "Nyelv váltása"
   },
   "treatmentPages": {
+    "fogtomes": {
+      "heroTitle": "Fogtömés",
+      "heading": "Fogtömés Esztergomban",
+      "heroDesc": "Kiesett a tömése, vagy úgy látja, lyukas az egyik foga? A fogorvos megvizsgálja az érintett fogat, és megbeszéli Önnel, hogy töméssel helyreállítható-e.",
+      "metaDescription": "Fogtömés Esztergomban a Crown Dentalnál. A tömés irányára 30 000–35 000 Ft. Nézze meg a rendelők címét, és kérjen időpontot új vagy kiesett töméshez.",
+      "heroPriceLabel": "A fogtömés irányára",
+      "heroPriceValue": "30 000–35 000 Ft",
+      "priceDetail": "A pontos díjat a fogorvos a vizsgálat után tudja megmondani. Az árlistában a vizsgálat és a röntgen külön tétel.",
+      "bookingCta": "Időpontot kérek fogtömésre",
+      "pricesLink": "A teljes fogászati árlista",
+      "imageAlt": "Kezelőszék a Crown Dental esztergomi rendelőjében",
+      "clinicsTitle": "Hová kérhetek időpontot?",
+      "clinicNote": "Az online kérés után a recepciónk telefonon egyezteti Önnel a rendelőt és az időpontot.",
+      "faqTitle": "Mit érdemes tudni a fogtömésről?",
+      "faqs": [
+        {
+          "q": "Mi történik egy szuvas fog tömésekor?",
+          "a": "Ha töméssel kezelhető a fog, a fogorvos eltávolítja a szuvas részt, majd tömőanyaggal pótolja a hiányzó foganyagot."
+        },
+        {
+          "q": "Kiesett egy régi tömésem. Melyik kezelést válasszam?",
+          "a": "Válassza a „Fogtömés” lehetőséget az időpontkérőben. A vizsgálaton a fogorvos ellenőrzi a korábbi tömés helyét, és elmondja, milyen kezelés jöhet szóba."
+        }
+      ]
+    },
     "shared": {
       "consultationBtn": "Szakorvosi Konzultáció",
       "appointmentBtn": "Időpontfoglalás",

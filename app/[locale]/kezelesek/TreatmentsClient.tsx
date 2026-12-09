@@ -2,6 +2,7 @@
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import SharedTreatmentCard from '@/components/TreatmentCard';
 import { getSiteCopy } from '@/lib/siteCopy';
+import type { BookingTreatmentId } from '@/lib/bookingTreatment';
 import { smileEditorial, type SmileImage } from '@/lib/smileEditorial';
 import { normalizeVeneerLocale } from '@/lib/veneerI18n';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
@@ -52,7 +53,7 @@ function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, 
             href={veneerPath(language, card.href || `/kezelesek/${card.id}`)}
             title={card.title}
             description={card.description}
-            imageUrl={hygieneImages[card.id] || sanityImages[card.id]}
+            imageUrl={hygieneImages[card.id] || sanityImages[card.id] || (card.id === 'fogtomes' ? '/og-esztergom.jpg' : undefined)}
             imageAlt={smilePhotos[card.id] ? smileEditorial[language].image[smilePhotos[card.id]] : ''}
             linkLabel={getSiteCopy(language).details}
           />)}
@@ -63,6 +64,16 @@ function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, 
 }
 
 const EUR_RATE = 350;
+
+const priceBookingTreatments: Partial<Record<string, BookingTreatmentId>> = {
+  allapotfelmeres: 'allapotfelmeres',
+  fogtomes: 'fogtomes',
+  'air-polishing#fogko': 'fogko',
+  'air-polishing': 'air-polishing',
+  'koronak-hidak': 'koronak-hidak',
+  fogsor: 'fogsor',
+  implantatum: 'implantatum',
+};
 
 function hufToEur(priceStr: string): string {
   const cleaned = priceStr.replace(/\s*(HUF|Ft)\s*/g, '').trim();
@@ -83,7 +94,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
   const t = useTranslations('treatments');
   const locale = useLocale();
   const showEur = locale === 'en' || locale === 'sk' || locale === 'de';
-  // @ts-ignore
+  const site = getSiteCopy(locale);
   const priceCategories = t.raw('priceCategories') as Array<{ id: string; title: string; items: Array<{ name: string; price: string; highlight?: boolean; slug?: string }> }>;
   const labels = getVeneerLabels(locale);
   const veneerOffers = [
@@ -101,9 +112,45 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
           <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="text-slate-600 text-lg leading-relaxed font-normal">
             {t('priceListSubtitle')}
           </motion.p>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600">{site.location}</p>
+          <div className="mt-4 flex justify-center"><ClinicPhoneLinks compact /></div>
         </div>
 
         <div className="max-w-4xl mx-auto space-y-8 sm:space-y-12">
+          {priceCategories.map((category, catIndex) => (
+            <motion.div id={category.id} key={category.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ delay: catIndex * 0.1 }} className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
+              <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
+                <h3 className="text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {category.items.map((item, itemIndex) => {
+                  const bookingId = item.slug && priceBookingTreatments[item.slug];
+                  return (
+                    <div key={itemIndex} className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 sm:px-8 py-4 sm:py-5 transition-colors ${item.highlight ? 'bg-gradient-to-r from-sky-50 to-sky-50' : 'bg-white hover:bg-gray-50'}`}>
+                      <span className={`text-base sm:text-lg mb-2 sm:mb-0 pr-4 ${item.highlight ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
+                        {item.slug ? <Link className="underline underline-offset-4" href={veneerPath(locale, '/kezelesek/' + item.slug)}>{item.name}</Link> : item.name}
+                      </span>
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span className={`text-lg sm:text-xl font-bold whitespace-nowrap ${item.highlight ? 'bg-gradient-to-r from-sky-600 to-sky-600 bg-clip-text text-transparent' : 'text-gray-900'}`}>
+                          {item.price}
+                        </span>
+                        {showEur && hufToEur(item.price) && (
+                          <span className="text-sm font-medium text-emerald-600 whitespace-nowrap">
+                            {hufToEur(item.price)}
+                          </span>
+                        )}
+                        {bookingId && (
+                          <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-800 underline underline-offset-4" href={veneerPath(locale, '/idopont?kezeles=' + bookingId)} prefetch={false} aria-label={site.book + ' – ' + item.name}>
+                            {site.book}<ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))}
           <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
             <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
               <h3 className="text-xl sm:text-2xl font-bold text-white">{t('veneerPricesTitle')}</h3>
@@ -124,32 +171,6 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
             </div>
             <p className="px-6 sm:px-8 py-4 text-sm text-gray-600"><Link href={veneerPath(locale, "/hollywood-mosoly")} prefetch={false} className="underline underline-offset-4">{t('veneerComparison')}</Link> {t('veneerPriceNote')}</p>
           </div>
-          {priceCategories.map((category, catIndex) => (
-            <motion.div id={category.id} key={category.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ delay: catIndex * 0.1 }} className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
-              <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
-              </div>
-              <div className="divide-y divide-gray-100">
-                {category.items.map((item, itemIndex) => (
-                  <div key={itemIndex} className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 sm:px-8 py-4 sm:py-5 transition-colors ${item.highlight ? 'bg-gradient-to-r from-sky-50 to-sky-50' : 'bg-white hover:bg-gray-50'}`}>
-                    <span className={`text-base sm:text-lg mb-2 sm:mb-0 pr-4 ${item.highlight ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
-                      {item.slug ? <Link className="underline underline-offset-4" href={veneerPath(locale, '/kezelesek/' + item.slug)}>{item.name}</Link> : item.name}
-                    </span>
-                    <div className="flex flex-col items-end gap-0.5">
-                      <span className={`text-lg sm:text-xl font-bold whitespace-nowrap ${item.highlight ? 'bg-gradient-to-r from-sky-600 to-sky-600 bg-clip-text text-transparent' : 'text-gray-900'}`}>
-                        {item.price}
-                      </span>
-                      {showEur && hufToEur(item.price) && (
-                        <span className="text-sm font-medium text-emerald-600 whitespace-nowrap">
-                          {hufToEur(item.price)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
         </div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="max-w-4xl mx-auto mt-10 sm:mt-12">

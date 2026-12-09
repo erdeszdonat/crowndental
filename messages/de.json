@@ -551,6 +551,7 @@
     "ctaBtn": "Fachberatung buchen",
     "cards": [
       { "id": "fogszabalyozas", "title": "Kieferorthopädie", "description": "Feste und herausnehmbare Zahnspangen für Kinder und Erwachsene." },
+      { "id": "fogtomes", "title": "Zahnfüllungen", "description": "Bei Karies oder einer verlorenen Füllung. Preise und Terminanfrage." },
       { "id": "allapotfelmeres", "title": "Zahnärztliche Beurteilung", "description": "Ausführliche Beratung, Panoramaröntgen und individueller Behandlungsplan." },
       {
         "id": "koronak-hidak",
@@ -642,7 +643,8 @@
           },
           {
             "name": "Füllungen",
-            "price": "30.000 – 35.000 HUF"
+            "price": "30.000 – 35.000 HUF",
+            "slug": "fogtomes"
           },
           {
             "name": "Zahnextraktion",
@@ -703,7 +705,7 @@
         "id": "esztetika",
         "title": "Konservierung & Ästhetik",
         "items": [
-          {"name": "Zahnsteinentfernung mit Ultraschall (pro Kiefer)", "price": "15.000 HUF"},
+          {"name": "Zahnsteinentfernung mit Ultraschall (pro Kiefer)", "price": "15.000 HUF", "slug": "air-polishing#fogko"},
           {"name": "Zahnsteinentfernung mit Air-Polishing (pro Kiefer)", "price": "20.000 HUF", "slug": "air-polishing"},
           {"name": "iTOP – Ersttermin mit Mundpflegeset (60 Minuten)", "price": "25.000 HUF", "slug": "itop"},
           {"name": "iTOP Control – Kontrolle (30 Minuten)", "price": "15.000 HUF", "slug": "itop#itop-kontroll"},
@@ -748,7 +750,8 @@
           },
           {
             "name": "Individuelle Farbanpassung (pro Zahn)",
-            "price": "15.000 HUF"
+            "price": "15.000 HUF",
+            "slug": "fogtechnikai-megoldasok"
           },
           {
             "name": "Herausnehmbarer Zahnersatz für einen Kiefer (Komposit)",
@@ -806,7 +809,7 @@
             "name": "Knochenaufbau (einschließlich zugehörigem Sinuslift)",
             "price": "200.000 HUF"
           },
-          {"name": "Implantataufbau", "price": "15.000–30.000 HUF"},
+          {"name": "Implantataufbau", "price": "15.000–30.000 HUF", "slug": "implantatum"},
           {"name": "Zusätzliche Gebühr für große Operationen", "price": "Kostenfrei"},
           {"name": "Heilungsschraube", "price": "Kostenfrei"},
           {"name": "Laboranalog", "price": "Kostenfrei"},
@@ -863,6 +866,31 @@
     "ariaLabel": "Sprache wechseln"
   },
   "treatmentPages": {
+    "fogtomes": {
+      "heroTitle": "Zahnfüllungen",
+      "heading": "Zahnfüllungen in Esztergom",
+      "heroDesc": "Ist Ihnen eine Füllung herausgefallen oder haben Sie ein Loch im Zahn bemerkt? Wir untersuchen den Zahn und besprechen mit Ihnen, ob er sich mit einer Füllung wiederherstellen lässt.",
+      "metaDescription": "Zahnfüllungen bei Crown Dental in Esztergom. Der Richtpreis beträgt 30.000–35.000 HUF. Hier finden Sie unsere Praxisadressen und können einen Termin anfragen.",
+      "heroPriceLabel": "Richtpreis für eine Füllung",
+      "heroPriceValue": "30.000–35.000 HUF",
+      "priceDetail": "Nach der Untersuchung können wir Ihnen den genauen Preis nennen. Die Kosten für Untersuchungen und Röntgenaufnahmen sind in unserer Preisliste gesondert aufgeführt.",
+      "bookingCta": "Termin für eine Zahnfüllung anfragen",
+      "pricesLink": "Zur vollständigen Preisliste",
+      "imageAlt": "Behandlungsstuhl bei Crown Dental in Esztergom",
+      "clinicsTitle": "Welche Praxis kann ich besuchen?",
+      "clinicNote": "Nach Ihrer Onlineanfrage ruft unsere Rezeption Sie an und stimmt Praxis und Termin mit Ihnen ab.",
+      "faqTitle": "Fragen zu Zahnfüllungen",
+      "faqs": [
+        {
+          "q": "Wie wird ein kariöser Zahn gefüllt?",
+          "a": "Wenn eine Füllung geeignet ist, entfernt die Zahnärztin oder der Zahnarzt die kariöse Zahnsubstanz und verschließt die entstandene Lücke mit Füllungsmaterial."
+        },
+        {
+          "q": "Meine Füllung ist herausgefallen. Welche Behandlung wähle ich?",
+          "a": "Wählen Sie im Terminformular die Zahnfüllung aus. Wir untersuchen die Stelle der früheren Füllung und besprechen mit Ihnen die Behandlungsoptionen."
+        }
+      ]
+    },
     "shared": {
       "consultationBtn": "Medizinische Beratung",
       "appointmentBtn": "Termin buchen",

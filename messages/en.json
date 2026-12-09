@@ -457,6 +457,7 @@
     "veneerPriceNote": "The final treatment plan and the cost of any additional care are agreed during your consultation. Prices are in Hungarian forints (HUF).",
     "cards": [
       { "id": "fogszabalyozas", "title": "Orthodontics", "description": "Fixed and removable braces for children and adults." },
+      {"id": "fogtomes", "title": "Dental fillings", "description": "For a cavity or a lost filling. See prices and request an appointment."},
       { "id": "allapotfelmeres", "title": "Dental Assessment", "description": "Detailed consultation, panoramic X-ray and personalised treatment plan." },
       { "id": "koronak-hidak", "title": "Crowns & Bridges", "description": "Metal-ceramic and zirconia crowns in premium quality, from our own lab." },
       { "id": "fogsor", "title": "Dentures", "description": "Removable and fixed dentures, precise fit, relining." },
@@ -481,7 +482,7 @@
         "title": "Diagnostics & Basic Treatments",
         "items": [
           { "name": "Initial examination, written assessment, focal infection search, treatment plan", "price": "10,000 HUF", "slug": "allapotfelmeres" },
-          { "name": "Fillings", "price": "30,000 – 35,000 HUF" },
+          { "name": "Fillings", "price": "30,000 – 35,000 HUF", "slug": "fogtomes" },
           { "name": "Tooth extraction", "price": "25,000 – 35,000 HUF", "slug": "foghuzas" },
           { "name": "X-ray (small / single tooth)", "price": "5,000 HUF" },
           { "name": "Panoramic X-ray", "price": "8,000 HUF" },
@@ -504,7 +505,7 @@
         "id": "esztetika",
         "title": "Preservation & Aesthetics",
         "items": [
-          {"name": "Ultrasonic scaling (per arch)", "price": "15,000 HUF"},
+          {"name": "Ultrasonic scaling (per arch)", "price": "15,000 HUF", "slug": "air-polishing#fogko"},
           {"name": "Scaling and air polishing (per arch)", "price": "20,000 HUF", "slug": "air-polishing"},
           {"name": "iTOP – first visit with oral care kit (60 minutes)", "price": "25,000 HUF", "slug": "itop"},
           {"name": "iTOP Control – follow-up (30 minutes)", "price": "15,000 HUF", "slug": "itop#itop-kontroll"},
@@ -521,7 +522,7 @@
           { "name": "Temporary crown (long-term, up to 1 year)", "price": "15,000 HUF", "slug": "koronak-hidak" },
           { "name": "Metal-ceramic crown", "price": "55,000 HUF", "slug": "koronak-hidak" },
           { "name": "Zirconia crown (metal-free)", "price": "65,000 HUF", "highlight": true, "slug": "koronak-hidak" },
-          { "name": "Custom shade matching (per tooth)", "price": "15,000 HUF" },
+          { "name": "Custom shade matching (per tooth)", "price": "15,000 HUF", "slug": "fogtechnikai-megoldasok" },
           { "name": "Removable denture for one jaw (composite)", "price": "110,000 HUF", "slug": "fogsor" },
           { "name": "Metal-frame denture for one jaw", "price": "150,000 HUF", "slug": "fogsor" },
           { "name": "Old bridge removal (per abutment tooth)", "price": "12,000 HUF", "slug": "koronak-hidak" },
@@ -538,7 +539,7 @@
           { "name": "DIO Implant", "price": "240,000 HUF", "highlight": true, "slug": "implantatum" },
           { "name": "ALPHA BIO Implant", "price": "180,000 HUF", "slug": "implantatum" },
           { "name": "Bone graft (including the associated sinus lift)", "price": "200,000 HUF" },
-          {"name": "Implant abutment", "price": "15,000–30,000 HUF"},
+          {"name": "Implant abutment", "price": "15,000–30,000 HUF", "slug": "implantatum"},
           {"name": "Major surgical fee", "price": "Free of charge"},
           {"name": "Healing screw", "price": "Free of charge"},
           {"name": "Laboratory analog", "price": "Free of charge"},
@@ -567,6 +568,31 @@
     "ariaLabel": "Switch language"
   },
   "treatmentPages": {
+    "fogtomes": {
+      "heroTitle": "Dental fillings",
+      "heading": "Dental fillings in Esztergom",
+      "heroDesc": "Has a filling fallen out, or have you noticed a hole in a tooth? Your dentist will examine the tooth and explain whether a filling can restore it.",
+      "metaDescription": "Dental fillings at Crown Dental in Esztergom. The guide price is HUF 30,000–35,000. Find our clinics and request an appointment for a cavity or a lost filling.",
+      "heroPriceLabel": "Guide price for a filling",
+      "heroPriceValue": "HUF 30,000–35,000",
+      "priceDetail": "Your dentist can confirm the fee after examining the tooth. Examinations and X-rays are listed separately in our price list.",
+      "bookingCta": "Request a filling appointment",
+      "pricesLink": "View the full price list",
+      "imageAlt": "Treatment chair at Crown Dental in Esztergom",
+      "clinicsTitle": "Which clinic can I visit?",
+      "clinicNote": "After you send your request, our reception team will call to agree a time and clinic with you.",
+      "faqTitle": "Questions about dental fillings",
+      "faqs": [
+        {
+          "q": "How does a dentist fill a cavity?",
+          "a": "If a filling is suitable, the dentist removes the decayed part of the tooth and restores the missing area with filling material."
+        },
+        {
+          "q": "My old filling has fallen out. Which appointment should I request?",
+          "a": "Choose the filling option on the appointment form. Your dentist will examine the tooth where the filling was and discuss the treatment options with you."
+        }
+      ]
+    },
     "shared": {
       "consultationBtn": "Medical Consultation",
       "appointmentBtn": "Book Appointment",
