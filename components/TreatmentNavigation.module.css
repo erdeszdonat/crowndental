@@ -45,13 +45,13 @@
 .group {
   --banner-base: #1c3c34;
   --banner-wash: rgb(28 60 52 / .70);
-  --subject: 63% 45%;
+  --subject: 64% 50%;
   border-radius: 14px;
   background: white;
   box-shadow: inset 0 0 0 1px #dce1d7;
 }
-.group[data-treatment='filling'] { --banner-base: #423a32; --banner-wash: rgb(66 58 50 / .70); --subject: 68% 47%; }
-.group[data-treatment='hygiene'] { --banner-base: #223f44; --banner-wash: rgb(34 63 68 / .70); --subject: 72% 39%; }
+.group[data-treatment='filling'] { --banner-base: #423a32; --banner-wash: rgb(66 58 50 / .70); }
+.group[data-treatment='hygiene'] { --banner-base: #223f44; --banner-wash: rgb(34 63 68 / .70); }
 .group summary {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem;
@@ -80,12 +80,21 @@
 .choices a + a { border-top: 1px solid #eceee8; }
 .choices a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .choices svg { flex: none; }
+@media (min-width: 761px) {
+  .group[data-treatment='prosthetics'] summary::after {
+    background: linear-gradient(90deg, var(--banner-base), var(--banner-wash) 30%, transparent 63%);
+  }
+}
 @media (max-width: 760px) {
   .groups { grid-template-columns: 1fr; gap: 7px; }
   .heading { margin-bottom: 5px; }
   .nav { padding-block: 13px 22px; }
   .group summary { min-height: clamp(94px, 23vw, 124px); align-items: center; padding: 13px 15px; }
   .bannerPhoto { left: 32%; width: 68%; }
+  .group[data-treatment='prosthetics'] .bannerPhoto {
+    left: auto; right: 0; width: clamp(165px, 52vw, 248px);
+    mask-image: linear-gradient(90deg, transparent, black 24%);
+  }
   .group summary::after {
     background: linear-gradient(90deg, var(--banner-base) 0% 32%, var(--banner-wash) 50%, transparent 78%);
   }
