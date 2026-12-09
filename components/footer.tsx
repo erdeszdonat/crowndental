@@ -10,8 +10,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations, useLocale } from 'next-intl';
 import { INTERNATIONAL_PATIENT_PATHS } from '@/lib/internationalPaths';
-import { CLINIC_LOCATIONS } from '@/lib/clinicLocations';
-import { GOOGLE_BUSINESS_URL } from '@/lib/seo';
+import { CLINIC_LOCATIONS, clinicCopy } from '@/lib/clinicLocations';
+import { GOOGLE_BUSINESS_URL, normalizeLocale } from '@/lib/seo';
 import { getContactCopy, OFFICE_EMAIL, PATIENT_EMAIL } from '@/lib/contact';
 
 export default function Footer() {
@@ -99,6 +99,7 @@ export default function Footer() {
           <div>
             <h2 className="text-white font-bold text-lg mb-6 uppercase tracking-wider">{t('treatments')}</h2>
             <ul className="space-y-3 text-sm">
+              <li><Link prefetch={false} href={`${prefix}/diagnosztika`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {clinicCopy[normalizeLocale(locale)].imagingCentre}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/implantatum`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.implant')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/koronak-hidak`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.crowns')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/fogszabalyozas`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.orthodontics')}</Link></li>

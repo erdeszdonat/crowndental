@@ -1,5 +1,7 @@
 'use client';
 
+import { getAppointmentClinic } from '@/lib/appointmentClinics';
+import { diagnosticClinicId } from '@/lib/diagnosticBooking';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -115,13 +117,17 @@ export default function BookingSuccessClient() {
   const text = copyByLocale[safeLocale];
   const prefix = safeLocale === 'hu' ? '' : `/${safeLocale}`;
   const voucherSeason = useVoucherSeason();
+  const [downtown, setDowntown] = useState(false);
   const [bookingConsent, setBookingConsent] = useState<BookingConsent | null>(null);
   const [offerStatus, setOfferStatus] = useState<'idle' | 'loading' | 'done' | 'already' | 'dismissed' | 'error'>('idle');
 
   useEffect(() => {
     let storedContact: string | null = null;
+    let locationKnown = false;
     try {
-      if (sessionStorage.getItem(BOOKING_SUCCESS_STORAGE_KEY) !== '1') return;
+      const marker = sessionStorage.getItem(BOOKING_SUCCESS_STORAGE_KEY);
+      if (marker !== '1' && marker !== diagnosticClinicId) return;
+      locationKnown = marker === diagnosticClinicId;
       storedContact = sessionStorage.getItem(BOOKING_SUCCESS_CONTACT_KEY);
     } catch { return; }
     let initialBookingConsent: BookingConsent | null = null;
@@ -140,6 +146,7 @@ export default function BookingSuccessClient() {
 
     const stateFrame = window.requestAnimationFrame(() => {
       try { sessionStorage.removeItem(BOOKING_SUCCESS_STORAGE_KEY); } catch { /* Storage is optional. */ }
+      setDowntown(locationKnown);
       if (initialBookingConsent) setBookingConsent(initialBookingConsent);
       if (initialOfferStatus) setOfferStatus(initialOfferStatus);
     });
@@ -208,6 +215,7 @@ export default function BookingSuccessClient() {
                 <p className="mt-5 text-lg leading-relaxed text-gray-600">
                   {text.subtitle}
                 </p>
+                {downtown && <p className="mt-3 font-semibold text-slate-800">{getAppointmentClinic(diagnosticClinicId)?.location}</p>}
               </div>
 
               <div className="rounded-[1.5rem] bg-gray-50 p-6 md:p-8">
@@ -260,7 +268,7 @@ export default function BookingSuccessClient() {
                 )}
 
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                  <ClinicPhoneLinks tone="light" />
+                  <ClinicPhoneLinks tone="light" clinic={downtown ? diagnosticClinicId : undefined} showDistrict={downtown} />
                   <a href="mailto:info@crowndental.hu" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-5 py-4 font-black text-gray-900 transition-all hover:bg-sky-50">
                     <Mail className="h-5 w-5 text-sky-600" /> {text.email}
                   </a>

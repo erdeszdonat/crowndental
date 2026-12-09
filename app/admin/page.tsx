@@ -12,6 +12,7 @@ import {
   Mail, ArrowRight
 } from 'lucide-react';
 import NfcDashboard from './NfcDashboard';
+import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
 import { getRequestedBookingClinic, nfcBookingLabel, HYGIENISTS } from '@/lib/nfcCards';
 import AnalyticsDashboard from './AnalyticsDashboard';
 import StatsDashboard from './StatsDashboard';
@@ -251,7 +252,7 @@ function AdminWorkspace() {
       setAppointmentConfirmModal({
         appointment,
         dateTime: '',
-        clinicId: appointment.nfc_card_id ? getRequestedBookingClinic(appointment)?.id || '' : '',
+        clinicId: diagnosticIdFromLabel(appointment.treatment) ? diagnosticClinicId : appointment.nfc_card_id ? getRequestedBookingClinic(appointment)?.id || '' : '',
         includeImagingNotice: null,
         step: 'input',
         error: '',
@@ -531,14 +532,16 @@ function AdminWorkspace() {
     BLOG_LANGUAGES.find(item => item.id === normalizeBlogLanguage(language))?.label ?? 'Magyar';
   const getBlogCategoryLabel = (category: string | undefined) =>
     BLOG_CATEGORIES.find(item => item.id === normalizeBlogCategory(category))?.shortLabel ?? 'Szakmai';
+  const locationForList = (appointment: { confirmed_clinic_id?: string; treatment?: string; status?: string }) =>
+    getAppointmentClinic(appointment.confirmed_clinic_id) ?? (appointment.status !== 'processed' && diagnosticIdFromLabel(appointment.treatment) ? getAppointmentClinic(diagnosticClinicId) : null);
   const locations = new Set<string>();
   for (const appointment of appointments) {
     locations.add(appointment.city || 'Nincs megadva');
-    const assignedClinic = getAppointmentClinic(appointment.confirmed_clinic_id);
+    const assignedClinic = locationForList(appointment);
     if (assignedClinic) locations.add(assignedClinic.name);
   }
   const clinics = Array.from(locations).sort((a, b) => a.localeCompare(b, 'hu'));
-  const visibleAppointments = filterAdminRecords(appointments.map(record => ({ ...record, nfcLabel: nfcBookingLabel(record) })), filters.appointments, ['name', 'email', 'phone', 'treatment', 'city', 'special_note', 'nfcLabel']).filter(record => hygienistFilter === 'all' || (hygienistFilter === 'nfc' ? Boolean(record.nfc_card_id) : record.requested_hygienist_id === hygienistFilter)).filter(record => clinicFilter === 'all' || (record.city || 'Nincs megadva') === clinicFilter || getAppointmentClinic(record.confirmed_clinic_id)?.name === clinicFilter);
+  const visibleAppointments = filterAdminRecords(appointments.map(record => ({ ...record, nfcLabel: nfcBookingLabel(record) })), filters.appointments, ['name', 'email', 'phone', 'treatment', 'city', 'special_note', 'nfcLabel']).filter(record => hygienistFilter === 'all' || (hygienistFilter === 'nfc' ? Boolean(record.nfc_card_id) : record.requested_hygienist_id === hygienistFilter)).filter(record => clinicFilter === 'all' || (record.city || 'Nincs megadva') === clinicFilter || locationForList(record)?.name === clinicFilter);
   const visibleApplications = filterAdminRecords(applications, filters.career, ['name', 'email', 'phone', 'position', 'location']);
   const visibleQuotes = filterAdminRecords(quotes, filters.quotes, ['name', 'email', 'phone']);
   const visibleMarketing = filterAdminRecords(marketingSubscribers, filters.marketing, ['name', 'nickname', 'email', 'phone', 'clinic']);
@@ -644,7 +647,7 @@ function AdminWorkspace() {
                           </p>
                         )}
                         {expandedId !== item.id && !item.confirmed_appointment_local && item.status !== 'processed' && (
-                          <p className="mt-2 text-sm text-slate-600">Város: {item.city || 'Nincs megadva'}</p>
+                          <p className="mt-2 text-sm text-slate-600">{locationForList(item)?.location || ('Város: ' + (item.city || 'Nincs megadva'))}</p>
                         )}
                       </div>
                       <div className="flex-shrink-0 text-sky-400 mt-1">

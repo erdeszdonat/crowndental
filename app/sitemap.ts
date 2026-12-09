@@ -37,6 +37,7 @@ const fetchSanityPosts = async (): Promise<SanityPost[]> => {
 const staticPaths = [
   '',
   'kezelesek',
+  'diagnosztika',
   'kezelesek/air-polishing',
   'kezelesek/itop',
   'kezelesek/premium-biofilm-terapia',
@@ -78,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     SUPPORTED_LOCALES.map((locale) => ({
       url: localizedUrl(locale, path),
       changeFrequency: path === '' ? 'daily' : path === 'blog' ? 'daily' : 'weekly',
-      priority: path === '' ? 1 : ['esztergom', 'primas-sziget'].includes(path) ? 0.95 : path.startsWith('kezelesek') ? 0.9 : 0.7,
+      priority: path === '' ? 1 : ['esztergom', 'primas-sziget', 'diagnosztika'].includes(path) ? 0.95 : path.startsWith('kezelesek') ? 0.9 : 0.7,
       alternates: { languages: languageAlternates(path) },
     })),
   );

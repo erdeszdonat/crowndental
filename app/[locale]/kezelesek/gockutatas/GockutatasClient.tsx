@@ -1,4 +1,6 @@
 'use client';
+import DiagnosticsSpotlight from '@/components/DiagnosticsSpotlight';
+import { normalizeLocale } from '@/lib/seo';
 import TreatmentHero from '@/components/TreatmentHero';
 
 import React, { useState } from 'react';
@@ -181,10 +183,12 @@ function FAQSection() {
 }
 
 export default function GockutatasClient({ imageUrl }: { imageUrl: string }) {
+  const imagingLocale = normalizeLocale(useLocale());
   return (
     <div className="crown-page bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main>
         <ServiceHero imageUrl={imageUrl} />
+        <DiagnosticsSpotlight locale={imagingLocale} />
         <ProblemSolution />
         <ServicesSection />
         <Benefits />

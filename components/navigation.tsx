@@ -5,6 +5,7 @@ import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
 import { bookingHref } from '@/lib/bookingTreatment';
 import { isSmileLanding } from '@/lib/smileConsultation';
 import { isNfcCardPath } from '@/lib/nfcCards';
+import { clinicCopy } from '@/lib/clinicLocations';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import React, { useState, useEffect, useId, useRef } from 'react';
 import Image from 'next/image';
@@ -316,10 +317,12 @@ export default function Navigation() {
   const prefix = locale === 'hu' ? '' : `/${locale}`;
   const homeHref = prefix || '/';
   const hasLocalBooking = isNfcCardPath(pathname) || isSmileLanding(pathname);
+  const contactClinic = /\/diagnosztika\/?$/.test(pathname) ? 'belvaros' : undefined;
   const bookingInProgress = /^\/(?:hu\/|en\/|de\/|sk\/)?idopont\/?$/.test(pathname);
 
   const navLinks = [
     { name: t('home'), href: homeHref },
+    { name: clinicCopy[locale].imagingLink, href: `${prefix}/diagnosztika` },
     { name: t('services'), href: `${prefix}/kezelesek` },
     { name: t('about'), href: `${prefix}/rolunk` },
     { name: t('team'), href: `${prefix}/kollegaink` },
@@ -373,7 +376,7 @@ export default function Navigation() {
 
         {/* Jobb oldali gombok */}
         <div className="flex items-center gap-2 z-50">
-          <ClinicPhoneLinks tone="light" compact className="crown-header-phones" />
+          <ClinicPhoneLinks clinic={contactClinic} tone="light" compact className="crown-header-phones" />
 
           {/* Nyelvváltó */}
           <LanguageSwitcher onOpen={() => setIsOpen(false)} />
@@ -437,7 +440,7 @@ export default function Navigation() {
             ))}
 
             {/* Telefonszám mobilon */}
-            <ClinicPhoneLinks tone="light" className="w-full" />
+            <ClinicPhoneLinks clinic={contactClinic} tone="light" className="w-full" />
 
             {/* Időpontfoglalás mobilon */}
             <a

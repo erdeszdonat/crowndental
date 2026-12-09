@@ -24,8 +24,9 @@ export function getAppointmentClinic(id: unknown) {
 }
 
 /** Selected clinic first; both locations remain clearly identifiable. */
-export function getAppointmentContacts(clinicId: unknown) {
+export function getAppointmentContacts(clinicId: unknown, selectedOnly = false) {
   const selected = getAppointmentClinic(clinicId);
+  if (selected && selectedOnly) return [selected];
   return selected ? [selected, ...APPOINTMENT_CLINICS.filter(clinic => clinic.id !== selected.id)] : [APPOINTMENT_CLINICS[1], APPOINTMENT_CLINICS[0]];
 }
 

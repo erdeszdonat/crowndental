@@ -1,4 +1,6 @@
 'use client';
+import DiagnosticsSpotlight from '@/components/DiagnosticsSpotlight';
+import { normalizeLocale } from '@/lib/seo';
 import TreatmentHero from '@/components/TreatmentHero';
 
 import React, { useState } from 'react';
@@ -178,10 +180,12 @@ function FAQSection() {
 }
 
 export default function AllapotfelmeresClient({ imageUrl }: { imageUrl: string }) {
+  const imagingLocale = normalizeLocale(useLocale());
   return (
     <div className="bg-white min-h-screen">
       <main>
         <ServiceHero imageUrl={imageUrl} />
+        <DiagnosticsSpotlight locale={imagingLocale} />
         <ProblemSolution />
         <WhatIsIncluded />
         <Benefits />

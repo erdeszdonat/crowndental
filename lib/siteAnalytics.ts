@@ -59,7 +59,7 @@ export function measurementPage(pathname: string) {
   if (path === '/idopont') return 'booking';
   if (path === '/idopont/sikeres') return 'booking_success';
   if (path === '/blog' || path.startsWith('/blog/')) return 'blog';
-  if (['/esztergom', '/primas-sziget', '/budapest', '/kapcsolat', '/rolunk', '/kollegaink', '/utazas-szallas', '/hollywood-mosoly'].includes(path)) return path.slice(1);
+  if (['/diagnosztika', '/esztergom', '/primas-sziget', '/budapest', '/kapcsolat', '/rolunk', '/kollegaink', '/utazas-szallas', '/hollywood-mosoly'].includes(path)) return path.slice(1);
   return 'other';
 }
 

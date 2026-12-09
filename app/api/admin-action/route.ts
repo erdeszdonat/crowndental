@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { getPreferredGreetingName } from '@/lib/names';
 import { authorizeStaff, requireStaffOrigin } from '@/lib/staffAuth';
 import { normalizeLocale, noStoreJson, type SupportedLocale } from '@/lib/serverSecurity';
+import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
 import { getAppointmentClinic, getAppointmentContacts, getConsultationImagingNotice, type AppointmentClinicId } from '@/lib/appointmentClinics';
 
 const ALLOWED_TABLES = new Set(['appointments', 'career_applications', 'quote_leads']);
@@ -199,7 +200,7 @@ function buildAppointmentDateTimeMeta(
   const details = [
     `${copy.appointment}: ${parsed.displayDateTime}`,
     appointment.treatment ? `${copy.treatment}: ${appointment.treatment}` : '',
-    ...getAppointmentContacts(clinic.id).map(contact => `${copy.phone} — ${contact.name}: ${contact.phoneLabel}`),
+    ...getAppointmentContacts(clinic.id, Boolean(diagnosticIdFromLabel(appointment.treatment))).map(contact => `${copy.phone} — ${contact.name}: ${contact.phoneLabel}`),
     imagingNotice ? `${imagingNotice.title}: ${imagingNotice.body}` : '',
   ].filter(Boolean).join('\n');
   const encodedTitle = encodeURIComponent(copy.title);
@@ -499,7 +500,7 @@ async function sendAppointmentConfirmationEmail(
   const appointmentLocale = getAppointmentLocale(appointment);
   const isGerman = appointmentLocale === 'de';
   const greetingName = escapeHtml(getPreferredGreetingName(appointment.name, appointment.nickname));
-  const contactsHtml = getAppointmentContacts(appointmentMeta.clinic.id).map(clinic =>
+  const contactsHtml = getAppointmentContacts(appointmentMeta.clinic.id, Boolean(diagnosticIdFromLabel(appointment.treatment))).map(clinic =>
     `<p style="margin:8px 0;color:#334155;font-size:14px">${escapeHtml(clinic.name)}: <a href="tel:${clinic.phone}" style="color:#0369a1;font-weight:700">${clinic.phoneLabel}</a></p>`).join('');
   const customerPhone = escapeHtml(appointment.phone || '');
   const treatment = escapeHtml(appointment.treatment || (isGerman ? 'Zahnarzttermin' : 'Fogászati időpont'));
@@ -820,6 +821,10 @@ export async function POST(req: Request) {
 
         if (data.status === 'processed') {
           return noStoreJson({ error: 'Ezt az időpontot már visszaigazolták. Frissítse az adatokat az aktuális rendelő és időpont ellenőrzéséhez.' }, { status: 409 });
+        }
+
+        if (diagnosticIdFromLabel(data.treatment) && clinic.id !== diagnosticClinicId) {
+          return noStoreJson({ error: 'A képalkotó vizsgálat csak a Crown Dental Belváros rendelőbe igazolható vissza.' }, { status: 400 });
         }
 
         {

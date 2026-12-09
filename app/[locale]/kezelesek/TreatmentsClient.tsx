@@ -2,6 +2,7 @@
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import SharedTreatmentCard from '@/components/TreatmentCard';
 import { getSiteCopy } from '@/lib/siteCopy';
+import type { DiagnosticTreatmentId } from '@/lib/diagnosticBooking';
 import type { BookingTreatmentId } from '@/lib/bookingTreatment';
 import { smileEditorial, type SmileImage } from '@/lib/smileEditorial';
 import { normalizeVeneerLocale } from '@/lib/veneerI18n';
@@ -95,7 +96,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
   const locale = useLocale();
   const showEur = locale === 'en' || locale === 'sk' || locale === 'de';
   const site = getSiteCopy(locale);
-  const priceCategories = t.raw('priceCategories') as Array<{ id: string; title: string; items: Array<{ name: string; price: string; highlight?: boolean; slug?: string }> }>;
+  const priceCategories = t.raw('priceCategories') as Array<{ id: string; title: string; items: Array<{ name: string; price: string; highlight?: boolean; slug?: string; diagnostic?: DiagnosticTreatmentId }> }>;
   const labels = getVeneerLabels(locale);
   const veneerOffers = [
     { slug: 'direkt-hej' as const, title: labels.directName, offer: directOffer },
@@ -124,11 +125,12 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
               </div>
               <div className="divide-y divide-gray-100">
                 {category.items.map((item, itemIndex) => {
-                  const bookingId = item.slug && priceBookingTreatments[item.slug];
+                  const bookingId = item.diagnostic ?? (item.slug && priceBookingTreatments[item.slug]);
+                  const detailsPath = item.diagnostic ? '/diagnosztika#vizsgalatok' : item.slug && '/kezelesek/' + item.slug;
                   return (
                     <div key={itemIndex} className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 sm:px-8 py-4 sm:py-5 transition-colors ${item.highlight ? 'bg-gradient-to-r from-sky-50 to-sky-50' : 'bg-white hover:bg-gray-50'}`}>
                       <span className={`text-base sm:text-lg mb-2 sm:mb-0 pr-4 ${item.highlight ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
-                        {item.slug ? <Link className="underline underline-offset-4" href={veneerPath(locale, '/kezelesek/' + item.slug)}>{item.name}</Link> : item.name}
+                        {detailsPath ? <Link className="underline underline-offset-4" href={veneerPath(locale, detailsPath)}>{item.name}</Link> : item.name}
                       </span>
                       <div className="flex flex-col items-end gap-0.5">
                         <span className={`text-lg sm:text-xl font-bold whitespace-nowrap ${item.highlight ? 'bg-gradient-to-r from-sky-600 to-sky-600 bg-clip-text text-transparent' : 'text-gray-900'}`}>
