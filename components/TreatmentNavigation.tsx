@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, Crown, Layers2, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { hygieneCopy, hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { localePrefix, type SupportedLocale } from '@/lib/seo';
@@ -46,16 +46,16 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
   const cleaningNote = (locale === 'hu' ? minFee + t.from : t.from + minFee) + ' / ' + hygiene.unit;
   const headline = city ? t.cityHeadline : t.headline;
   const groups = [
-    { title: t.prosthetics, note: t.prostheticNote, icon: Crown, links: [
+    { title: t.prosthetics, note: t.prostheticNote, image: 'prosthetics', links: [
       { text: t.crowns, path: '/kezelesek/koronak-hidak' },
       { text: t.dentures, path: '/kezelesek/fogsor' },
       { text: t.implants, path: '/kezelesek/implantatum' },
     ] },
-    { title: t.filling, note: filling('heroPriceValue'), icon: Layers2, links: [
+    { title: t.filling, note: filling('heroPriceValue'), image: 'filling', links: [
       { text: t.details, path: '/kezelesek/fogtomes' },
       { text: t.request, path: '/idopont?kezeles=fogtomes' },
     ] },
-    { title: t.cleaning, note: cleaningNote, icon: Sparkles, links: [
+    { title: t.cleaning, note: cleaningNote, image: 'hygiene', links: [
       { text: t.scaling, path: '/idopont?kezeles=fogko', fee: feePerArch(hygienePrices.fogko) },
       { text: t.airflow, path: '/kezelesek/air-polishing', fee: feePerArch(hygienePrices['air-polishing']) },
     ] },
@@ -84,10 +84,14 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
             <Link href={prefix + '/kezelesek'} prefetch={false}>{t.all}<ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
           <div className={styles.groups}>
-            {groups.map(({ title, note, icon: Icon, links }) => (
-              <details key={title} className={styles.group} name="clinic-treatments">
+            {groups.map(({ title, note, image, links }) => (
+              <details key={title} className={styles.group} data-treatment={image} name="clinic-treatments">
                 <summary>
-                  <span className={styles.icon}><Icon size={22} strokeWidth={1.5} aria-hidden="true" /></span>
+                  <picture className={styles.bannerPhoto}>
+                    <source media="(max-width: 700px)" srcSet={`/images/treatment-banners/${image}-mobile.webp`} />
+                    <img src={`/images/treatment-banners/${image}.webp`} width="1100" height="733"
+                      alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                  </picture>
                   <span className={styles.labels}><strong>{title}</strong><small>{note}</small></span>
                   <ChevronDown className={styles.chevron} size={18} aria-hidden="true" />
                 </summary>
