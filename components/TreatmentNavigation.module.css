@@ -42,22 +42,38 @@
 .heading h2 { font: 400 clamp(1.7rem, 2.9vw, 2.55rem)/1.1 Georgia, serif; letter-spacing: -.045em; }
 .heading a { display: inline-flex; min-height: 44px; gap: .4rem; align-items: center; text-align: end; color: #45554a; font-size: .8rem; font-weight: 600; }
 .groups { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.group { background: #fff; border: 1px solid #dcded4; border-radius: 14px; }
-.group[open] { border-color: #9faea1; }
+.group {
+  --banner-base: #1c3c34;
+  --banner-wash: rgb(28 60 52 / .70);
+  --subject: 63% 45%;
+  border-radius: 14px;
+  background: white;
+  box-shadow: inset 0 0 0 1px #dce1d7;
+}
+.group[data-treatment='filling'] { --banner-base: #423a32; --banner-wash: rgb(66 58 50 / .70); --subject: 68% 47%; }
+.group[data-treatment='hygiene'] { --banner-base: #223f44; --banner-wash: rgb(34 63 68 / .70); --subject: 72% 39%; }
 .group summary {
-  display: flex; align-items: center; gap: clamp(10px, 1vw, 15px); cursor: pointer; list-style: none;
-  padding: clamp(12px, 1.4vw, 19px); min-height: 68px; border-radius: inherit;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem;
+  min-height: clamp(155px, 15vw, 205px); padding: clamp(15px, 1.8vw, 24px);
+  border-radius: 14px; background: var(--banner-base); color: #fffaf0; cursor: pointer; list-style: none;
 }
 .group summary::-webkit-details-marker { display: none; }
-.group summary:hover { background: #f6f7f2; }
-.group summary:focus-visible { outline: 2px solid #366553; outline-offset: 2px; }
-.icon { flex: 0 0 43px; height: 43px; border-radius: 12px; display: grid; place-items: center; color: #2e5447; background: #e8efe7; }
-.group:nth-child(2) .icon { color: #79603d; background: #f4eddd; }
-.group:nth-child(3) .icon { color: #47656b; background: #e8eff0; }
+.bannerPhoto, .bannerPhoto img, .group summary::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bannerPhoto { z-index: -2; }
+.bannerPhoto img { object-fit: cover; object-position: var(--subject); }
+.group summary::after { content: ''; z-index: -1;
+  background: linear-gradient(0deg, var(--banner-base) 0%, var(--banner-wash) 34%, transparent 76%),
+              linear-gradient(90deg, var(--banner-wash), transparent 75%);
+}
+.group summary:focus-visible { outline: 3px solid #886d40; outline-offset: 3px; }
+.group[open] summary { border-radius: 14px 14px 0 0; }
 .labels { min-width: 0; }
-.labels strong { display: block; font-size: clamp(.97rem, 1.5vw, 1.2rem); font-weight: 650; line-height: 1.28; letter-spacing: -.015em; }
-.labels small, .choices small { display: block; margin-top: .2rem; color: #57625a; font-size: .78rem; line-height: 1.4; }
-.chevron { flex: none; margin-left: auto; color: #58695e; }
+.labels strong { display: block; font: 400 clamp(1.35rem, 2vw, 1.8rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
+.labels small { display: block; margin-top: .32rem; color: #fff9ee; font-size: .79rem; line-height: 1.35; }
+.choices small { display: block; margin-top: .2rem; color: #57625a; font-size: .78rem; line-height: 1.4; }
+.chevron { flex: none; box-sizing: content-box; padding: 5px; border: 1px solid rgb(255 255 255 / .64); border-radius: 50%; color: white; background: rgb(14 32 28 / .48); }
+.group summary:hover .chevron { background: white; color: #284337; }
 .group[open] .chevron { transform: rotate(180deg); }
 .choices { margin: 0 15px 6px; border-top: 1px solid #e5e9e1; }
 .choices a { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 44px; padding: 8px 2px; color: #294d3f; font-size: .88rem; font-weight: 550; line-height: 1.35; }
@@ -68,7 +84,15 @@
   .groups { grid-template-columns: 1fr; gap: 7px; }
   .heading { margin-bottom: 5px; }
   .nav { padding-block: 13px 22px; }
-  .group summary { padding: 9px 13px; min-height: 66px; }
+  .group summary { min-height: clamp(94px, 23vw, 124px); align-items: center; padding: 13px 15px; }
+  .bannerPhoto { left: 32%; width: 68%; }
+  .group summary::after {
+    background: linear-gradient(90deg, var(--banner-base) 0% 32%, var(--banner-wash) 50%, transparent 78%);
+  }
+  .labels { max-width: 66%; }
+  .labels strong { font-size: clamp(1.25rem, 5.3vw, 1.65rem); }
+  .labels small { margin-top: .24rem; max-width: 25ch; }
+  .chevron { align-self: flex-end; width: 15px; height: 15px; }
 }
 @media (max-width: 700px) {
   .heroInner { min-height: clamp(280px, 77vw, 375px); justify-content: flex-end; padding-block: 67px 17px; }
