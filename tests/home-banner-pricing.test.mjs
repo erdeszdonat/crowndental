@@ -33,13 +33,16 @@ test('quote comparison uses the same metal-ceramic crown price', () => {
   assert.match(read('lib/quotePricing.ts'), /'Fémkerámia korona': '55 000 Ft'/);
 });
 
-test('homepage restores original banner sources while retaining CTA attribution', () => {
-  const source = read('app/[locale]/HomeClient.tsx');
-  assert.match(source, /<HeroSlider images=\{sanityImages\.hero\} \/>/);
-  for (const key of ['fokep', 'fokep1', 'fokep2']) assert.ok(source.includes('image: images.' + key));
-  assert.ok(source.includes('data-cta-location="home_hero"'));
-  assert.ok(source.includes('const carouselPaused = Boolean(prefersReducedMotion)'));
-  assert.ok(!source.includes('images.locations.esztergom?.imageUrl || images.hero.fokep1'));
+test('home and city entry points share a stable, photo-led treatment chooser', () => {
+  const opening = read('components/TreatmentNavigation.tsx');
+  for (const route of ['app/[locale]/HomeClient.tsx', 'app/[locale]/esztergom/page.tsx']) {
+    assert.match(read(route), /<TreatmentNavigation /);
+  }
+  assert.match(opening, /<picture/);
+  assert.match(opening, /fetchPriority="high"/);
+  assert.match(opening, /data-cta-location="home_hero"/);
+  assert.match(opening, /<details /);
+  assert.ok(opening.indexOf('title: t.prosthetics') < opening.indexOf('title: t.filling'));
 });
 
 for (const locale of Object.keys(crownNames)) {

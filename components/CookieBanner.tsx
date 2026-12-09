@@ -85,7 +85,7 @@ export default function CookieBanner() {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className={showDetails
             ? 'fixed inset-x-4 bottom-4 z-[99999] md:inset-x-6 flex justify-center pointer-events-none'
-            : 'fixed left-4 right-4 bottom-28 z-40 md:left-6 md:right-auto md:bottom-6 md:max-w-[680px] pointer-events-none'}
+            : 'fixed left-4 right-4 bottom-3 z-40 md:left-6 md:right-auto md:bottom-6 md:max-w-[680px] pointer-events-none'}
         >
           <div className={`bg-white rounded-3xl shadow-[0_10px_60px_rgba(0,0,0,0.22)] border border-gray-100 w-full pointer-events-auto overflow-hidden flex flex-col ${showDetails ? 'max-w-3xl' : 'md:w-[680px]'}`}>
 

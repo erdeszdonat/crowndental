@@ -43,13 +43,6 @@ type TreatmentMessage = {
   faqs?: Array<{ q: string; a: string }>;
 };
 
-const messagesByLocale = {
-  hu: huMessages,
-  en: enMessages,
-  sk: skMessages,
-  de: deMessages,
-};
-
 const openGraphLocales: Record<SupportedLocale, string> = {
   hu: 'hu_HU',
   en: 'en_GB',
@@ -223,9 +216,15 @@ export function buildTreatmentListingMetadata(locale: string): Metadata {
 }
 
 export function getTreatmentContent(locale: string, slug: TreatmentSlug): TreatmentMessage {
-  const normalizedLocale = normalizeLocale(locale);
-  const treatmentPages = messagesByLocale[normalizedLocale].treatmentPages as unknown as Record<string, TreatmentMessage>;
-  return treatmentPages[slug];
+  // Keep the catalogue reads inside this server-side caller. Client imports of
+  // localePrefix and normalizeLocale can then omit all four message bundles.
+  const pagesByLocale = {
+    hu: huMessages.treatmentPages,
+    en: enMessages.treatmentPages,
+    sk: skMessages.treatmentPages,
+    de: deMessages.treatmentPages,
+  };
+  return pagesByLocale[normalizeLocale(locale)][slug];
 }
 
 export function buildTreatmentMetadata(locale: string, slug: TreatmentSlug): Metadata {

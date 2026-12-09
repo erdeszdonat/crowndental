@@ -2,10 +2,10 @@
 
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import TreatmentNavigation from '@/components/TreatmentNavigation';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { createClient } from 'next-sanity';
 import { dataset, projectId } from '@/sanity/env';
 import locationGerman from '@/messages/location-de.json';
@@ -28,7 +28,6 @@ import {
   Stethoscope,
   Sparkles,
   ChevronDown,
-  Zap,
   Heart,
   Eye,
   Microscope,
@@ -42,15 +41,6 @@ import {
 } from 'lucide-react';
 
 const client = createClient({ projectId, dataset, apiVersion: '2024-03-08', useCdn: true });
-
-function useSanityImage(slug: string, fallback: string = '') {
-  const [url, setUrl] = useState(fallback);
-  useEffect(() => {
-    const query = `*[_type == "location" && name == "${slug}"][0]{"url": image.asset->url}`;
-    client.fetch(query).then((r: any) => { if (r?.url) setUrl(`${r.url}?auto=format&w=1920&q=75`); }).catch(() => {});
-  }, [slug]);
-  return url;
-}
 
 function useTreatmentImage(slug: string) {
   const editorialImage = slug === 'esztetikai-fogaszat' ? '/images/smile-editorial/bright.webp' : '';
@@ -216,89 +206,6 @@ function FloatingCTA() {
         <ArrowRight className="w-4 h-4" />
       </Link>
     </motion.div>
-  );
-}
-
-function HeroSection() {
-  const locale = useLocale();
-  const p = locale === 'hu' ? '' : `/${locale}`;
-  const heroImage = useSanityImage('esztergom');
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '40%']);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-
-  return (
-    <section ref={ref} className="relative h-[90svh] min-h-[600px] w-full overflow-hidden flex items-center justify-center bg-gray-950">
-      <motion.div style={{ y: imgY }} className="absolute inset-0 z-0 will-change-transform bg-gray-900">
-        {heroImage && <img src={heroImage} alt="Crown Dental Esztergom" fetchPriority="high" className="w-full h-[120%] object-cover opacity-80" />}
-        <div className="absolute inset-0 bg-gradient-to-r from-gray-950/80 via-gray-950/50 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-950/70 via-transparent to-gray-950/30" />
-      </motion.div>
-      <div className="absolute bottom-0 left-0 right-0 h-56 bg-gradient-to-t from-white to-transparent z-10" />
-      <div className="absolute inset-0 z-[1] opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)', backgroundSize: '80px 80px' }} />
-
-      <motion.div style={{ y: textY, opacity }} className="relative z-20 container mx-auto px-4 md:px-8">
-        <div className="max-w-3xl">
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 bg-white/10 border border-white/20 backdrop-blur-xl rounded-full text-sky-300 text-xs sm:text-sm font-bold tracking-wider uppercase mb-5 sm:mb-8">
-              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              {t(locale, 'Esztergom Szívében', 'Heart of Esztergom', 'Centrum Ostrihoma')}
-            </div>
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white mb-5 sm:mb-8 leading-[0.95] tracking-tight">
-              {t(locale, 'Fogorvos Esztergomban,', 'Dentist in Esztergom,', 'Zubár v Ostrihome,')}{' '}
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">
-                {t(locale, 'saját laborral.', 'with an in-house lab.', 's vlastným laboratóriom.')}
-              </span>
-            </h1>
-            <p className="text-base sm:text-xl md:text-2xl text-gray-300 mb-7 sm:mb-12 leading-relaxed max-w-xl font-light">
-              {t(locale,
-                '1994 óta a város megbízható fogászata. Saját laborunkkal ',
-                'Esztergom\'s trusted dentist since 1994. With our own lab, ',
-                'Spoľahlivá stomatológia mesta od roku 1994. S vlastným laboratóriom '
-              )}
-              <span className="text-amber-300 font-semibold">
-                {t(locale, 'gyorsabban és kedvezőbb áron', 'faster and at better prices', 'rýchlejšie a za lepšie ceny')}
-              </span>
-              {t(locale, ' biztosítunk csúcsminőséget.', ' we deliver top quality.', ' poskytujeme špičkovú kvalitu.')}
-            </p>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5 }} className="flex flex-col sm:flex-row gap-3">
-            <Link href={`${p}/idopont`}>
-              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="group flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-4 sm:py-5 bg-sky-500 hover:bg-sky-400 text-white text-base sm:text-lg font-bold rounded-2xl shadow-[0_0_60px_rgba(14,165,233,0.4)] transition-all">
-                <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
-                {t(locale, 'Azonnali Időpontfoglalás', 'Book an Appointment', 'Rezervovať termín')}
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-              </motion.button>
-            </Link>
-            <ClinicPhoneLinks tone="dark" />
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.6 }} className="flex flex-wrap gap-2 sm:gap-3 mt-6 sm:mt-10">
-            {[
-              { icon: <Zap className="w-4 h-4" />, text: t(locale, 'Saját fogtechnikai labor', 'In-house dental laboratory', 'Vlastné zubnotechnické laboratórium') },
-              { icon: <Shield className="w-4 h-4" />, text: t(locale, '30 év tapasztalat', '30 years experience', '30 rokov skúseností') },
-              { icon: <Clock className="w-4 h-4" />, text: t(locale, 'Hétvégén is 08:00–20:00', 'Weekends 08:00–20:00', 'Víkendy 08:00–20:00') },
-            ].map((chip, i) => (
-              <div key={i} className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/20 border border-white/30 text-white font-bold text-xs sm:text-sm backdrop-blur-md shadow-lg shadow-black/10">
-                <span className="text-sky-200">{chip.icon}</span>
-                <span>{chip.text}</span>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </motion.div>
-
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="absolute bottom-28 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-2 text-white/40">
-        <span className="text-xs tracking-widest uppercase">{t(locale, 'Görgessen lejjebb', 'Scroll down', 'Posúňte nadol')}</span>
-        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
-          <ChevronDown className="w-5 h-5" />
-        </motion.div>
-      </motion.div>
-    </section>
   );
 }
 
@@ -816,7 +723,7 @@ function ContactAndMap() {
   const p = locale === 'hu' ? '' : `/${locale}`;
   const mapsUrl = GOOGLE_BUSINESS_URL;
   return (
-    <section className="py-28 bg-gray-50 border-t border-gray-100">
+    <section id="kapcsolat-rendelo" className="scroll-mt-20 py-28 bg-gray-50 border-t border-gray-100">
       <div className="container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-16 items-center max-w-7xl mx-auto">
           <div className="space-y-8">
@@ -904,10 +811,9 @@ export default function EsztergomPage() {
   const locale = normalizeLocale(useLocale());
   const prefix = locale === 'hu' ? '' : `/${locale}`;
   return (
-    <main className="min-h-screen bg-white pt-20 selection:bg-sky-200 selection:text-sky-900">
+    <main className="min-h-screen bg-white pt-16 sm:pt-20 selection:bg-sky-200 selection:text-sky-900">
       <FloatingCTA />
-      <TreatmentNavigation locale={locale} />
-      <HeroSection />
+      <TreatmentNavigation locale={locale} city />
       <ClinicEnvironmentSection />
       <RegionalAuthoritySection />
       <AICalculatorBanner />

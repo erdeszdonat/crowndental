@@ -6,14 +6,12 @@ import { quoteResultCopy } from '@/lib/quoteCopy';
 import type { QuoteResult } from '@/lib/quotePricing';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
-import { ChristmasVoucherBanner, ChristmasVoucherRibbon, HomeHygiene } from '@/components/HomeCampaigns';
-import campaignStyles from '@/components/HomeCampaigns.module.css';
+import { ChristmasVoucherBanner, HomeHygiene } from '@/components/HomeCampaigns';
 import OpeningAnnouncement from '@/components/OpeningAnnouncement';
 import TreatmentNavigation from '@/components/TreatmentNavigation';
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { sanityImageLoader } from '@/lib/sanityImage';
 import Link from 'next/link';
 
 import { MapPin, Award, Building2, Shield, Calendar, ArrowRight, CheckCircle2, Heart, Upload, Sparkles, User, FileText, Loader2, Download, ChevronDown } from 'lucide-react';
@@ -22,20 +20,16 @@ import { getPreferredGreetingName } from '@/lib/names';
 import { clinicCopy } from '@/lib/clinicLocations';
 import { normalizeLocale } from '@/lib/seo';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
-import VeneerImage from '@/components/VeneerImage';
 import TreatmentCard from '@/components/TreatmentCard';
 import SmileTreatmentsSection from '@/components/SmileTreatmentsSection';
 import { getSiteCopy } from '@/lib/siteCopy';
-import { Pause, Play } from 'lucide-react';
 
 export type HomeSanityImages = {
-  hero: Record<'fokep' | 'fokep1' | 'fokep2', string> & { primas?: string };
   locations: Record<string, { name?: string; title?: string; address?: string; tag?: string; imageUrl?: string }>;
   services: Record<string, string>;
 };
 
 const emptyHomeSanityImages: HomeSanityImages = {
-  hero: { fokep: '', fokep1: '', fokep2: '' },
   locations: {},
   services: {},
 };
@@ -109,74 +103,6 @@ function buildPDF(result: QuoteAnalysisResult, name: string, phone: string, emai
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${copy.title}</title><style>@page{size:A4;margin:16mm 18mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0f172a;margin:0}.header{display:flex;justify-content:space-between;border-bottom:3px solid #0284c7;padding-bottom:14px}.brand{display:block;max-width:175px;height:64px;object-fit:contain;object-position:left center;margin-bottom:6px}.meta{font-size:11px;color:#64748b;text-align:right}h1{font-size:22px;margin:24px 0 6px}.patient{font-size:12px;color:#64748b}.summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:18px;text-align:center;margin:22px 0}.summary strong{display:block;font-size:22px;color:#0369a1;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}.number{text-align:right}.crown{color:#0369a1;font-weight:800}tfoot td{border-top:2px solid #0284c7;font-weight:900}.notice{margin-top:24px;padding:14px;border:1px solid #fbbf24;background:#fffbeb;border-radius:10px;font-size:11px;line-height:1.55;color:#78350f}</style></head><body><div class="header"><div><img class="brand" src="/brand/crown-dental.svg" alt="Crown Dental"><div class="meta">Praxis és Labor · Esztergom · Budapest</div></div><div class="meta">${date}<br>Prímás Sziget: +36 70 604 2500<br>Petőfi utca: +36 30 589 2468</div></div><h1>${resultCopy.title}</h1><div class="patient">${patientLine}</div><div class="summary">${resultCopy.saving}<strong>${summary}</strong></div><table><thead><tr><th>${copy.treatment}</th><th class="number">${copy.other}</th><th class="number">${copy.crown}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>${resultCopy.total}</td><td class="number">${money(result.competitorTotal)}</td><td class="number crown">${range(result.ourTotalMin, result.ourTotalMax)}</td></tr></tfoot></table><div class="notice">${resultCopy.disclaimer}<br><br>${resultCopy.details}</div><p><a href="https://www.crowndental.hu${locale === 'hu' ? '' : `/${locale}`}/idopont">${resultCopy.book}</a></p></body></html>`;
 }
 
-const smileHero = {
-  hu: { title: 'Milyen mosoly illik Önhöz?', subtitle: 'Finom árnyalatváltás vagy ragyogóbb összhatás. Fedezze fel a direkt és a porcelán héjakat, és számolja ki a fogankénti árak alapján saját példáját.', action: 'Mosolystílusok és árkalkulátor' },
-  en: { title: 'Which smile feels like yours?', subtitle: 'From a subtle change of shade to a brighter smile. Explore composite and porcelain veneers and work out an example using our per-tooth prices.', action: 'Explore styles and calculate a price' },
-  sk: { title: 'Aký úsmev vám pristane?', subtitle: 'Od jemnej zmeny odtieňa po žiarivejší úsmev. Spoznajte kompozitné a keramické fazety a vypočítajte si príklad ceny podľa počtu zubov.', action: 'Štýly úsmevu a kalkulačka ceny' },
-  de: { title: 'Welches Lächeln passt zu Ihnen?', subtitle: 'Von einer dezenten Farbnuance bis zu einem strahlenderen Lächeln. Entdecken Sie Komposit- und Keramik-Veneers und berechnen Sie Ihr Preisbeispiel pro Zahn.', action: 'Stile entdecken und Preis berechnen' },
-} as const;
-
-function HeroSlider({ images }: { images: HomeSanityImages['hero'] }) {
-  const locale = normalizeLocale(useLocale());
-  const prefix = locale === 'hu' ? '' : `/${locale}`;
-  const siteHeading = useTranslations('home');
-  const tSlides = useTranslations('home.hero');
-  const slides = tSlides.raw('slides') as Array<{ titleTop: string; titleBottom: string; subtitle: string; primaryText: string }>;
-  const [current, setCurrent] = useState(0);
-  const [manuallyPaused, setManuallyPaused] = useState(false);
-  const [interacting, setInteracting] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-  const carouselPaused = Boolean(prefersReducedMotion) || manuallyPaused || interacting;
-  const hero = smileHero[locale];
-  const original = [
-    { image: images.fokep, href: '#arajanlat-elemzo' },
-    { image: images.fokep1, href: prefix + '/idopont' },
-    { image: images.fokep2, href: prefix + '/idopont' },
-  ];
-  const slide = slides[current - 1];
-  const controls = {
-    hu: ['Diavetítés szüneteltetése', 'Diavetítés folytatása'],
-    en: ['Pause slideshow', 'Resume slideshow'], sk: ['Pozastaviť prezentáciu', 'Pokračovať v prezentácii'],
-    de: ['Diashow pausieren', 'Diashow fortsetzen'],
-  }[locale];
-
-  useEffect(() => {
-    if (carouselPaused) return;
-    const timer = window.setInterval(() => setCurrent(i => (i + 1) % (slides.length + 1)), 10000);
-    return () => window.clearInterval(timer);
-  }, [carouselPaused, slides.length]);
-
-  return (
-    <section data-cta-location="home_hero" className={campaignStyles.hero}
-      onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
-      onFocusCapture={() => setInteracting(true)}
-      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}>
-      <div className={campaignStyles.heroInner}>
-        <div className={campaignStyles.heroCopy}>
-          <h1>{siteHeading('clinicHeading')}</h1>
-          <h2>{current === 0 ? hero.title : `${slide.titleTop} ${slide.titleBottom}`}</h2>
-          <p>{current === 0 ? hero.subtitle : slide.subtitle}</p>
-          <Link href={current === 0 ? prefix + '/hollywood-mosoly' : original[current - 1].href} className={campaignStyles.heroAction}>
-            {current === 0 ? hero.action : slide.primaryText}<ArrowRight size={18} aria-hidden="true"/>
-          </Link>
-          {current > 0 && <ClinicPhoneLinks tone="light" />}
-          <div className={campaignStyles.controls}>
-            {[hero.title, ...slides.map(s => s.titleTop + ' ' + s.titleBottom)].map((label, index) => (
-              <button key={label} type="button" aria-label={label} aria-pressed={current === index} onClick={() => setCurrent(index)}><span /></button>
-            ))}
-            <button type="button" className={campaignStyles.slideshowToggle} onClick={() => setManuallyPaused(value => !value)} aria-label={controls[manuallyPaused ? 1 : 0]} aria-pressed={manuallyPaused}>
-              {manuallyPaused ? <Play size={14}/> : <Pause size={14}/>}
-            </button>
-          </div>
-        </div>
-        <div className={campaignStyles.heroPhoto}>
-          {current === 0 ? <VeneerImage image="portrait" hero alt="" />
-            : original[current - 1].image && <Image src={original[current - 1].image} loader={sanityImageLoader} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />}
-        </div>
-      </div>
-    </section>
-  );
-}
 function TrustBadges() {
   const t = useTranslations('home.trustBadges');
   const badges = [
@@ -209,7 +135,7 @@ function LocationSelector({ locations }: { locations: HomeSanityImages['location
   const p = locale === 'hu' ? '' : `/${locale}`;
   const copy = clinicCopy[normalizeLocale(locale)];
   return (
-    <section className="py-28 bg-white">
+    <section id="rendeloink" className="scroll-mt-20 py-28 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
@@ -995,13 +921,11 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, vouch
   const voucherSeason = useVoucherSeason(voucherSeasonInitiallyOpen);
   return (
     <div className="bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
-      <main className="pt-20">
+      <main className="pt-16 sm:pt-20">
         <TreatmentNavigation locale={openingLocale} />
-        {voucherSeason && <ChristmasVoucherRibbon locale={openingLocale} />}
-        <HeroSlider images={sanityImages.hero} />
         <HomeHygiene locale={openingLocale} />
         {voucherSeason && <ChristmasVoucherBanner locale={openingLocale} />}
-        <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.hero.primas} />
+        <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.locations['primas-sziget']?.imageUrl?.split('?')[0]} />
         <div className="crown-page crown-home-sections">
         <TrustBadges />
         <FeaturedPricesSection sanityImages={sanityImages.services} />

@@ -53,30 +53,6 @@
 .ribbon { text-align:center; color:#433f37; background:#f6f3ee; border-bottom:1px solid #e6e0d6; }
 .ribbon a { min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:.6rem; padding:.45rem 1rem; font-size:.84rem; }
 .ribbon a:hover { text-decoration:underline; }
-.hero { background:#f6f3ee; color:#171717; }
-.heroInner { display:grid; grid-template-columns:1fr 1fr; margin:auto; max-width:1600px; min-height:clamp(460px,54vw,680px); }
-.heroCopy { align-self:center; padding:clamp(1.5rem,5vw,5.5rem); }
-.heroCopy h1 { font-size:.78rem; font-weight:650; text-transform:uppercase; letter-spacing:.1em; }
-.heroCopy h2 { max-width:14ch; margin:1.4rem 0 1rem; font:500 clamp(2.8rem,5.6vw,5.75rem)/1.02 Georgia,serif; letter-spacing:-.055em; text-wrap:balance; }
-.heroCopy p { max-width:45ch; font-size:clamp(1rem,1.4vw,1.15rem); line-height:1.55; color:#49463f; }
-.heroAction { min-height:48px; width:fit-content; display:inline-flex; align-items:center; justify-content:center; gap:.85rem; margin:1.65rem 0 .8rem; padding:.8rem 1.3rem; color:white; background:#171717; font-weight:650; }
-.heroAction:hover { background:#35322e; }
-.heroPhoto { position:relative; min-width:0; background:#e9e2d8; }
-.heroPhoto picture, .smileCardImage picture { position:absolute; inset:0; }
-.heroPhoto img, .smileCardImage img { width:100%; height:100%; object-fit:cover; }
-.controls { display:flex; align-items:center; }
-.controls button { min-width:34px; height:40px; display:grid; place-items:center; color:#55514a; }
-.controls button span { width:20px; height:2px; background:#bdb5a7; }
-.controls button[aria-pressed=true] span { background:#171717; }
-@media (prefers-reduced-motion: reduce) {
-  .controls .slideshowToggle { display: none; }
-}
 .smileCardImage { position:relative; aspect-ratio:16/10; overflow:hidden; background:#f6f3ee; }
-@media (max-width:700px) {
-  .heroInner { grid-template-columns:1fr; min-height:0; }
-  .heroCopy { padding:1.65rem max(1.15rem,5vw) .75rem; }
-  .heroCopy h2 { margin:.9rem 0; font-size:clamp(2.65rem,10.5vw,4.2rem); }
-  .heroAction { margin:1.15rem 0 .25rem; }
-  .heroPhoto { aspect-ratio:16/10; }
-  .heroPhoto img { object-position:50% 43%; }
-}
+.smileCardImage picture { position:absolute; inset:0; }
+.smileCardImage img { width:100%; height:100%; object-fit:cover; }
