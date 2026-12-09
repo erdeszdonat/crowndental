@@ -99,7 +99,7 @@ export default function CookieBanner() {
                     <p className="text-gray-600 text-xs leading-relaxed">
                       <span className="font-bold text-gray-900">{t('bannerTitle')}</span>{' '}
                       {t('message')}
-                      <Link href={`${p}/cookie-tajekoztato`} className="text-sky-700 font-bold hover:underline ml-1">{t('bannerLink')}</Link>
+                      <Link href={`${p}/cookie-tajekoztato`} prefetch={false} className="text-sky-700 font-bold hover:underline ml-1">{t('bannerLink')}</Link>
                     </p>
                   </div>
                 </div>

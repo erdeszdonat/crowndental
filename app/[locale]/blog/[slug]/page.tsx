@@ -2,6 +2,9 @@ import { blogCoverProjection } from '@/lib/blogConfig';
 import { siteBlogPosts } from '@/lib/siteBlogPosts';
 import type { Metadata } from 'next';
 import { cache } from 'react';
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { upperDenturePriceGuideSlug } from '@/lib/patientGuideLinks';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createClient } from 'next-sanity';
 import { dataset, projectId } from '@/sanity/env';
@@ -209,6 +212,35 @@ export async function generateMetadata(props: BlogPostPageProps): Promise<Metada
   };
 }
 
+async function DenturePriceSummary() {
+  const t = await getTranslations({ locale: 'hu', namespace: 'treatments' });
+  const categories = t.raw('priceCategories') as Array<{ id: string; items: Array<{ feeId?: string; price: string }> }>;
+  const fees = categories.find(category => category.id === 'fogpotlas')?.items ?? [];
+  const denture = fees.find(item => item.feeId === 'composite-denture');
+  const reline = fees.find(item => item.feeId === 'denture-reline');
+
+  return (
+    <section aria-labelledby="denture-fees" className="mb-8 rounded-2xl border border-[#d4ddd6] bg-[#f2f5ef] p-5 text-[#18372e] sm:p-6" data-cta-location="landing_offer">
+      <h2 id="denture-fees" className="text-xl font-semibold">Fogsorárak Esztergomban</h2>
+      <dl className="my-3 divide-y divide-[#d4ddd6]">
+        {denture && <div className="flex items-baseline justify-between gap-4 py-2">
+          <dt>Új, teljes fogsor kompozit fogakkal, egy állcsontra</dt>
+          <dd className="shrink-0 font-semibold">{denture.price}</dd>
+        </div>}
+        {reline && <div className="flex items-baseline justify-between gap-4 py-2">
+          <dt>Meglévő fogsor alábélelése</dt>
+          <dd className="shrink-0 font-semibold">{reline.price}</dd>
+        </div>}
+      </dl>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <Link href="/idopont?kezeles=fogsor" className="inline-flex min-h-11 items-center rounded-xl bg-[#214438] px-4 py-2 text-sm font-semibold text-white">Időpontot kérek fogsorkonzultációra</Link>
+        <Link prefetch={false} href="/kezelesek/fogsor" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Fogsorkészítés menete</Link>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed">Puha, szilikonos alábélelésre az <Link prefetch={false} className="underline underline-offset-2" href="/kezelesek#arlista">árlista</Link> külön díjat nem közöl. Vizsgálat után tételes ajánlatot kap.</p>
+    </section>
+  );
+}
+
 export default async function BlogPostPage(props: BlogPostPageProps) {
   const params = await props.params;
   const locale = normalizeLocale(params.locale);
@@ -251,7 +283,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(blogJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
-      <BlogPostClient post={post} />
+      <BlogPostClient post={post} beforeCover={locale === 'hu' && canonicalSlug === upperDenturePriceGuideSlug ? <DenturePriceSummary /> : undefined} />
     </>
   );
 }

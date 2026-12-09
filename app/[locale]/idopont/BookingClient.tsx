@@ -112,9 +112,17 @@ const veneerBookingNotes: Record<SupportedLocale, { confirmation: string; consul
   },
 };
 
+const scanFormCopy = {
+  hu: { intro: 'A belvárosi rendelő munkatársa visszahívja az időpont egyeztetéséhez.', change: 'Vizsgálat módosítása' },
+  en: { intro: 'Our Belváros clinic will call you to arrange your scan.', change: 'Change scan' },
+  de: { intro: 'Unsere Praxis in der Innenstadt ruft Sie an, um den Termin zu vereinbaren.', change: 'Untersuchung ändern' },
+  sk: { intro: 'Z našej ambulancie v centre mesta vám zavoláme a dohodneme termín vyšetrenia.', change: 'Zmeniť vyšetrenie' },
+} as const;
+
 type BookingFormProps = {
   directOffer: VeneerOffer;
   initialTreatmentSlug?: BookingTreatmentId;
+  startAtContact?: boolean;
 };
 
 function hygieneUpgradeFor(treatment: string) {
@@ -123,14 +131,14 @@ function hygieneUpgradeFor(treatment: string) {
   return { target, price: hygienePrices[target], difference: hygienePrices[target] - hygienePrices[treatment] } as const;
 }
 
-export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChange }: BookingFormProps & { onTreatmentChange?: (id: string) => void }) {
+export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact = false, onTreatmentChange }: BookingFormProps & { onTreatmentChange?: (id: string) => void }) {
   const t = useTranslations('booking');
   const locale = useLocale();
   const safeLocale = normalizeLocale(locale);
   const veneerLabels = veneerBookingLabels(safeLocale);
   const router = useRouter();
   const p = safeLocale === 'hu' ? '' : `/${safeLocale}`;
-  const [step, setStep] = useState<1 | 2>(isSmileTreatment(initialTreatmentSlug) ? 2 : 1);
+  const [step, setStep] = useState<1 | 2>(startAtContact || isSmileTreatment(initialTreatmentSlug) ? 2 : 1);
   // A native submit before hydration would navigate away from the form.
   const [interactive, setInteractive] = useState(false);
   useEffect(() => { setInteractive(true); }, []);
@@ -236,6 +244,11 @@ export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChan
     markStarted();
     trackSiteEvent('booking_step_complete', safeLocale, { step });
     setStep(2);
+  };
+
+  const editTreatment = () => {
+    setSubmitError(null);
+    setStep(1);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -364,6 +377,16 @@ export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChan
                   onChange={event => { idempotencyKeyRef.current = null; setSubmitError(null); setOtherNote(event.target.value); }} />
               </div>}
           </>}
+          {diagnosticClinic && <div className="rounded-xl bg-sky-50 px-4 py-3 text-slate-800">
+            <p aria-live="polite">
+              <strong>{treatmentLabel}{scan && ' · ' + hygieneFee(safeLocale, scan.fee)}</strong>
+              <span className="mt-1 block">{diagnosticClinic.location}</span>
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <a className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline" href={'tel:' + diagnosticClinic.phone} data-clinic={diagnosticClinic.id}>{diagnosticClinic.phoneLabel}</a>
+              {scan && step === 2 && <button type="button" className="min-h-11 font-semibold text-sky-800 underline" onClick={editTreatment}>{scanFormCopy[safeLocale].change}</button>}
+            </div>
+          </div>}
           {step === 2 && <>
               {isSmileTreatment(selectedTreatment) && <p className="rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800" aria-live="polite">
                 <strong>{treatmentLabel}</strong>
@@ -396,16 +419,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChan
               </label>
               {!diagnosticClinic && <p className="crown-booking-note">{copy.location}</p>}
           </>}
-          {diagnosticClinic && <p className="rounded-xl bg-sky-50 p-4 text-slate-800" aria-live="polite">
-            <strong>{treatmentLabel}{scan && ' · ' + hygieneFee(safeLocale, scan.fee)}</strong>
-            <span className="mt-1 block">{diagnosticClinic.location}</span>
-          </p>}
           {submitError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <p>{submitError}</p>
             <ClinicPhoneLinks tone="light" clinic={diagnosticClinic?.id} showDistrict={Boolean(diagnosticClinic)} />
           </div>}
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3">
-            {step > 1 && <button type="button" onClick={() => { setSubmitError(null); setStep(1); }} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
+            {step > 1 && !scan && <button type="button" onClick={editTreatment} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
             <button type="submit" className="crown-button flex-1" disabled={isSubmitting}>
               {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('submitting')}</> : <>{t(step === 2 ? 'submit' : 'nextStep')}<ArrowRight size={18} aria-hidden="true" /></>}
             </button>
@@ -417,7 +436,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChan
   );
 }
 
-export default function BookingClient({ directOffer, initialTreatmentSlug }: BookingFormProps) {
+export default function BookingClient({ directOffer, initialTreatmentSlug, startAtContact }: BookingFormProps) {
   const t = useTranslations('booking');
   const locale = useLocale();
   const copy = getSiteCopy(locale);
@@ -430,10 +449,10 @@ export default function BookingClient({ directOffer, initialTreatmentSlug }: Boo
           <header className="crown-booking-header">
             <p className="crown-eyebrow">{copy.bookingEyebrow}</p>
             <h1>{t('title')}</h1>
-            <p className="crown-lead">{copy.bookingIntro}</p>
+            <p className="crown-lead">{diagnostic ? scanFormCopy[normalizeLocale(locale)].intro : copy.bookingIntro}</p>
           </header>
           <div className="crown-booking-layout">
-            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} onTreatmentChange={setSelectedTreatment} />
+            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} startAtContact={startAtContact} onTreatmentChange={setSelectedTreatment} />
             <aside className="crown-booking-help">
               <h2>{copy.nextTitle}</h2>
               <ol>{copy.next.map(item => <li key={item}>{item}</li>)}</ol>

@@ -97,7 +97,7 @@ export default async function DiagnosticsPage({ params }: Props) {
         <div className={styles.container}>
           <div className={styles.sectionHeading}>
             <h2 id="diagnostics-fees">{t.scansTitle}</h2>
-            <Link href={prefix + '/kezelesek#arlista'}>{t.feesLink}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <Link href={prefix + '/kezelesek#arlista'} prefetch={false}>{t.feesLink}<ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
           <ul className={styles.prices} data-cta-location="treatment_card">
             {diagnosticScans.map(({ id, fee }) => (

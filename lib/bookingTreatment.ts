@@ -1,4 +1,5 @@
 import { diagnosticTreatmentIds, isDiagnosticTreatmentId } from './diagnosticBooking';
+import { imagingBookingForPath } from './imagingGuides';
 
 // These IDs are shared by all four locales. The appointment keeps the translated label.
 export const bookingTreatmentIds = [
@@ -62,7 +63,8 @@ export function articleBookingTreatment(slug: string, title = ''): BookingTreatm
 export function bookingHref(prefix: string, pathname: string) {
   const base = prefix + '/idopont';
   const path = pathname.replace(/^\/(hu|en|de|sk)(?=\/|$)/, '').replace(/\/$/, '');
-  if (path === '/diagnosztika') return base + '?kezeles=diagnosztika';
+  const imaging = imagingBookingForPath(pathname);
+  if (imaging) return base + '?kezeles=' + imaging;
   const article = /^\/blog\/([^/]+)$/.exec(path);
   if (article) return base + '?cikk=' + encodeURIComponent(article[1]);
   const slug = path === '/hollywood-mosoly' ? 'hollywood-mosoly' : /^\/kezelesek\/([^/]+)$/.exec(path)?.[1];
