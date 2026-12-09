@@ -24,6 +24,7 @@ function ProblemSolution() {
             <div className="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mb-6"><Minus className="w-8 h-8" /></div>
             <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('problemTitle')}</h3>
             <p className="text-gray-600 leading-relaxed text-lg">{t('problemDesc')}</p>
+            {locale === 'hu' && <Link href={'/blog/' + patientGuideLinks.imagingEndo.slug} className="mt-4 inline-block font-semibold text-sky-800 underline">{patientGuideLinks.imagingEndo.label}</Link>}
           </div>
           <div className="p-8 md:p-10 bg-sky-50 rounded-3xl border border-sky-100 shadow-[0_8px_30px_rgb(79,70,229,0.1)]">
             <div className="w-14 h-14 bg-sky-600 text-white rounded-2xl flex items-center justify-center mb-6 shadow-md"><Plus className="w-8 h-8" /></div>

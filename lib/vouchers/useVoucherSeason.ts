@@ -1,7 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { isVoucherSeasonOpen, voucherSeasonEnds, voucherSeasonStarts } from './storefront';
+import { christmasEnds, christmasPhase, voucherSeasonEnds, voucherSeasonStarts } from './storefront';
+
+const boundaries = [voucherSeasonStarts, voucherSeasonEnds, christmasEnds];
 
 function subscribe(onChange: () => void) {
   let timer: number | undefined;
@@ -9,8 +11,8 @@ function subscribe(onChange: () => void) {
     window.clearTimeout(timer);
     onChange();
     const now = Date.now();
-    const next = now < voucherSeasonStarts ? voucherSeasonStarts : voucherSeasonEnds;
-    if (now < next) timer = window.setTimeout(refresh, Math.min(next - now, 2_147_483_647));
+    const next = boundaries.find(boundary => boundary > now);
+    if (next !== undefined) timer = window.setTimeout(refresh, Math.min(next - now, 2_147_483_647));
   }
   refresh();
   window.addEventListener('pageshow', refresh);
@@ -22,6 +24,10 @@ function subscribe(onChange: () => void) {
   };
 }
 
+export function useChristmasPhase(initialPhase: ReturnType<typeof christmasPhase>) {
+  return useSyncExternalStore(subscribe, christmasPhase, () => initialPhase);
+}
+
 export function useVoucherSeason(initiallyOpen = false) {
-  return useSyncExternalStore(subscribe, isVoucherSeasonOpen, () => initiallyOpen);
+  return useChristmasPhase(initiallyOpen ? 'advent' : 'off') === 'advent';
 }

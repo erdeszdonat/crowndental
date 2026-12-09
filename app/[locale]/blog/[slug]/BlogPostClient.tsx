@@ -1,7 +1,7 @@
 'use client';
 
 import { articleBookingTreatment, contextualArticleLink } from '@/lib/bookingTreatment';
-import { patientGuideLinks, relatedPatientGuides } from '@/lib/patientGuideLinks';
+import { imagingPatientGuides, patientGuideLinks, relatedPatientGuides } from '@/lib/patientGuideLinks';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import React from 'react';
 import {
@@ -59,20 +59,20 @@ export default function BlogPostClient({ post }: { post: any }) {
   const sourceLabel = locale === 'sk' ? 'Zdroj fotografie' : locale === 'en' ? 'Image source' : locale === 'de' ? 'Bildquelle' : 'Kép forrása';
   const slug = post?.slug || '';
   const giftGuide = locale === 'hu' && slug === patientGuideLinks.voucher.slug;
-  const imagingGuide = locale === 'hu' && (slug === patientGuideLinks.imagingComparison.slug || slug === patientGuideLinks.imagingVisit.slug);
+  const imagingGuide = locale === 'hu' ? imagingPatientGuides.find(guide => guide.slug === slug) : undefined;
   const relatedGuide = locale === 'hu' ? relatedPatientGuides[slug] : undefined;
   const topic = slug === patientGuideLinks.orthodontics.slug ? 'fogszabalyozas' : articleBookingTreatment(slug, post?.title);
-  const bookingLink = imagingGuide ? '/idopont?kezeles=diagnosztika' : contextualArticleLink('/idopont', p, slug, topic);
+  const bookingLink = imagingGuide ? '/idopont?kezeles=' + imagingGuide.bookingTreatment : contextualArticleLink('/idopont', p, slug, topic);
   const treatmentSlug = topic && ['implantatum', 'koronak-hidak', 'fogszabalyozas', 'fogfeherites', 'fogsor', 'gyokerkezeles',
     'direkt-hej', 'indirekt-hej', 'szajsebeszet', 'gockutatas', 'gyerekfogaszat', 'esztetikai-fogaszat', 'fogtomes',
     'fogtechnikai-megoldasok', 'itop', 'air-polishing', 'premium-biofilm-terapia'].includes(topic) ? topic : topic === 'fogko' ? 'air-polishing' : 'allapotfelmeres';
   const internationalPath = INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS] ?? INTERNATIONAL_PATIENT_PATHS.hu;
   const coverIsLocal = post?.imageUrl?.startsWith('https://www.crowndental.hu/images/');
   const articleCta = imagingGuide ? {
-    title: 'Időpontot szeretne fogászati röntgenre?',
+    title: imagingGuide.bookingTreatment === 'cbct' ? 'Fogászati CT-re kérték?' : 'Időpontot szeretne fogászati röntgenre?',
     detail: 'Írja meg, milyen felvételt kért a fogorvosa. A belvárosi rendelő munkatársa egyezteti Önnel az időpontot.',
     href: bookingLink,
-    action: 'Időpontot kérek röntgenre',
+    action: imagingGuide.bookingTreatment === 'cbct' ? 'Időpontot kérek CBCT-re' : 'Időpontot kérek röntgenre',
   } : giftGuide ? {
     title: 'Ajándékozzon fogászati utalványt karácsonyra!',
     detail: 'Válassza ki az összeget, és kérje az utalványt e-mailben vagy nyomtatva.',

@@ -5,7 +5,8 @@ import DigitalPlanViewer from '@/components/DigitalPlanViewer';
 import { quoteResultCopy } from '@/lib/quoteCopy';
 import type { QuoteResult } from '@/lib/quotePricing';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
-import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
+import { useChristmasPhase } from '@/lib/vouchers/useVoucherSeason';
+import type { christmasPhase } from '@/lib/vouchers/storefront';
 import { ChristmasVoucherBanner, HomeHygiene } from '@/components/HomeCampaigns';
 import OpeningAnnouncement from '@/components/OpeningAnnouncement';
 import TreatmentNavigation from '@/components/TreatmentNavigation';
@@ -913,18 +914,18 @@ function FAQSection() {
 }
 
 // ─── Főoldal export ───────────────────────────────────────────────────────────
-export default function HomeClient({ sanityImages = emptyHomeSanityImages, voucherSeasonInitiallyOpen }: {
+export default function HomeClient({ sanityImages = emptyHomeSanityImages, initialChristmasPhase }: {
   sanityImages?: HomeSanityImages;
-  voucherSeasonInitiallyOpen: boolean;
+  initialChristmasPhase: ReturnType<typeof christmasPhase>;
 }) {
   const openingLocale = normalizeLocale(useLocale());
-  const voucherSeason = useVoucherSeason(voucherSeasonInitiallyOpen);
+  const season = useChristmasPhase(initialChristmasPhase);
   return (
     <div className="bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main className="pt-16 sm:pt-20">
-        <TreatmentNavigation locale={openingLocale} />
+        <TreatmentNavigation locale={openingLocale} festive={season !== 'off'} />
         <HomeHygiene locale={openingLocale} />
-        {voucherSeason && <ChristmasVoucherBanner locale={openingLocale} />}
+        {season === 'advent' && <ChristmasVoucherBanner locale={openingLocale} />}
         <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.locations['primas-sziget']?.imageUrl?.split('?')[0]} />
         <div className="crown-page crown-home-sections">
         <TrustBadges />

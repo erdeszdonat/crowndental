@@ -12,7 +12,7 @@ export const imagingCopy = {
   hu: {
     metaTitle: 'Aznapi fogászati röntgen és CBCT Esztergomban | Crown Dental',
     description: 'Fogászati röntgen és CBCT Esztergomban, a Petőfi Sándor utca 11. alatt. Aznapi felvétel előjegyzés nélkül is, legfeljebb 15 perc helyszíni várakozással.',
-    centre: 'Crown Dental Belváros · Diagnosztikai központ',
+    centre: 'Crown Dental Belváros · Fogászati CT- és röntgenközpont',
     heading: 'Fogászati röntgen és CBCT Esztergomban',
     day: 'A felvétel még aznap elkészül.',
     walkIn: 'Nyitvatartásban előjegyzés nélkül is jöhet.',
@@ -32,7 +32,7 @@ export const imagingCopy = {
   en: {
     metaTitle: 'Same-day dental X-rays and CBCT in Esztergom | Crown Dental',
     description: 'Same-day dental X-rays and CBCT at Petőfi Sándor utca 11, Esztergom. Walk in during opening hours with an on-site wait of up to 15 minutes for imaging.',
-    centre: 'Crown Dental Belváros · Diagnostic centre',
+    centre: 'Crown Dental Belváros · Dental CT and X-ray centre',
     heading: 'Dental X-rays and CBCT in Esztergom',
     day: 'Your scan can be taken today.',
     walkIn: 'You can walk in during opening hours.',
@@ -52,7 +52,7 @@ export const imagingCopy = {
   sk: {
     metaTitle: 'Zubný RTG a CBCT v Ostrihome ešte dnes | Crown Dental',
     description: 'Zubný RTG a CBCT v Ostrihome na adrese Petőfi Sándor utca 11. Snímku zhotovíme v deň návštevy aj bez objednania. Na pracovisku počkáte najviac 15 minút.',
-    centre: 'Crown Dental Belváros · Diagnostické centrum',
+    centre: 'Crown Dental Belváros · Centrum zubného CT a RTG',
     heading: 'Zubný röntgen a CBCT v Ostrihome',
     day: 'Snímku zhotovíme v deň návštevy.',
     walkIn: 'Počas ordinačných hodín môžete prísť aj bez objednania.',
@@ -72,7 +72,7 @@ export const imagingCopy = {
   de: {
     metaTitle: 'Zahnröntgen und DVT am selben Tag in Esztergom | Crown Dental',
     description: 'Zahnröntgen und DVT in Esztergom, Petőfi Sándor utca 11. Aufnahme am selben Tag, auch ohne Termin. Vor Ort warten Sie höchstens 15 Minuten auf die Aufnahme.',
-    centre: 'Crown Dental Belváros · Diagnostikzentrum',
+    centre: 'Crown Dental Belváros · Zentrum für DVT und Zahnröntgen',
     heading: 'Zahnröntgen und 3D-Röntgen in Esztergom',
     day: 'Ihre Aufnahme ist noch am selben Tag möglich.',
     walkIn: 'Sie können während der Öffnungszeiten auch ohne Termin kommen.',

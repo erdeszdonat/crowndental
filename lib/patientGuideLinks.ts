@@ -3,6 +3,9 @@ import { hygieneGuides } from './hygiene';
 export const patientGuideLinks = {
   imagingComparison: { slug: "panorama-rontgen-vagy-cbct", label: "Panorámaröntgen vagy CBCT? Mit lát a fogorvos a két felvételen?" },
   imagingVisit: { slug: "fogaszati-rontgen-bejelentkezes-nelkul-esztergom", label: "Fogászati röntgen bejelentkezés nélkül Esztergomban – hogyan készüljek?" },
+  imagingImplant: { slug: "fogaszati-ct-implantatum-elott", label: "Fogászati CT implantátum előtt – mit mér a fogorvos?" },
+  imagingWisdom: { slug: "cbct-bolcsessegfog-mutet-elott", label: "Alsó bölcsességfog műtétje előtt mikor kell CBCT?" },
+  imagingEndo: { slug: "cbct-gyokerkezeles-elott-es-utan", label: "Mikor segíthet a CBCT egy gyökérkezelt fognál?" },
   hygiene: { slug: "melyik-dentalhigieniai-idopontot-valasszam", label: "Melyik dentálhigiéniai időpontot válasszam?" },
   itop: { slug: "fogmosas-fogszabalyzoval-itop-szajapolas", label: "Szájápolás fogszabályzóval, híddal vagy implantátummal – iTOP-útmutató" },
   voucher: { slug: "fogaszati-ajandekutalvany-karacsonyra-milyen-osszeget-valasszak", label: "Milyen összegű karácsonyi fogászati utalványt válasszak?" },
@@ -15,9 +18,20 @@ export const patientGuideLinks = {
 
 type GuideLink = (typeof patientGuideLinks)[keyof typeof patientGuideLinks];
 
+export const imagingPatientGuides = [
+  { ...patientGuideLinks.imagingComparison, shortLabel: 'Panorámaröntgen vagy CBCT?', bookingTreatment: 'diagnosztika' },
+  { ...patientGuideLinks.imagingVisit, shortLabel: 'Hogyan kérhetek röntgent előjegyzés nélkül?', bookingTreatment: 'diagnosztika' },
+  { ...patientGuideLinks.imagingImplant, shortLabel: 'Mit mérnek az implantátum előtti CT-n?', bookingTreatment: 'cbct' },
+  { ...patientGuideLinks.imagingWisdom, shortLabel: 'Kell CBCT a bölcsességfog műtétjéhez?', bookingTreatment: 'cbct' },
+  { ...patientGuideLinks.imagingEndo, shortLabel: 'Mit mutathat a CBCT egy gyökérkezelt fognál?', bookingTreatment: 'cbct' },
+] as const;
+
 export const relatedPatientGuides: Readonly<Record<string, GuideLink | undefined>> = {
   [patientGuideLinks.imagingComparison.slug]: patientGuideLinks.imagingVisit,
   [patientGuideLinks.imagingVisit.slug]: patientGuideLinks.imagingComparison,
+  [patientGuideLinks.imagingImplant.slug]: patientGuideLinks.imagingVisit,
+  [patientGuideLinks.imagingWisdom.slug]: patientGuideLinks.imagingComparison,
+  [patientGuideLinks.imagingEndo.slug]: patientGuideLinks.imagingVisit,
   [patientGuideLinks.filling.slug]: patientGuideLinks.chippedTooth,
   [patientGuideLinks.hygiene.slug]: patientGuideLinks.sensitiveCleaning,
   [patientGuideLinks.itop.slug]: patientGuideLinks.hygiene,
