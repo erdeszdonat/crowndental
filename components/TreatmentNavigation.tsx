@@ -46,16 +46,16 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
   const cleaningNote = (locale === 'hu' ? minFee + t.from : t.from + minFee) + ' / ' + hygiene.unit;
   const headline = city ? t.cityHeadline : t.headline;
   const groups = [
-    { title: t.prosthetics, note: t.prostheticNote, image: 'prosthetics', links: [
+    { title: t.prosthetics, note: t.prostheticNote, id: 'prosthetics', image: 'ceramic-crown', imageHeight: 733, links: [
       { text: t.crowns, path: '/kezelesek/koronak-hidak' },
       { text: t.dentures, path: '/kezelesek/fogsor' },
       { text: t.implants, path: '/kezelesek/implantatum' },
     ] },
-    { title: t.filling, note: filling('heroPriceValue'), image: 'filling', links: [
+    { title: t.filling, note: filling('heroPriceValue'), id: 'filling', image: 'composite-filling', imageHeight: 733, links: [
       { text: t.details, path: '/kezelesek/fogtomes' },
       { text: t.request, path: '/idopont?kezeles=fogtomes' },
     ] },
-    { title: t.cleaning, note: cleaningNote, image: 'hygiene', links: [
+    { title: t.cleaning, note: cleaningNote, id: 'hygiene', image: 'ultrasonic-scaling', imageHeight: 588, links: [
       { text: t.scaling, path: '/idopont?kezeles=fogko', fee: feePerArch(hygienePrices.fogko) },
       { text: t.airflow, path: '/kezelesek/air-polishing', fee: feePerArch(hygienePrices['air-polishing']) },
     ] },
@@ -84,12 +84,12 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
             <Link href={prefix + '/kezelesek'} prefetch={false}>{t.all}<ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
           <div className={styles.groups}>
-            {groups.map(({ title, note, image, links }) => (
-              <details key={title} className={styles.group} data-treatment={image} name="clinic-treatments">
+            {groups.map(({ id, title, note, image, imageHeight, links }) => (
+              <details key={id} className={styles.group} data-treatment={id} name="clinic-treatments">
                 <summary>
                   <picture className={styles.bannerPhoto}>
                     <source media="(max-width: 700px)" srcSet={`/images/treatment-banners/${image}-mobile.webp`} />
-                    <img src={`/images/treatment-banners/${image}.webp`} width="1100" height="733"
+                    <img src={`/images/treatment-banners/${image}.webp`} width="1100" height={imageHeight}
                       alt="" loading="lazy" decoding="async" fetchPriority="low" />
                   </picture>
                   <span className={styles.labels}><strong>{title}</strong><small>{note}</small></span>
