@@ -11,7 +11,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Menu, X, ChevronDown } from 'lucide-react';
+import { Calendar, Globe2, Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { INTERNATIONAL_PATIENT_PATHS } from '@/lib/internationalPaths';
 
@@ -23,6 +23,12 @@ const languages = [
 ] as const;
 
 type LocaleCode = (typeof languages)[number]['code'];
+const menuLabels = {
+  hu: { menu: 'Menü', close: 'Bezárás' },
+  en: { menu: 'Menu', close: 'Close' },
+  sk: { menu: 'Menu', close: 'Zavrieť' },
+  de: { menu: 'Menü', close: 'Schließen' },
+};
 const internationalPatientPathSet = new Set(
   Object.values(INTERNATIONAL_PATIENT_PATHS).map((path) => `/${path}`)
 );
@@ -119,7 +125,7 @@ export function FlagIcon({ code }: { code: string }) {
 }
 
 // ─── Nyelvváltó dropdown ──────────────────────────────────────────────────────
-function LanguageSwitcher() {
+function LanguageSwitcher({ onOpen }: { onOpen: () => void }) {
   const t = useTranslations('langSwitch');
   const locale = useLocale();
   const pathname = usePathname();
@@ -200,25 +206,31 @@ function LanguageSwitcher() {
         id={`${menuId}-trigger`}
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (!open) onOpen();
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
+            onOpen();
             setOpen(true);
           } else if (event.key === 'Escape' && open) {
             event.preventDefault();
             closeAndRestoreFocus();
           }
         }}
-        aria-label={t('ariaLabel')}
+        aria-label={`${t('ariaLabel')} · ${currentLang.label}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        className="flex items-center gap-1.5 px-3 py-2 rounded-full text-gray-700 hover:text-[#78562d] hover:bg-[#f8f4ec] transition-all text-sm font-bold"
+        className="crown-language-trigger flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full text-gray-700 hover:text-[#78562d] hover:bg-[#f8f4ec] transition-colors text-sm font-bold"
       >
-        <FlagIcon code={currentLang.code} />
+        <span className="hidden sm:inline-flex"><FlagIcon code={currentLang.code} /></span>
+        <Globe2 size={16} aria-hidden="true" className="sm:hidden" />
+        <span className="sm:hidden">{currentLang.code.toUpperCase()}</span>
         <span className="hidden sm:inline">{currentLang.label}</span>
-        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden="true" className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
@@ -266,9 +278,11 @@ function LanguageSwitcher() {
 // ─── Fő navigáció ─────────────────────────────────────────────────────────────
 export default function Navigation() {
   const t = useTranslations('nav');
-  const locale = useLocale();
-  const router = useRouter();
+  const locale = useLocale() as LocaleCode;
+  const menu = menuLabels[locale];
   const [isOpen, setIsOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const voucherSeason = useVoucherSeason();
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -278,6 +292,25 @@ export default function Navigation() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [isOpen]);
 
   // Locale-függő prefix az URL-ekhez
   const prefix = locale === 'hu' ? '' : `/${locale}`;
@@ -308,10 +341,10 @@ export default function Navigation() {
   }
 
   return (
-    <header className={`crown-navigation fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'shadow-sm' : ''}`}>
+    <header ref={headerRef} className={`crown-navigation fixed top-0 left-0 right-0 z-50 transition-shadow duration-300 ${scrolled ? 'shadow-sm' : ''}`}>
       <nav className="container mx-auto px-4 flex items-center justify-between h-20">
         {/* Logo */}
-        <a href={homeHref} className="flex items-center relative h-full py-2 z-50">
+        <a href={homeHref} aria-label={`Crown Dental · ${t('home')}`} className="crown-nav-logo flex items-center relative h-full py-2 z-50">
           <Image
             src="/brand/crown-dental.svg"
             unoptimized
@@ -321,6 +354,7 @@ export default function Navigation() {
             priority
             className="size-16 object-contain md:size-[72px]"
           />
+          <span aria-hidden="true" className="crown-nav-wordmark">Crown Dental</span>
         </a>
 
         {/* Desktop nav linkek */}
@@ -342,7 +376,7 @@ export default function Navigation() {
           <ClinicPhoneLinks tone="light" compact className="crown-header-phones" />
 
           {/* Nyelvváltó */}
-          <LanguageSwitcher />
+          <LanguageSwitcher onOpen={() => setIsOpen(false)} />
 
           {/* Időpontfoglalás gomb */}
           <a
@@ -355,13 +389,16 @@ export default function Navigation() {
 
           {/* Mobile hamburger */}
           <button
+            ref={menuButtonRef}
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={isOpen ? menu.close : menu.menu}
             aria-expanded={isOpen}
             aria-controls="mobile-navigation"
-            className="2xl:hidden p-2 rounded-lg text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors"
+            className="crown-menu-trigger 2xl:hidden inline-flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 rounded-lg text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors"
           >
-            {isOpen ? <X /> : <Menu />}
+            {isOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+            <span className="sm:hidden">{isOpen ? menu.close : menu.menu}</span>
           </button>
         </div>
       </nav>
@@ -398,32 +435,6 @@ export default function Navigation() {
                 {link.name}
               </a>
             ))}
-
-            {/* Nyelvváltó mobilon */}
-            <div className="pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 uppercase tracking-wider mb-3 px-4">Nyelv / Language</p>
-              <div className="flex gap-2 px-4">
-                {languages.map((lang) => (
-                  <a
-                    key={lang.code}
-                    href={localeFallbackPath(pathname, lang.code)}
-                    hrefLang={lang.hrefLang}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      setIsOpen(false);
-                      if (lang.code !== locale) {
-                        router.push(localeDestination(pathname, lang.code));
-                      }
-                    }}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-colors ${
-                      locale === lang.code ? 'bg-[#efe7d7] text-[#604322]' : 'bg-gray-100 text-gray-600 hover:bg-[#f8f4ec]'
-                    }`}
-                  >
-                    <FlagIcon code={lang.code} />{lang.label}
-                  </a>
-                ))}
-              </div>
-            </div>
 
             {/* Telefonszám mobilon */}
             <ClinicPhoneLinks tone="light" className="w-full" />

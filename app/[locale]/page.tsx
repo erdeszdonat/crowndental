@@ -17,12 +17,6 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'h68mmabs';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 
-const emptyHomeSanityImages: HomeSanityImages = {
-  hero: { fokep: '', fokep1: '', fokep2: '' },
-  locations: {},
-  services: {},
-};
-
 function optimizeSanityImage(url: string, width = 800, height?: number) {
   if (!url || !url.includes('cdn.sanity.io')) return url;
   return `${url}?fm=webp&w=${width}&q=65&fit=crop&auto=format${height ? `&h=${height}` : ''}`;
@@ -42,22 +36,12 @@ async function fetchSanityData<T>(query: string): Promise<T | null> {
 }
 
 async function getHomeSanityImages(): Promise<HomeSanityImages> {
-  const [heroResults, locationResults, treatmentResults] = await Promise.all([
-    fetchSanityData<Array<{ slug?: string; imageUrl?: string }>>(
-      `*[_type=="treatment"&&slug.current in ["fokep","fokep1","fokep2"]]{"slug":slug.current,"imageUrl":coalesce(mainImage.asset->url,heroImage.asset->url)}`
-    ),
+  const [locationResults, treatmentResults] = await Promise.all([
     fetchSanityData<Array<{ name?: string; title?: string; address?: string; tag?: string; imageUrl?: string }>>(
       `*[_type=="location" && !(_id in path("drafts.**"))]{name,title,address,tag,"imageUrl":image.asset->url}`
     ),
     getTreatmentImages(),
   ]);
-
-  const hero = { ...emptyHomeSanityImages.hero };
-  heroResults?.forEach((item) => {
-    if (item.slug && item.imageUrl && item.slug in hero) {
-      hero[item.slug as keyof typeof hero] = optimizeSanityImage(item.imageUrl, 1920, 1080);
-    }
-  });
 
   const locations: HomeSanityImages['locations'] = {};
   locationResults?.forEach((location) => {
@@ -74,7 +58,6 @@ async function getHomeSanityImages(): Promise<HomeSanityImages> {
   }
 
   return {
-    hero: { ...hero, primas: locations['primas-sziget']?.imageUrl?.split('?')[0] },
     locations,
     services,
   };
