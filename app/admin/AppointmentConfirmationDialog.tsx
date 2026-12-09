@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
 import { motion } from 'framer-motion';
 import { Calendar, Loader2, Mail, MapPin } from 'lucide-react';
 import {
@@ -40,6 +41,7 @@ type Props = {
 export default function AppointmentConfirmationDialog({ state, busy, displayDateTime, onChange, onClose, onReview, onSend }: Props) {
   const dialogRef = useRef<HTMLFormElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const diagnostic = Boolean(diagnosticIdFromLabel(state.appointment.treatment));
   const selectedClinic = getAppointmentClinic(state.clinicId);
   const imagingNotice = getConsultationImagingNotice(state.clinicId, state.appointment.treatment, 'hu', true);
 
@@ -142,9 +144,9 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
             <div className="space-y-5">
               <fieldset disabled={busy} aria-describedby="appointment-clinic-help">
                 <legend className="mb-1 text-base font-black text-slate-950">Rendelő kiválasztása <span className="text-red-600">– kötelező</span></legend>
-                <p id="appointment-clinic-help" className="mb-3 text-sm text-slate-600">Válaszd ki, hová érkezzen a páciens. Nincs előre kiválasztott rendelő.</p>
+                <p id="appointment-clinic-help" className="mb-3 text-sm text-slate-600">{diagnostic ? 'A képalkotó vizsgálatok helyszíne a belvárosi rendelő.' : 'Válaszd ki, hová érkezzen a páciens.'}</p>
                 <div className="grid gap-3">
-                  {APPOINTMENT_CLINICS.map((clinic) => (
+                  {APPOINTMENT_CLINICS.filter(clinic => !diagnostic || clinic.id === diagnosticClinicId).map((clinic) => (
                     <label key={clinic.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-colors focus-within:ring-4 focus-within:ring-sky-100 ${state.clinicId === clinic.id ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:border-sky-300'}`}>
                       <input
                         type="radio"
@@ -215,7 +217,7 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
 
           {selectedClinic && <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm text-slate-700">
             <p className="font-bold">A levélben szereplő elérhetőségek</p>
-            {getAppointmentContacts(state.clinicId).map(clinic => <p key={clinic.id} className="mt-1">{clinic.name}: <strong>{clinic.phoneLabel}</strong></p>)}
+            {getAppointmentContacts(state.clinicId, diagnostic).map(clinic => <p key={clinic.id} className="mt-1">{clinic.name}: <strong>{clinic.phoneLabel}</strong></p>)}
             <p className="mt-3">A páciens az időpont előtti napon reggel 9 órától automatikus e-mailes emlékeztetőt kap a nevével, időpontjával és a rendelő címével.</p>
           </div>}
 

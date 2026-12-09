@@ -70,8 +70,8 @@ async function getBlogPosts() {
 
 export default async function BlogPage() {
   // The index only needs card data; keep full multilingual article bodies on the server.
-  const newsCards = siteBlogPosts.map(({ _id, title, slug, publishedAt, excerpt, imageUrl, language, category }) =>
-    ({ _id, title, slug, publishedAt, excerpt, imageUrl, language, category }));
+  const newsCards = siteBlogPosts.map(({ _id, title, slug, publishedAt, excerpt, imageUrl, mainImage, language, category }) =>
+    ({ _id, title, slug, publishedAt, excerpt, imageUrl, imageAlt: mainImage?.alt, language, category }));
   const posts = [...newsCards, ...(await getBlogPosts()).filter((post: { slug: string }) => !siteBlogPosts.some(opening => opening.slug === post.slug))];
   return <BlogClient initialPosts={posts} />;
 }

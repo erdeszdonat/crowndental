@@ -1,7 +1,9 @@
+import { diagnosticTreatmentIds, isDiagnosticTreatmentId } from './diagnosticBooking';
+
 // These IDs are shared by all four locales. The appointment keeps the translated label.
 export const bookingTreatmentIds = [
   'allapotfelmeres', 'fogszabalyozas', 'implantatum', 'koronak-hidak', 'fogfeherites',
-  'direkt-hej', 'indirekt-hej', 'hollywood-mosoly', 'fogko', 'air-polishing', 'premium-biofilm-terapia', 'itop', 'itop-kontroll', 'panorama', 'cbct',
+  'direkt-hej', 'indirekt-hej', 'hollywood-mosoly', 'fogko', 'air-polishing', 'premium-biofilm-terapia', 'itop', 'itop-kontroll', ...diagnosticTreatmentIds,
   'fogsor', 'szajsebeszet', 'gyokerkezeles', 'fogtomes', 'fogszabalyozo-kezeles',
   'gyerekfogaszat', 'gockutatas', 'esztetikai-fogaszat', 'fogtechnikai-megoldasok', 'egyeb',
 ] as const;
@@ -28,6 +30,8 @@ const articleTopics: [BookingTreatmentId, RegExp][] = [
   ['fogtomes', /fogtomes|dental filling|zahnfull|zubna vypln/],
   ['cbct', /\bcbct\b|\bdvt\b/],
   ['panorama', /panoram/],
+  ['kisrontgen', /kisrontgen|single tooth x ray|einzelzahnrontgen|rtg jedneho zuba/],
+  ['telerontgen', /telerontgen|cephalometr|kefalometr|fer(nrontgen|nroentgen)/],
   ['allapotfelmeres', /allapotfelmer|dental checkup|dental check up|vorsorgeuntersuch|preventivna prehliadka/],
 ];
 
@@ -50,13 +54,15 @@ export function articleBookingTreatment(slug: string, title = ''): BookingTreatm
     }
     const matches = articleTopics.filter(([, pattern]) => pattern.test(text));
     if (matches.length === 1) return matches[0][0];
-    if (matches.length > 1) return undefined;
+    if (matches.length > 1) return matches.every(([id]) => isDiagnosticTreatmentId(id)) ? 'diagnosztika' : undefined;
+    if (/fogaszati rontgen|dental x ray|zahnrontgen|zubny (rontgen|rtg)/.test(text)) return 'diagnosztika';
   }
 }
 
 export function bookingHref(prefix: string, pathname: string) {
   const base = prefix + '/idopont';
   const path = pathname.replace(/^\/(hu|en|de|sk)(?=\/|$)/, '').replace(/\/$/, '');
+  if (path === '/diagnosztika') return base + '?kezeles=diagnosztika';
   const article = /^\/blog\/([^/]+)$/.exec(path);
   if (article) return base + '?cikk=' + encodeURIComponent(article[1]);
   const slug = path === '/hollywood-mosoly' ? 'hollywood-mosoly' : /^\/kezelesek\/([^/]+)$/.exec(path)?.[1];

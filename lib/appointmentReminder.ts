@@ -1,3 +1,4 @@
+import { diagnosticIdFromLabel } from './diagnosticBooking';
 import { getAppointmentClinic, getAppointmentContacts, getConsultationImagingNotice } from './appointmentClinics';
 
 export type ReminderSnapshot = {
@@ -24,10 +25,10 @@ export function buildAppointmentReminder(snapshot: ReminderSnapshot) {
   const locale = snapshot.locale === 'en' || snapshot.locale === 'de' || snapshot.locale === 'sk' ? snapshot.locale : 'hu';
   const c = copy[locale];
   const notice = snapshot.includeImagingNotice ? getConsultationImagingNotice(clinic.id, snapshot.treatment, locale, true) : null;
-  const secondary = getAppointmentContacts(clinic.id)[1];
+  const secondary = getAppointmentContacts(clinic.id, Boolean(diagnosticIdFromLabel(snapshot.treatment)))[1];
   const greeting = `${c.greeting} ${snapshot.name?.trim() || (locale === 'hu' ? 'Páciensünk' : 'Crown Dental') }!`;
   const text = [greeting, c.intro, `${c.date}: ${snapshot.dateTime}`, `${c.place}: ${clinic.location}`, `${clinic.phoneLabel}`, c.arrive,
-    ...(notice ? [notice.title, notice.body] : []), `${c.other}: ${secondary.name}: ${secondary.phoneLabel}`, c.team].join('\n\n');
+    ...(notice ? [notice.title, notice.body] : []), ...(secondary ? [`${c.other}: ${secondary.name}: ${secondary.phoneLabel}`] : []), c.team].join('\n\n');
   return {
     from: 'Crown Dental <info@crowndental.hu>', to: snapshot.email,
     subject: `${c.subject} – ${snapshot.dateTime} | Crown Dental`, text,
@@ -37,7 +38,7 @@ export function buildAppointmentReminder(snapshot: ReminderSnapshot) {
       <p style="line-height:1.7;color:#334155">${c.arrive}</p>
       ${notice ? `<div style="padding:18px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f"><strong>${escape(notice.title)}</strong><p style="line-height:1.6">${escape(notice.body)}</p></div>` : ''}
       <a href="tel:${clinic.phone}" style="display:block;margin-top:24px;padding:17px;background:#0284c7;border-radius:12px;color:#fff;text-decoration:none;text-align:center;font-weight:bold">${c.call}: ${clinic.phoneLabel}</a>
-      <p style="font-size:13px;line-height:1.7;color:#64748b">${c.other}: ${escape(secondary.name)}<br><a href="tel:${secondary.phone}">${secondary.phoneLabel}</a></p></div>
+      ${secondary ? `<p style="font-size:13px;line-height:1.7;color:#64748b">${c.other}: ${escape(secondary.name)}<br><a href="tel:${secondary.phone}">${secondary.phoneLabel}</a></p>` : ''}</div>
       <div style="padding:20px;background:#f8fafc;text-align:center;color:#64748b">${c.team}<br>info@crowndental.hu</div></div>`,
   };
 }

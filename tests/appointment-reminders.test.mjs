@@ -12,7 +12,7 @@ function load(file, imports = {}, globals = {}) {
   return module.exports;
 }
 const clinics = load('lib/appointmentClinics.ts');
-const builder = load('lib/appointmentReminder.ts', { './appointmentClinics': clinics });
+const builder = load('lib/appointmentReminder.ts', { './appointmentClinics': clinics, './diagnosticBooking': load('lib/diagnosticBooking.ts') });
 const snapshot = { name: 'Teszt Páciens <script>', email: 'fixture@example.invalid', locale: 'hu', treatment: 'Fogszabályozás', dateTime: '2026.11.14. 10:30', clinicId: 'primas-sziget', includeImagingNotice: false };
 
 test('personalized reminders use the chosen clinic, both contact numbers and escaped full names in all locales', () => {
@@ -25,6 +25,13 @@ test('personalized reminders use the chosen clinic, both contact numbers and esc
     assert.doesNotMatch(payload.text, /CBCT/);
   }
   assert.match(builder.buildAppointmentReminder({ ...snapshot, includeImagingNotice: true }).text, /CBCT/);
+});
+
+test('an imaging reminder gives only the booked downtown clinic and phone', () => {
+  const reminder = builder.buildAppointmentReminder({ ...snapshot, clinicId: 'belvaros', treatment: 'Panoráma röntgen' });
+  assert.match(reminder.html, /tel:\+36305892468/);
+  assert.match(reminder.text, /Petőfi Sándor utca 11/);
+  assert.doesNotMatch(reminder.text + reminder.html, /Prímás Sziget/);
 });
 
 function worker({ authorized = true, authError = null, mailStatus = 200, networkError = false, saveError = false, missingKey = false } = {}) {

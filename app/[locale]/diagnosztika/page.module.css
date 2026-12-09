@@ -1,0 +1,69 @@
+.main {
+  padding-top: 80px;
+  color: #173a30;
+  background: #fff;
+}
+.container, .heroInner { width: min(100% - clamp(2.5rem, 9vw, 8rem), 1136px); margin-inline: auto; }
+.hero { background: #102e26; color: #faf8f1; }
+.heroInner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .96fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(2rem, 4.5vw, 4.5rem); }
+.location { color: #dacba8; font-size: .79rem; letter-spacing: .045em; font-weight: 650; }
+.intro h1, .main h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.042em; text-wrap: balance; }
+.intro h1 { margin: .85rem 0 1.25rem; font-size: clamp(2.45rem, 4.4vw, 4.35rem); line-height: 1.04; }
+.sameDay { display: flex; align-items: center; gap: .55rem; font-size: clamp(1.05rem, 1.8vw, 1.35rem); line-height: 1.35; font-weight: 650; }
+.sameDay svg { flex: none; color: #ddc69b; }
+.arrival { margin-top: .55rem; max-width: 40ch; line-height: 1.5; color: #e4e9e4; }
+.actions, .contactLinks { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.1rem; }
+.actions { margin-top: 1.4rem; }
+.request, .call, .jump, .sectionHeading a, .priceAction a, .contactLinks a, .guides a { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; line-height: 1.3; }
+.request, .call { font-size: .91rem; font-weight: 650; }
+.request { padding: .7rem 1.1rem; border-radius: .65rem; background: #f1e7ce; color: #173429; }
+.request:hover { background: #fff7de; }
+.call { color: #fff; white-space: nowrap; }
+.jump, .sectionHeading a, .priceAction a, .guides a, .contactLinks a { text-decoration: underline; text-underline-offset: .23em; }
+.quickLinks { display: flex; flex-wrap: wrap; gap: 0 1.15rem; margin-top: .3rem; }
+.jump { color: #e8dcc0; font-size: .86rem; }
+.illustration { position: relative; overflow: hidden; aspect-ratio: 1.32; border-radius: .4rem 2rem .4rem .4rem; background: #274137; }
+.illustration picture, .illustration img { width: 100%; height: 100%; display: block; }
+.illustration img { object-fit: cover; }
+.illustration figcaption { position: absolute; right: .55rem; bottom: .45rem; color: #fff; background: rgb(18 38 32 / 78%); padding: .15rem .4rem; border-radius: .25rem; font-size: .67rem; }
+.priceSection, .visit { padding-block: clamp(2.5rem, 6vw, 5.2rem); }
+.priceSection { scroll-margin-top: 5.4rem; }
+.main h2 { font-size: clamp(2rem, 3.5vw, 3.2rem); line-height: 1.12; }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .15rem 1rem; }
+.sectionHeading a, .guides a, .contactLinks a { color: #6f5129; font-size: .88rem; font-weight: 600; }
+.prices { list-style: none; margin: 1.35rem 0 0; padding: 0; }
+.prices li { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: 1.25rem 0; border-top: 1px solid #dcd7ca; scroll-margin-top: 6rem; }
+.prices li:last-child { border-bottom: 1px solid #dcd7ca; }
+.prices h3, .visit h3 { font-weight: 650; font-size: 1.2rem; line-height: 1.35; }
+.prices p, .visitGrid p { max-width: 63ch; margin-top: .3rem; color: #525c54; font-size: .96rem; line-height: 1.6; }
+.priceAction { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; flex-shrink: 0; }
+.priceAction span { white-space: nowrap; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.priceAction a { color: #6f5129; font-size: .85rem; font-weight: 600; }
+.visit { background: #f5f3ed; }
+.visitGrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 1.75rem; }
+.visitGrid p { max-width: 50ch; }
+.contact { border-left: 1px solid #d5cfbf; padding-left: clamp(1.5rem, 4vw, 3.5rem); }
+.contact address { display: grid; gap: .15rem; margin-top: .65rem; font-style: normal; }
+.hours { margin: .85rem 0 .4rem; font-size: .92rem; color: #394b41; }
+.hours div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-block: .2rem; }
+.hours dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.guides { margin-top: .8rem; }
+.guides svg, .contactLinks svg, .priceAction svg { flex: none; }
+@media (max-width: 760px) {
+  .heroInner { grid-template-columns: 1fr; gap: 1rem; }
+  .illustration { width: 100%; aspect-ratio: 2.8; }
+  .visitGrid { grid-template-columns: 1fr; gap: 1.45rem; }
+  .contact { border-left: 0; border-top: 1px solid #d5cfbf; padding: 1.5rem 0 0; }
+}
+@media (max-width: 639px) {
+  .main { padding-top: 64px; }
+  .heroInner { padding-block: 1.45rem 1.2rem; gap: .65rem; }
+  .intro h1 { margin-block: .65rem 1rem; font-size: clamp(2rem, 8.6vw, 3.05rem); }
+  .sameDay { align-items: baseline; }
+  .sameDay svg { align-self: flex-start; margin-top: .1rem; }
+  .actions { margin-top: 1rem; gap: .4rem .85rem; }
+  .priceSection { scroll-margin-top: 4.25rem; }
+  .prices { margin-top: .45rem; }
+  .prices li { display: block; padding-block: 1rem .75rem; }
+  .priceAction { flex-direction: row; justify-content: space-between; align-items: center; gap: .7rem; margin-top: .25rem; }
+}

@@ -59,13 +59,26 @@ export default function BlogPostClient({ post }: { post: any }) {
   const sourceLabel = locale === 'sk' ? 'Zdroj fotografie' : locale === 'en' ? 'Image source' : locale === 'de' ? 'Bildquelle' : 'Kép forrása';
   const slug = post?.slug || '';
   const giftGuide = locale === 'hu' && slug === patientGuideLinks.voucher.slug;
+  const imagingGuide = locale === 'hu' && (slug === patientGuideLinks.imagingComparison.slug || slug === patientGuideLinks.imagingVisit.slug);
   const relatedGuide = locale === 'hu' ? relatedPatientGuides[slug] : undefined;
   const topic = slug === patientGuideLinks.orthodontics.slug ? 'fogszabalyozas' : articleBookingTreatment(slug, post?.title);
-  const bookingLink = contextualArticleLink('/idopont', p, slug, topic);
+  const bookingLink = imagingGuide ? '/idopont?kezeles=diagnosztika' : contextualArticleLink('/idopont', p, slug, topic);
   const treatmentSlug = topic && ['implantatum', 'koronak-hidak', 'fogszabalyozas', 'fogfeherites', 'fogsor', 'gyokerkezeles',
     'direkt-hej', 'indirekt-hej', 'szajsebeszet', 'gockutatas', 'gyerekfogaszat', 'esztetikai-fogaszat', 'fogtomes',
     'fogtechnikai-megoldasok', 'itop', 'air-polishing', 'premium-biofilm-terapia'].includes(topic) ? topic : topic === 'fogko' ? 'air-polishing' : 'allapotfelmeres';
   const internationalPath = INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS] ?? INTERNATIONAL_PATIENT_PATHS.hu;
+  const coverIsLocal = post?.imageUrl?.startsWith('https://www.crowndental.hu/images/');
+  const articleCta = imagingGuide ? {
+    title: 'Időpontot szeretne fogászati röntgenre?',
+    detail: 'Írja meg, milyen felvételt kért a fogorvosa. A belvárosi rendelő munkatársa egyezteti Önnel az időpontot.',
+    href: bookingLink,
+    action: 'Időpontot kérek röntgenre',
+  } : giftGuide ? {
+    title: 'Ajándékozzon fogászati utalványt karácsonyra!',
+    detail: 'Válassza ki az összeget, és kérje az utalványt e-mailben vagy nyomtatva.',
+    href: '/karacsonyi-utalvanyok#utalvany-vasarlas',
+    action: 'Kiválasztom az utalványt',
+  } : { title: t('ctaTitle'), detail: t('ctaSubtitle'), href: bookingLink, action: t('ctaBtn') };
 
   if (!post) return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -104,12 +117,12 @@ export default function BlogPostClient({ post }: { post: any }) {
             <figure className="mb-12">
               <div className="relative aspect-video rounded-[2.5rem] overflow-hidden shadow-2xl border border-gray-100 group">
                 <Image
-                  loader={post.imageUrl.startsWith('https://www.crowndental.hu/images/blog/') ? undefined : sanityImageLoader}
+                  loader={coverIsLocal ? undefined : sanityImageLoader}
                   src={post.imageUrl.replace('https://www.crowndental.hu/images/', '/images/')}
                   alt={post.mainImage?.alt ?? post.title}
                   fill
                   sizes="(max-width: 767px) calc(100vw - 2rem), 896px"
-                  quality={post.imageUrl.startsWith('https://www.crowndental.hu/images/blog/') ? 75 : 82}
+                  quality={coverIsLocal ? 75 : 82}
                   preload
                   className="object-cover transform group-hover:scale-105 transition-transform duration-1000"
                 />
@@ -139,7 +152,7 @@ export default function BlogPostClient({ post }: { post: any }) {
                 if (linkMark) {
                   const href = contextualArticleLink(linkMap[linkMark], p, slug, topic);
                   const isClinicPhone = /^tel:(?:\+36|06)(?:305892468|706042500)$/.test(href.replace(/[\s()-]/g, ''));
-                  el = isClinicPhone
+                  el = isClinicPhone && !imagingGuide
                     ? <ClinicPhoneLinks key={`l${j}`} />
                     : <a key={`l${j}`} href={href} className="text-sky-600 font-semibold underline underline-offset-2 hover:text-sky-500 transition-colors">{el}</a>;
                 }
@@ -230,14 +243,14 @@ export default function BlogPostClient({ post }: { post: any }) {
         <aside className="mb-20 rounded-[2rem] border border-sky-100 bg-sky-50 p-7 md:p-9">
           <h2 className="text-2xl font-extrabold text-slate-900">{linkCopy.heading}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Link href={`${p}/kezelesek/${treatmentSlug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-              {linkCopy.treatment}<ArrowRight className="h-5 w-5 shrink-0" />
+            <Link href={imagingGuide ? '/diagnosztika' : `${p}/kezelesek/${treatmentSlug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+              {imagingGuide ? 'Esztergomi diagnosztikai központ' : linkCopy.treatment}<ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
             <Link href={`${p}/kezelesek`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
               {linkCopy.all}<ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
-            <Link href={`${p}/${internationalPath}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-              {linkCopy.international}<ArrowRight className="h-5 w-5 shrink-0" />
+            <Link href={imagingGuide ? '/esztergom' : `${p}/${internationalPath}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+              {imagingGuide ? 'A belvárosi rendelő nyitvatartása' : linkCopy.international}<ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
           </div>
         </aside>
@@ -249,10 +262,10 @@ export default function BlogPostClient({ post }: { post: any }) {
             <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-8 border border-white/20 shadow-inner">
               <Sparkles className="w-10 h-10 text-white" />
             </div>
-            <h3 className="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight">{giftGuide ? 'Ajándékozzon fogászati utalványt karácsonyra!' : t('ctaTitle')}</h3>
-            <p className="text-xl text-sky-100 mb-10 max-w-2xl mx-auto font-light leading-relaxed">{giftGuide ? 'Válassza ki az összeget, és kérje az utalványt e-mailben vagy nyomtatva.' : t('ctaSubtitle')}</p>
-            <a href={giftGuide ? '/karacsonyi-utalvanyok#utalvany-vasarlas' : bookingLink} className="inline-flex items-center gap-3 px-10 py-5 bg-white text-sky-700 font-extrabold rounded-full shadow-xl hover:scale-105 transition-all text-lg tracking-wide group">
-              {giftGuide ? 'Kiválasztom az utalványt' : t('ctaBtn')} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <h3 className="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight">{articleCta.title}</h3>
+            <p className="text-xl text-sky-100 mb-10 max-w-2xl mx-auto font-light leading-relaxed">{articleCta.detail}</p>
+            <a href={articleCta.href} className="inline-flex items-center gap-3 px-10 py-5 bg-white text-sky-700 font-extrabold rounded-full shadow-xl hover:scale-105 transition-all text-lg tracking-wide group">
+              {articleCta.action} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </div>
         </div>

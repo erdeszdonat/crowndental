@@ -1,6 +1,7 @@
 import { isItopVisit, itopPractitioner } from "@/lib/itop";
 import { resolveNfcBooking, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
-import { getAppointmentContacts } from '@/lib/appointmentClinics';
+import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
+import { getAppointmentClinic, getAppointmentContacts } from '@/lib/appointmentClinics';
 import { nfcCopy } from '@/lib/nfcCopy';
 import { createClient } from '@supabase/supabase-js';
 import { captureAnalyticsSession } from '@/lib/analyticsServer';
@@ -68,9 +69,10 @@ type BookingReceipt = {
 async function sendBookingReceipt(booking: BookingReceipt, providerKey: string) {
   const locale = normalizeLocale(booking.locale);
   const copy = EMAIL_COPY[locale];
-  const clinic = getRequestedBookingClinic(booking);
+  const diagnostic = Boolean(diagnosticIdFromLabel(booking.treatment));
+  const clinic = diagnostic ? getAppointmentClinic(diagnosticClinicId) : getRequestedBookingClinic(booking);
   const hygienist = getHygienist(booking.requested_hygienist_id);
-  const contacts = getAppointmentContacts(clinic?.id);
+  const contacts = getAppointmentContacts(clinic?.id, diagnostic);
   const greeting = copy.greeting(escapeHtml(getPreferredGreetingName(booking.name, booking.nickname || '')));
   return sendTransactionalEmail({
     from: 'Crown Dental <info@crowndental.hu>',
@@ -108,16 +110,20 @@ export async function POST(request: Request) {
     }
     const treatmentId: unknown = body.treatmentId;
     const itopVisit = !nfc && isItopVisit(treatmentId) ? treatmentId : null;
-    const city = nfc || itopVisit || body.city === undefined ? 'Esztergom' : cleanText(body.city, 80);
-    // Clinic-specific hygiene cards carry their own routing. Reception assigns all other requests.
-    const clinicFields = nfc ?? (itopVisit ? { requested_hygienist_id: itopPractitioner, hygiene_treatment_id: itopVisit } : {});
+    const suppliedTreatment = cleanText(body.treatment, 280);
+    const diagnostic = isDiagnosticTreatmentId(treatmentId) ? treatmentId : diagnosticIdFromLabel(suppliedTreatment);
+    const city = nfc || itopVisit || diagnostic || body.city === undefined ? 'Esztergom' : cleanText(body.city, 80);
+    const clinicFields = nfc ?? (itopVisit
+      ? { requested_hygienist_id: itopPractitioner, hygiene_treatment_id: itopVisit }
+      : diagnostic ? { requested_clinic_id: diagnosticClinicId } : {});
     const name = cleanText(body.name, 120);
     const nickname = cleanText(body.nickname, 80);
     const email = normalizeEmail(body.email);
     const phone = cleanText(body.phone, 40);
     const locale = normalizeLocale(body.locale || body.marketingConsentLocale);
     const hygieneVisit = nfc?.hygiene_treatment_id ?? itopVisit;
-    const treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale] : cleanText(body.treatment, 280);
+    const treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
+      : diagnostic ? diagnosticBookingLabels[locale][diagnostic] : suppliedTreatment;
     const marketingConsent = body.marketingConsent === true;
 
     if (!name || !BOOKING_CITIES.has(city) || !treatment || !isValidEmail(email) || !isValidPhone(phone)) {

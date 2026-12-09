@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isSmileLanding } from '@/lib/smileConsultation';
 import { bookingHref } from '@/lib/bookingTreatment';
 import { isNfcCardPath } from '@/lib/nfcCards';
+import { CLINIC_LOCATIONS } from '@/lib/clinicLocations';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronUp, Phone } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function MobileContactBar() {
   const copy = getSiteCopy(locale);
   const labels = barLabels[locale as keyof typeof barLabels] ?? barLabels.hu;
   const pathname = usePathname();
+  const diagnosticsPage = /\/diagnosztika\/?$/.test(pathname);
   const smilePage = isSmileLanding(pathname);
   const hasLocalBooking = smilePage || isNfcCardPath(pathname);
   const [formVisible, setFormVisible] = useState(false);
@@ -71,7 +73,10 @@ export default function MobileContactBar() {
   if (smilePage && formVisible) return null;
   return (
     <aside className="crown-mobile-contact" data-smile-bar={smilePage || undefined} aria-label={copy.contact} data-cta-location="mobile_bar">
-      {!smilePage && <ClinicCallPicker key={pathname} labels={labels} />}
+      {diagnosticsPage && <a className="crown-button crown-button-secondary" href={'tel:' + CLINIC_LOCATIONS[0].phone} data-clinic="belvaros">
+        <Phone size={16} aria-hidden="true" />{labels.call}<span className="sr-only"> · Crown Dental Belváros</span>
+      </a>}
+      {!diagnosticsPage && !smilePage && <ClinicCallPicker key={pathname} labels={labels} />}
       <Link href={hasLocalBooking ? '#konzultacio' : bookingHref(p, pathname)} data-booking-cta={hasLocalBooking ? 'true' : undefined} className="crown-button">{labels.book}<ArrowUpRight size={16} aria-hidden="true" /></Link>
     </aside>
   );

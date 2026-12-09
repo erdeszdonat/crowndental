@@ -1,6 +1,8 @@
 import { hygieneGuides } from './hygiene';
 
 export const patientGuideLinks = {
+  imagingComparison: { slug: "panorama-rontgen-vagy-cbct", label: "Panorámaröntgen vagy CBCT? Mit lát a fogorvos a két felvételen?" },
+  imagingVisit: { slug: "fogaszati-rontgen-bejelentkezes-nelkul-esztergom", label: "Fogászati röntgen bejelentkezés nélkül Esztergomban – hogyan készüljek?" },
   hygiene: { slug: "melyik-dentalhigieniai-idopontot-valasszam", label: "Melyik dentálhigiéniai időpontot válasszam?" },
   itop: { slug: "fogmosas-fogszabalyzoval-itop-szajapolas", label: "Szájápolás fogszabályzóval, híddal vagy implantátummal – iTOP-útmutató" },
   voucher: { slug: "fogaszati-ajandekutalvany-karacsonyra-milyen-osszeget-valasszak", label: "Milyen összegű karácsonyi fogászati utalványt válasszak?" },
@@ -14,6 +16,8 @@ export const patientGuideLinks = {
 type GuideLink = (typeof patientGuideLinks)[keyof typeof patientGuideLinks];
 
 export const relatedPatientGuides: Readonly<Record<string, GuideLink | undefined>> = {
+  [patientGuideLinks.imagingComparison.slug]: patientGuideLinks.imagingVisit,
+  [patientGuideLinks.imagingVisit.slug]: patientGuideLinks.imagingComparison,
   [patientGuideLinks.filling.slug]: patientGuideLinks.chippedTooth,
   [patientGuideLinks.hygiene.slug]: patientGuideLinks.sensitiveCleaning,
   [patientGuideLinks.itop.slug]: patientGuideLinks.hygiene,

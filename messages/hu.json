@@ -297,8 +297,6 @@
       "itop": "iTOP – első alkalom szájápolási csomaggal (60 perc)",
       "itop-kontroll": "iTOP Control – kontroll (30 perc)",
       "premium-biofilm-terapia": "Prémium biofilm-terápia",
-      "panorama": "Panoráma röntgen",
-      "cbct": "CBCT (3D) felvétel",
       "fogsor": "Fogsor készítés / Javítás",
       "szajsebeszet": "Szájsebészet / Foghúzás",
       "gyokerkezeles": "Gyökérkezelés",
@@ -484,10 +482,10 @@
           { "name": "Elő-vizsgálat, írásos vélemény, góckutatás, kezelési terv", "price": "10.000 Ft", "slug": "allapotfelmeres" },
           { "name": "Tömések", "price": "30.000 - 35.000 Ft", "slug": "fogtomes" },
           { "name": "Foghúzás", "price": "25.000 - 35.000 Ft", "slug": "foghuzas" },
-          { "name": "Röntgen felvétel (kisröntgen / egy fogról)", "price": "5.000 Ft" },
-          { "name": "Panoráma röntgen", "price": "8.000 Ft" },
-          { "name": "Teleröntgen", "price": "10.000 Ft", "highlight": true },
-          { "name": "3D CT felvétel", "price": "20.000 Ft" }
+          { "name": "Röntgen felvétel (kisröntgen / egy fogról)", "diagnostic": "kisrontgen", "price": "5.000 Ft" },
+          { "name": "Panoráma röntgen", "diagnostic": "panorama", "price": "8.000 Ft" },
+          { "name": "Teleröntgen", "diagnostic": "telerontgen", "price": "10.000 Ft", "highlight": true },
+          { "name": "3D CT felvétel", "diagnostic": "cbct", "price": "20.000 Ft" }
         ]
       },
       {

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { hygieneCopy, hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { localePrefix, type SupportedLocale } from '@/lib/seo';
+import DiagnosticsSpotlight from './DiagnosticsSpotlight';
 import styles from './TreatmentNavigation.module.css';
 
 const copy = {
@@ -77,6 +78,7 @@ export default function TreatmentNavigation({ locale, city = false }: { locale: 
           </div>
         </div>
       </section>
+      <DiagnosticsSpotlight locale={locale} />
       <nav className={styles.nav} aria-labelledby="treatment-navigation-title" data-cta-location="treatment_card">
         <div className={styles.inner}>
           <div className={styles.heading}>

@@ -13,6 +13,8 @@ import GoogleReviewsCta from '@/components/GoogleReviewsCta';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
 import { getVeneerLabels } from '@/lib/veneerI18n';
 import { bookingTreatmentIds, type BookingTreatmentId } from '@/lib/bookingTreatment';
+import { getAppointmentClinic } from '@/lib/appointmentClinics';
+import { diagnosticBookingLabels, diagnosticClinicId, diagnosticScans, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
 import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { isValidEmail, isValidPhone } from '@/lib/contactValidation';
@@ -121,7 +123,7 @@ function hygieneUpgradeFor(treatment: string) {
   return { target, price: hygienePrices[target], difference: hygienePrices[target] - hygienePrices[treatment] } as const;
 }
 
-export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormProps) {
+export function BookingForm({ directOffer, initialTreatmentSlug, onTreatmentChange }: BookingFormProps & { onTreatmentChange?: (id: string) => void }) {
   const t = useTranslations('booking');
   const locale = useLocale();
   const safeLocale = normalizeLocale(locale);
@@ -156,11 +158,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
       idempotencyKeyRef.current = null;
       setSmileSelection(selection);
       setFormData(prev => ({ ...prev, treatment: selection.treatment }));
+      onTreatmentChange?.(selection.treatment);
       setUpgradeRequested(false);
       setSubmitError(null);
       setStep(2);
     });
-  }, [initialTreatmentSlug]);
+  }, [initialTreatmentSlug, onTreatmentChange]);
   const otherNotePlaceholders: Record<string, string> = {
     hu: 'Írja le röviden, mi a panasza vagy mit szeretne...',
     en: 'Briefly describe your concern or what you would like...',
@@ -170,10 +173,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
   const otherNotePlaceholder = otherNotePlaceholders[safeLocale] ?? otherNotePlaceholders.hu;
   const feedback = bookingFeedback[safeLocale];
 
-  const treatmentLabels: Record<string, string> = { ...t.raw('treatments'), ...veneerLabels };
+  const treatmentLabels: Record<string, string> = { ...t.raw('treatments'), ...veneerLabels, ...diagnosticBookingLabels[safeLocale] };
   const isOther = formData.treatment === 'egyeb';
   const upgrade = hygieneUpgradeFor(formData.treatment);
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
+  const diagnosticClinic = isDiagnosticTreatmentId(selectedTreatment) ? getAppointmentClinic(diagnosticClinicId) : null;
+  const scan = diagnosticScans.find(scan => scan.id === selectedTreatment);
   const treatmentLabel = treatmentLabels[selectedTreatment] ?? '';
   const countLabel = smileCountLabel(smileSelection, safeLocale);
   const treatmentDetail = isOther ? otherNote : countLabel;
@@ -217,6 +222,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
     setSubmitError(null);
     const { name, value } = e.currentTarget;
     if (name === 'treatment') {
+      onTreatmentChange?.(value);
       setUpgradeRequested(false);
       setSmileSelection(null);
     }
@@ -280,7 +286,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
       }
 
       try {
-        sessionStorage.setItem(BOOKING_SUCCESS_STORAGE_KEY, '1');
+        sessionStorage.setItem(BOOKING_SUCCESS_STORAGE_KEY, diagnosticClinic?.id ?? '1');
         sessionStorage.setItem(BOOKING_SUCCESS_CONTACT_KEY, JSON.stringify({
           consentToken: typeof data.consentToken === 'string' ? data.consentToken : undefined,
           marketingConsent: marketingConsent && data.marketingConsentSaved === true,
@@ -388,11 +394,15 @@ export function BookingForm({ directOffer, initialTreatmentSlug }: BookingFormPr
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">{t('marketingOptInText')}</span>
                 </span>
               </label>
-              <p className="crown-booking-note">{copy.location}</p>
+              {!diagnosticClinic && <p className="crown-booking-note">{copy.location}</p>}
           </>}
+          {diagnosticClinic && <p className="rounded-xl bg-sky-50 p-4 text-slate-800" aria-live="polite">
+            <strong>{treatmentLabel}{scan && ' · ' + hygieneFee(safeLocale, scan.fee)}</strong>
+            <span className="mt-1 block">{diagnosticClinic.location}</span>
+          </p>}
           {submitError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <p>{submitError}</p>
-            <ClinicPhoneLinks tone="light" />
+            <ClinicPhoneLinks tone="light" clinic={diagnosticClinic?.id} showDistrict={Boolean(diagnosticClinic)} />
           </div>}
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3">
             {step > 1 && <button type="button" onClick={() => { setSubmitError(null); setStep(1); }} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
@@ -411,6 +421,8 @@ export default function BookingClient({ directOffer, initialTreatmentSlug }: Boo
   const t = useTranslations('booking');
   const locale = useLocale();
   const copy = getSiteCopy(locale);
+  const [selectedTreatment, setSelectedTreatment] = useState<string>(initialTreatmentSlug ?? '');
+  const diagnostic = isDiagnosticTreatmentId(selectedTreatment);
   return (
     <div className="crown-page">
       <main className="crown-booking">
@@ -421,14 +433,14 @@ export default function BookingClient({ directOffer, initialTreatmentSlug }: Boo
             <p className="crown-lead">{copy.bookingIntro}</p>
           </header>
           <div className="crown-booking-layout">
-            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} />
+            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} onTreatmentChange={setSelectedTreatment} />
             <aside className="crown-booking-help">
               <h2>{copy.nextTitle}</h2>
               <ol>{copy.next.map(item => <li key={item}>{item}</li>)}</ol>
               <p className="crown-booking-note">{copy.note}</p>
               <div className="crown-booking-contact">
                 <p className="crown-booking-note">{copy.help}</p>
-                <ClinicPhoneLinks tone="light" />
+                <ClinicPhoneLinks tone="light" clinic={diagnostic ? diagnosticClinicId : undefined} showDistrict={diagnostic} />
               </div>
             </aside>
           </div>

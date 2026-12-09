@@ -350,8 +350,6 @@
       "itop": "iTOP – Ersttermin mit Mundpflegeset (60 Minuten)",
       "itop-kontroll": "iTOP Control – Kontrolle (30 Minuten)",
       "premium-biofilm-terapia": "Premium-Biofilmtherapie",
-      "panorama": "Panoramaröntgen",
-      "cbct": "DVT-Aufnahme (3D)",
       "fogsor": "Herstellung/Reparatur von Zahnprothesen",
       "szajsebeszet": "Oralchirurgie / Extraktion",
       "gyokerkezeles": "Wurzelkanalbehandlung",
@@ -653,19 +651,23 @@
           },
           {
             "name": "Röntgen (kleiner / einzelner Zahn)",
+            "diagnostic": "kisrontgen",
             "price": "5.000 HUF"
           },
           {
             "name": "Panoramaröntgen",
+            "diagnostic": "panorama",
             "price": "8.000 HUF"
           },
           {
             "name": "Kephalometrisches Röntgen",
+            "diagnostic": "telerontgen",
             "price": "10.000 HUF",
             "highlight": true
           },
           {
             "name": "3D-DVT-Aufnahme",
+            "diagnostic": "cbct",
             "price": "20.000 HUF"
           }
         ]

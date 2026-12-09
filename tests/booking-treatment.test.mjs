@@ -4,11 +4,19 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const exports = {};
-vm.runInNewContext(ts.transpileModule(read('lib/bookingTreatment.ts'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText, { exports, URL });
-const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } = exports;
+function load(file, imports = {}) {
+  const exports = {};
+  vm.runInNewContext(ts.transpileModule(read(file), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { exports, URL, require(name) {
+    if (!(name in imports)) throw Error('Unmocked dependency: ' + name);
+    return imports[name];
+  } });
+  return exports;
+}
+const diagnostics = load('lib/diagnosticBooking.ts');
+const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } =
+  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics });
 
 test('all locales offer consultation first and orthodontic consultation second, with a distinct later treatment', () => {
   assert.equal(bookingTreatmentIds[0], 'allapotfelmeres');
@@ -17,7 +25,7 @@ test('all locales offer consultation first and orthodontic consultation second, 
   for (const locale of ['hu', 'en', 'de', 'sk']) {
     const { treatments } = JSON.parse(read('messages/' + locale + '.json')).booking;
     for (const id of bookingTreatmentIds.filter(id => !['direkt-hej','indirekt-hej','hollywood-mosoly'].includes(id))) {
-      assert.ok(treatments[id], locale + ': ' + id);
+      assert.ok(treatments[id] || diagnostics.diagnosticBookingLabels[locale][id], locale + ': ' + id);
     }
   }
   assert.equal(bookingTreatmentId('unlisted'), undefined);
@@ -52,6 +60,9 @@ test('article topics use the title even for opaque slugs, with a neutral result 
     ['opaque', 'All-on-4 fogpótlás: rögzített fogsor négy implantátumon', 'implantatum'],
     ['opaque', 'Pattintós fogsor implantátumokon', 'fogsor'],
     ['opaque', 'Fogászati híd vagy implantátum?', undefined],
+    ['panorama-rontgen-vagy-cbct', '', 'diagnosztika'],
+    ['fogaszati-rontgen-bejelentkezes-nelkul-esztergom', '', 'diagnosztika'],
+    ['opaque', 'Lateral cephalometric X-ray', 'telerontgen'],
     ['opaque', 'Crown Dental – történetünk', undefined],
     ['opaque', 'Implantátum vagy fogsor?', undefined],
     ['opaque', 'Dental crowns at Crown Dental', 'koronak-hidak'],
@@ -74,6 +85,23 @@ test('each hygiene service remains separately bookable from its article, treatme
       assert.equal(Number(row.price.replace(/\D/g, '')), price);
       assert.ok(row.name.includes(booking.treatments[slug]));
       assert.equal(treatments.cards.filter(card => card.id === slug).length, 1);
+    }
+  }
+});
+
+test('imaging links resolve with the same four scan fees in all price lists and the quote estimator', () => {
+  const { PRICE_LIST } = load('lib/quotePricing.ts');
+  const quoteKeys = { kisrontgen: 'Röntgen felvétel (kisröntgen)', panorama: 'Panoráma röntgen', telerontgen: 'Teleröntgen', cbct: '3D CT felvétel' };
+  const amount = value => Number(value.replace(/\D/g, ''));
+  for (const locale of ['hu','en','sk','de']) {
+    const prefix = locale === 'hu' ? '' : '/' + locale;
+    assert.equal(bookingHref(prefix, prefix + '/diagnosztika/'), prefix + '/idopont?kezeles=diagnosztika');
+    const rows = JSON.parse(read('messages/' + locale + '.json')).treatments.priceCategories.flatMap(c => c.items).filter(row => row.diagnostic);
+    assert.equal(rows.length, 4);
+    for (const { id, fee } of diagnostics.diagnosticScans) {
+      assert.equal(bookingTreatmentId(id), id);
+      assert.equal(amount(rows.find(row => row.diagnostic === id).price), fee);
+      assert.equal(amount(PRICE_LIST[quoteKeys[id]]), fee);
     }
   }
 });

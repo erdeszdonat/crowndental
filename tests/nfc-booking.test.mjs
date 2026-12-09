@@ -200,6 +200,31 @@ function booking({ existing = null, mailOk = true, deny = false } = {}) {
     },
   };
 }
+test("imaging requests store the clinic and canonical localized label, independently of client location and hygiene fields", async () => {
+  const { diagnosticBookingLabels } = load("lib/diagnosticBooking.ts");
+  for (const [locale, labels] of Object.entries(diagnosticBookingLabels)) {
+    for (const [treatmentId, label] of Object.entries(labels)) {
+      const e = booking();
+      const response = await e.run({ nfcCardId: undefined, treatmentId, locale, city: "Budapest", requestedClinicId: "primas-sziget" });
+      assert.equal(response.status, 200);
+      const [saved] = e.inserts;
+      assert.equal(saved.treatment, label);
+      assert.equal(saved.city, "Esztergom");
+      assert.equal(saved.requested_clinic_id, "belvaros");
+      assert.equal(saved.hygiene_treatment_id, undefined);
+      assert.equal(saved.requested_hygienist_id, undefined);
+      assert.match(e.emails[0].html, /Petőfi Sándor utca 11/);
+      assert.doesNotMatch(e.emails[0].html, /tel:\+36706042500/);
+    }
+  }
+  const old = booking();
+  assert.equal((await old.run({ nfcCardId: undefined, treatment: "Panoramic X-ray", locale: "en" })).status, 200);
+  assert.equal(old.inserts[0].requested_clinic_id, "belvaros");
+  const regular = booking();
+  assert.equal((await regular.run({ nfcCardId: undefined, treatmentId: "egyeb", treatment: "Egyéb: CBCT után" })).status, 200);
+  assert.equal(regular.inserts[0].requested_clinic_id, undefined);
+});
+
 test("booking stores canonical source/professional/clinic separately without analytics consent in all locales", async () => {
   for (const locale of ["hu", "en", "sk", "de"]) {
     const e = booking();

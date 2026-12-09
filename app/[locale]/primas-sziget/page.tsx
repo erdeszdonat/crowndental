@@ -171,7 +171,7 @@ export default async function PrimasSzigetPage({ params }: Props) {
             <div className="p-7 sm:p-10"><MapPin className="mb-5 h-8 w-8 text-sky-600" aria-hidden="true" /><h3 className="mb-6 text-2xl font-bold">Crown Dental Prímás Sziget</h3><ClinicDetails locale={locale} index={1} showDetails={false} /><div className="mt-7"><Link href={`${prefix}/idopont`} className={primaryButton}>{copy.book}<ArrowUpRight className="h-5 w-5" aria-hidden="true" /></Link></div><p className="mt-5 text-sm leading-relaxed text-slate-500">{copy.bookingNote}</p></div>
             <iframe src={`https://maps.google.com/maps?q=${encodeURIComponent(clinic.address)}&output=embed`} title="Crown Dental Prímás Sziget — Helischer József út 6." loading="lazy" className="h-80 w-full border-0 lg:h-full lg:min-h-[30rem]" referrerPolicy="no-referrer-when-downgrade" />
           </div>
-          <div className="mt-7 rounded-2xl border border-sky-100 bg-white/70 p-6"><p className="max-w-3xl leading-relaxed text-slate-600">{copy.imaging}</p><Link href={`${prefix}/esztergom`} className={`mt-3 ${textLink}`}>Crown Dental Belváros · Petőfi Sándor utca 11.<ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link></div>
+          <div className="mt-7 rounded-2xl border border-sky-100 bg-white/70 p-6"><p className="max-w-3xl leading-relaxed text-slate-600">{copy.imaging}</p><Link href={`${prefix}/diagnosztika`} className={`mt-3 ${textLink}`}>{copy.imagingLink} · {copy.imagingFees}<ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link></div>
         </div>
       </section>
     </main>

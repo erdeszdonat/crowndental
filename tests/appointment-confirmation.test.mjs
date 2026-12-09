@@ -111,6 +111,7 @@ function environment({ role = 'admin', appointment = {}, readError = null, missi
     },
     '@/lib/names': { getPreferredGreetingName: (name, nickname) => nickname || name },
     '@/lib/appointmentClinics': clinics,
+    '@/lib/diagnosticBooking': load('lib/diagnosticBooking.ts'),
     '@/lib/adminAuth': {
       requireAdminSession: () => { guards.push('auth'); return authError ? json({ error: 'unauthorized' }, { status: 401 }) : null; },
     },
@@ -190,6 +191,22 @@ test('confirming any appointment requires an explicit recognized clinic, includi
       assert.equal(env.emails.length, 0);
       assert.equal(env.updates.length, 0);
       assert.equal(env.mutations.length, 0);
+    }
+  }
+});
+
+test('imaging appointments can only be confirmed at Belváros, including earlier label-only requests', async () => {
+  const { diagnosticBookingLabels } = load('lib/diagnosticBooking.ts');
+  for (const [locale, labels] of Object.entries(diagnosticBookingLabels)) {
+    for (const treatment of Object.values(labels)) {
+      const env = environment({ appointment: { treatment, locale } });
+      assert.equal((await env.submit({ appointmentClinicId: 'primas-sziget' })).status, 400);
+      assert.equal(env.emails.length, 0);
+      assert.equal(env.mutations.length, 0);
+      assert.equal((await env.submit({ appointmentClinicId: 'belvaros' })).status, 200);
+      assert.equal(env.state.confirmed_clinic_id, 'belvaros');
+      assert.match(env.emails[0].payload.html, /Petőfi Sándor utca 11/);
+      assert.doesNotMatch(env.emails[0].payload.html, /tel:\+36706042500/);
     }
   }
 });

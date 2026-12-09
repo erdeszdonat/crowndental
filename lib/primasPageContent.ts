@@ -1,3 +1,4 @@
+import { clinicCopy } from './clinicLocations';
 import type { SupportedLocale } from '@/lib/seo';
 
 type ContentCard = { title: string; description: string };
@@ -54,7 +55,7 @@ export const primasPageContent = {
       { question: 'Hol található a Prímás Sziget rendelő?', answer: 'Címünk: 2500 Esztergom, Helischer József út 6., a Prímás-szigeten. Az útvonaltervezés gombbal megnyithatja a térképet.' },
       { question: 'Lehet ingyen parkolni, és akadálymentes a rendelő?', answer: 'Igen, saját parkolónk használata ingyenes. A rendelő bejárata és mosdója is akadálymentes.' },
       { question: 'Mikor van nyitva a rendelő?', answer: 'Hétfőtől péntekig 8:00–18:00, szombaton, vasárnap és ünnepnapokon 8:00–20:00 között. A látogatás időpontját kérjük, egyeztesse munkatársunkkal.' },
-      { question: 'Hol készülnek a röntgen- és CT-felvételek?', answer: 'A szükséges fogászati röntgen- és CT-felvételeket Belváros rendelőnkben, a 2500 Esztergom, Petőfi Sándor utca 11. alatt készítjük. A vizsgálatot és az érkezést telefonon egyeztetjük.' },
+      { question: 'Hol készülnek a röntgen- és CT-felvételek?', answer: clinicCopy.hu.imaging },
       { question: 'Hogyan kérhetek időpontot?', answer: 'Telefonon vagy az online űrlapon. Az űrlap elküldése időpontkérés; a pontos rendelőt és időpontot munkatársunk visszahíváskor erősíti meg. Sürgős panasz esetén kérjük, telefonáljon.' },
     ],
     contactTitle: 'Találkozzunk a Prímás-szigeten.', contactDescription: 'Mondja el, miben segíthetünk. Az első konzultáció időpontját telefonon vagy visszahíváskor egyeztetjük.',
@@ -97,7 +98,7 @@ export const primasPageContent = {
       { question: 'Where is the Prímás Sziget clinic?', answer: 'Our address is 2500 Esztergom, Helischer József út 6, on Prímás Island. Use the directions button to open the map.' },
       { question: 'Is parking free, and is the clinic accessible?', answer: 'Yes. Our own on-site car park is free to use. The clinic has an accessible entrance and toilet.' },
       { question: 'What are the opening hours?', answer: 'Monday–Friday 08:00–18:00; Saturday, Sunday and Hungarian public holidays 08:00–20:00. Please arrange your visit with our team.' },
-      { question: 'Where are X-rays and CT scans taken?', answer: 'Required dental X-rays and CT scans are taken at our Belváros clinic, 2500 Esztergom, Petőfi Sándor utca 11. We arrange the examination and visit by phone.' },
+      { question: 'Where are X-rays and CT scans taken?', answer: clinicCopy.en.imaging },
       { question: 'How do I book an appointment?', answer: 'Call us or send the online form. The form is an appointment request; our team confirms the clinic and time when calling back. For urgent concerns, please call.' },
     ],
     contactTitle: 'Visit us on Prímás Island.', contactDescription: 'Tell us how we can help. We arrange your first consultation by phone or when calling you back.',
@@ -140,7 +141,7 @@ export const primasPageContent = {
       { question: 'Kde sa nachádza ambulancia Prímás Sziget?', answer: 'Naša adresa je 2500 Esztergom (Ostrihom), Helischer József út 6, na Prímás-sziget. Mapu otvoríte tlačidlom navigácie.' },
       { question: 'Je parkovanie bezplatné a ambulancia bezbariérová?', answer: 'Áno. Naše vlastné parkovisko môžete používať bezplatne. Vchod do ambulancie aj toaleta sú bezbariérové.' },
       { question: 'Aké sú ordinačné hodiny?', answer: 'Pondelok–piatok 8:00–18:00; sobota, nedeľa a maďarské sviatky 8:00–20:00. Termín návštevy si dohodnite s naším tímom.' },
-      { question: 'Kde sa zhotovujú RTG a CT snímky?', answer: 'Potrebné zubné RTG a CT snímky zhotovujeme v ambulancii Belváros na adrese 2500 Esztergom, Petőfi Sándor utca 11. Vyšetrenie a príchod dohodneme telefonicky.' },
+      { question: 'Kde sa zhotovujú RTG a CT snímky?', answer: clinicCopy.sk.imaging },
       { question: 'Ako sa môžem objednať?', answer: 'Telefonicky alebo online formulárom. Formulár je žiadosť o termín; presnú ambulanciu a čas potvrdíme pri spätnom telefonáte. Pri akútnych ťažkostiach nám zavolajte.' },
     ],
     contactTitle: 'Stretnime sa na Prímás-sziget.', contactDescription: 'Povedzte nám, s čím vám môžeme pomôcť. Prvú konzultáciu dohodneme telefonicky alebo pri spätnom volaní.',
@@ -183,7 +184,7 @@ export const primasPageContent = {
       { question: 'Wo befindet sich die Praxis Prímás Sziget?', answer: 'Unsere Adresse lautet: 2500 Esztergom, Helischer József út 6, auf der Prímás-Insel. Über die Routenplanung öffnen Sie die Karte.' },
       { question: 'Ist das Parken kostenlos und die Praxis barrierefrei?', answer: 'Ja. Unser eigener Parkplatz steht Ihnen kostenlos zur Verfügung. Der Praxiseingang und das WC sind barrierefrei.' },
       { question: 'Wann ist die Praxis geöffnet?', answer: 'Montag bis Freitag 08:00–18:00 Uhr; samstags, sonntags und an ungarischen Feiertagen 08:00–20:00 Uhr. Bitte vereinbaren Sie Ihren Besuch mit unserem Team.' },
-      { question: 'Wo werden Röntgen- und CT-Aufnahmen erstellt?', answer: 'Erforderliche zahnärztliche Röntgen- und CT-Aufnahmen erstellen wir in unserer Praxis Belváros, 2500 Esztergom, Petőfi Sándor utca 11. Untersuchung und Anreise stimmen wir telefonisch ab.' },
+      { question: 'Wo werden Röntgen- und CT-Aufnahmen erstellt?', answer: clinicCopy.de.imaging },
       { question: 'Wie kann ich einen Termin vereinbaren?', answer: 'Telefonisch oder über das Onlineformular. Das Formular ist eine Terminanfrage; Praxis und Uhrzeit bestätigen wir beim Rückruf. Bei akuten Beschwerden rufen Sie uns bitte an.' },
     ],
     contactTitle: 'Besuchen Sie uns auf der Prímás-Insel.', contactDescription: 'Erzählen Sie uns, wie wir Ihnen helfen können. Ihre erste Beratung vereinbaren wir telefonisch oder bei unserem Rückruf.',

@@ -7,7 +7,7 @@ const contacts = [
 
 /** Every general call CTA offers both clinics, with Prímás Sziget first. */
 export default function ClinicPhoneLinks({ tone = 'light', compact = false, className = '', clinic, showDistrict = false }: {
-  clinic?: 'primas-sziget';
+  clinic?: typeof contacts[number]['id'];
   tone?: 'light' | 'dark';
   compact?: boolean;
   className?: string;
