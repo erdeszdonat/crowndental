@@ -58,7 +58,7 @@ test('legacy spelling corrections preserve queries and do not redirect canonical
   for (const [pathname, target] of [
     ['/de/kezelesek/Gyokerkezeles', '/de/kezelesek/gyokerkezeles'],
     ['/de/kezelesek/Gockutatas', '/de/kezelesek/gockutatas'],
-    ['/sk/kezelesek/t%C3%B6mesek', '/sk/kezelesek/esztetikai-fogaszat'],
+    ['/sk/kezelesek/t%C3%B6mesek', '/sk/kezelesek/fogtomes'],
   ]) {
     assert.equal(unstable_doesMiddlewareMatch({ config: proxyConfig, nextConfig, url: origin + pathname }), true, pathname);
     const response = proxy(new NextRequest(origin + pathname + '?utm_source=legacy'));

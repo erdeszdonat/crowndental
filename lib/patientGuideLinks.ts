@@ -7,11 +7,15 @@ export const patientGuideLinks = {
   orthodontics: { slug: "fogszabalyozas-koronaval-vagy-implantatummal", label: "Fogszabályozás koronával vagy implantátummal" },
   dentures: { slug: "mozog-a-kiveheto-fogsor-alabeleles-vagy-uj-fogsor", label: "Mozog a fogsora? Mikor segíthet az alábélelés?" },
   filling: { slug: "kiesett-a-fogtomes-mit-tegyek", label: "Kiesett a fogtömése? Teendők a vizsgálatig" },
+  chippedTooth: { slug: "letort-fog-fogtomes-vagy-korona", label: "Letört a fogam. Mikor elég a fogtömés, és mikor jön szóba korona?" },
+  sensitiveCleaning: { slug: "elso-fogkoeltavolitas-erzekeny-fogakkal", label: "Érzékenyek a fogaim. Mire számítsak az első fogkőeltávolításnál?" },
 } as const;
 
 type GuideLink = (typeof patientGuideLinks)[keyof typeof patientGuideLinks];
 
 export const relatedPatientGuides: Readonly<Record<string, GuideLink | undefined>> = {
+  [patientGuideLinks.filling.slug]: patientGuideLinks.chippedTooth,
+  [patientGuideLinks.hygiene.slug]: patientGuideLinks.sensitiveCleaning,
   [patientGuideLinks.itop.slug]: patientGuideLinks.hygiene,
   [hygieneGuides['air-polishing']]: patientGuideLinks.hygiene,
   [hygieneGuides['premium-biofilm-terapia']]: patientGuideLinks.hygiene,

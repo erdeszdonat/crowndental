@@ -9,6 +9,7 @@ import { useVoucherSeason } from '@/lib/vouchers/useVoucherSeason';
 import { ChristmasVoucherBanner, ChristmasVoucherRibbon, HomeHygiene } from '@/components/HomeCampaigns';
 import campaignStyles from '@/components/HomeCampaigns.module.css';
 import OpeningAnnouncement from '@/components/OpeningAnnouncement';
+import TreatmentNavigation from '@/components/TreatmentNavigation';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
@@ -995,6 +996,7 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, vouch
   return (
     <div className="bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main className="pt-20">
+        <TreatmentNavigation locale={openingLocale} />
         {voucherSeason && <ChristmasVoucherRibbon locale={openingLocale} />}
         <HeroSlider images={sanityImages.hero} />
         <HomeHygiene locale={openingLocale} />

@@ -152,7 +152,7 @@ const nextConfig = {
       { source: '/sk/cennik', destination: '/sk/kezelesek#arlista', permanent: true },
       { source: '/fogpotlas', destination: '/kezelesek#fogpotlas', permanent: true },
       { source: '/kezelesek/diagnosztika', destination: '/kezelesek/allapotfelmeres', permanent: true },
-      { source: '/kezelesek/tomes', destination: '/kezelesek#diagnosztika', permanent: true },
+      { source: '/kezelesek/tomes', destination: '/kezelesek/fogtomes', permanent: true },
       { source: '/cpg/138879/Esztetikai-fogaszat', destination: '/kezelesek/esztetikai-fogaszat', permanent: true },
       { source: '/fogko-es-szajhigienia', destination: '/kezelesek/air-polishing', permanent: true },
       { source: '/gyerek-fogszabalyozas', destination: '/kezelesek/fogszabalyozas', permanent: true },

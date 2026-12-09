@@ -62,7 +62,7 @@ for (const [source, target] of [
   ['/idopontfoglalas', '/idopont'],
   ['/de/kezelesek/Gyokerkezeles', '/de/kezelesek/gyokerkezeles'],
   ['/de/kezelesek/Gockutatas', '/de/kezelesek/gockutatas'],
-  ['/sk/kezelesek/t%C3%B6mesek', '/sk/kezelesek/esztetikai-fogaszat'],
+  ['/sk/kezelesek/t%C3%B6mesek', '/sk/kezelesek/fogtomes'],
 ]) {
   const response = await assertStatus(source + '?utm_source=route-smoke', 308);
   const destination = new URL(response.headers.get('location'), base);

@@ -27,7 +27,7 @@ const exactPathMap = new Map([
   ['/sk/kezeleses/tomok', '/sk/kezelesek/esztetikai-fogaszat'],
   ['/sk/kezelesek/fogkovezetites', '/sk/kezelesek/esztetikai-fogaszat'],
   ['/sk/kezelesek/tomok', '/sk/kezelesek/esztetikai-fogaszat'],
-  ['/sk/kezelesek/tömesek', '/sk/kezelesek/esztetikai-fogaszat'],
+  ['/sk/kezelesek/tömesek', '/sk/kezelesek/fogtomes'],
   ['/blog/fogaszati-hid-vagy-implantatum-ar-elonyok-es-elettartam', '/blog/fogaszati-hid-vagy-implantatum'],
   ['/en/blog/dental-bridge-or-implant-comparing-cost-benefits-and-longevity', '/en/blog/dental-bridge-or-implant'],
   ['/de/blog/zahnbruecke-oder-implantat-kosten-vorteile-haltbarkeit', '/de/blog/zahnbruecke-oder-implantat'],

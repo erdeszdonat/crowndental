@@ -7,7 +7,7 @@ export const GOOGLE_TAG_ID = 'G-9BS3P1DC4T';
 export const ANALYTICS_READY_EVENT = 'crown-analytics-ready';
 export const VOUCHER_RECEIPT_KEY = 'crown_voucher_measurement';
 const SOURCE_KEY = 'crown_booking_source_v1';
-const TREATMENT_SLUGS = new Set(['itop', 'air-polishing', 'premium-biofilm-terapia', 'allapotfelmeres', 'esztetikai-fogaszat', 'fogfeherites', 'foghuzas', 'fogsor', 'fogszabalyozas', 'fogtechnikai-megoldasok', 'gockutatas', 'gyerekfogaszat', 'gyokerkezeles', 'implantatum', 'koronak-hidak', 'szajsebeszet', 'direkt-hej', 'indirekt-hej']);
+const TREATMENT_SLUGS = new Set(['itop', 'air-polishing', 'premium-biofilm-terapia', 'allapotfelmeres', 'esztetikai-fogaszat', 'fogfeherites', 'foghuzas', 'fogtomes', 'fogsor', 'fogszabalyozas', 'fogtechnikai-megoldasok', 'gockutatas', 'gyerekfogaszat', 'gyokerkezeles', 'implantatum', 'koronak-hidak', 'szajsebeszet', 'direkt-hej', 'indirekt-hej']);
 let currentConsent: StoredConsent | null | undefined;
 
 export function isProductionSite() {

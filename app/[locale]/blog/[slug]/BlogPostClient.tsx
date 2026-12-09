@@ -63,8 +63,8 @@ export default function BlogPostClient({ post }: { post: any }) {
   const topic = slug === patientGuideLinks.orthodontics.slug ? 'fogszabalyozas' : articleBookingTreatment(slug, post?.title);
   const bookingLink = contextualArticleLink('/idopont', p, slug, topic);
   const treatmentSlug = topic && ['implantatum', 'koronak-hidak', 'fogszabalyozas', 'fogfeherites', 'fogsor', 'gyokerkezeles',
-    'direkt-hej', 'indirekt-hej', 'szajsebeszet', 'gockutatas', 'gyerekfogaszat', 'esztetikai-fogaszat',
-    'fogtechnikai-megoldasok', 'itop', 'air-polishing', 'premium-biofilm-terapia'].includes(topic) ? topic : topic === 'fogtomes' ? 'gyokerkezeles' : 'allapotfelmeres';
+    'direkt-hej', 'indirekt-hej', 'szajsebeszet', 'gockutatas', 'gyerekfogaszat', 'esztetikai-fogaszat', 'fogtomes',
+    'fogtechnikai-megoldasok', 'itop', 'air-polishing', 'premium-biofilm-terapia'].includes(topic) ? topic : topic === 'fogko' ? 'air-polishing' : 'allapotfelmeres';
   const internationalPath = INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS] ?? INTERNATIONAL_PATIENT_PATHS.hu;
 
   if (!post) return (

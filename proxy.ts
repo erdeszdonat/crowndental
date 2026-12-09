@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 // Public documents and RSC requests still bypass this proxy; only the admin
 // hostname, admin routes and these exact legacy corrections invoke it.
 const exactLegacyRedirects = new Map<string, string>([
-  ['/sk/kezelesek/tömesek', '/sk/kezelesek/esztetikai-fogaszat'],
+  ['/sk/kezelesek/tömesek', '/sk/kezelesek/fogtomes'],
   ['/de/kezelesek/Gyokerkezeles', '/de/kezelesek/gyokerkezeles'],
   ['/de/kezelesek/Gockutatas', '/de/kezelesek/gockutatas'],
 ]);

@@ -1,6 +1,7 @@
 'use client';
 
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
+import TreatmentNavigation from '@/components/TreatmentNavigation';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
@@ -229,7 +230,7 @@ function HeroSection() {
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   return (
-    <section ref={ref} className="relative mt-16 sm:mt-24 h-[90svh] min-h-[600px] w-full overflow-hidden flex items-center justify-center bg-gray-950">
+    <section ref={ref} className="relative h-[90svh] min-h-[600px] w-full overflow-hidden flex items-center justify-center bg-gray-950">
       <motion.div style={{ y: imgY }} className="absolute inset-0 z-0 will-change-transform bg-gray-900">
         {heroImage && <img src={heroImage} alt="Crown Dental Esztergom" fetchPriority="high" className="w-full h-[120%] object-cover opacity-80" />}
         <div className="absolute inset-0 bg-gradient-to-r from-gray-950/80 via-gray-950/50 to-transparent" />
@@ -903,8 +904,9 @@ export default function EsztergomPage() {
   const locale = normalizeLocale(useLocale());
   const prefix = locale === 'hu' ? '' : `/${locale}`;
   return (
-    <main className="min-h-screen bg-white selection:bg-sky-200 selection:text-sky-900">
+    <main className="min-h-screen bg-white pt-20 selection:bg-sky-200 selection:text-sky-900">
       <FloatingCTA />
+      <TreatmentNavigation locale={locale} />
       <HeroSection />
       <ClinicEnvironmentSection />
       <RegionalAuthoritySection />
