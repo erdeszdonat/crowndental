@@ -70,3 +70,22 @@ test('Christmas previews use one real image in all languages and respect the Bud
     assert.equal(socialImage(locale, fallback, new Date('2026-12-26T23:00:00Z')), fallback);
   }
 });
+
+test('laser prices omit appointment lengths on public pages but retain them for staff', () => {
+  const { laserNavigation } = readModule('laserNavigation');
+  const { laserBookingOptions, laserDuration } = readModule('laserBooking');
+  for (const locale of locales) {
+    const { afta, apdt } = laserNavigation(locale);
+    assert.ok(afta.endsWith(laserFee(locale, 8000)));
+    assert.ok(apdt.endsWith(laserFee(locale, 14900)));
+    for (const id of ['afta', 'lagylezer', 'apdt']) {
+      for (const row of laserBookingOptions(locale, id)) {
+        assert.equal(laserDuration(locale, row.label), row.minutes);
+      }
+    }
+  }
+  for (const file of ['components/LaserService.tsx', 'app/[locale]/idopont/BookingClient.tsx']) {
+    const source = readFileSync(new URL(file, root), 'utf8');
+    assert.doesNotMatch(source, /(?:featured|row|laserVisit)\.(?:minutes|duration)\b/);
+  }
+});
