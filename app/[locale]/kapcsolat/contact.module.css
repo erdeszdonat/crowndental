@@ -1,0 +1,147 @@
+.page {
+  --column-gap: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(7rem, 10vw, 9.5rem);
+  background: white;
+  color: var(--crown-ink);
+  line-height: 1.55;
+}
+
+.page h1,
+.page h2 {
+  font: 400 clamp(1.7rem, 2.6vw, 2.2rem) / 1.15 Georgia, serif;
+  letter-spacing: -.025em;
+  color: var(--crown-evergreen);
+  text-wrap: balance;
+}
+
+.page h1 {
+  font-size: clamp(2.4rem, 4.8vw, 4rem);
+  margin-bottom: .65rem;
+}
+
+.page p {
+  color: var(--crown-muted);
+  text-wrap: pretty;
+}
+
+.page a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  color: var(--crown-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+}
+
+.page a:hover { color: var(--crown-accent-hover); }
+.page a svg { flex: none; }
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.intro > div:first-child p { max-width: 62ch; font-size: 1.05rem; }
+.booking { max-width: 18rem; text-align: center; }
+.booking p { font-size: .85rem; margin-top: .55rem; }
+.booking a {
+  justify-content: center;
+  gap: 1.1rem;
+  min-height: 50px;
+  padding: .8rem 1.45rem;
+  border-radius: .55rem;
+  color: white;
+  background: var(--crown-evergreen);
+  text-decoration: none;
+  font-weight: 600;
+}
+.booking a:hover { background: #17362e; color: white; }
+
+.clinics,
+.mailboxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--column-gap);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 2.45;
+  margin-bottom: 1.35rem;
+  background: var(--crown-surface);
+  border-radius: .55rem;
+  overflow: hidden;
+}
+
+.photo img { object-fit: cover; object-position: center 56%; }
+.clinic .phone {
+  gap: .6rem;
+  margin-top: .25rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 550;
+  letter-spacing: -.025em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.clinic .phone:hover { text-decoration: underline; }
+
+.clinic address,
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  font-style: normal;
+}
+
+.clinic address a,
+.links a { font-size: .925rem; font-weight: 550; }
+
+.hours {
+  padding-top: .85rem;
+  margin-top: .6rem;
+  border-top: 1px solid var(--crown-line);
+  font-size: .95rem;
+}
+.hours > div { display: flex; justify-content: space-between; gap: .25rem 1rem; flex-wrap: wrap; }
+.hours > div + div { margin-top: .35rem; }
+.hours dd { color: var(--crown-evergreen); font-weight: 600; font-variant-numeric: tabular-nums; }
+.access { margin: .65rem 0 .25rem; font-size: .9rem; }
+.fallback {
+  margin-block: 1.25rem clamp(2rem, 4vw, 3.25rem);
+  border-top: 1px solid var(--crown-line);
+  padding-top: 1.25rem;
+  font-size: .95rem;
+}
+.email { padding-block: clamp(2rem, 4vw, 3.5rem); background: var(--crown-surface); }
+.mailboxes { margin-top: 1.5rem; }
+.mailboxes h3 { font-weight: 600; }
+.mailboxes a { font-size: 1.2rem; }
+.mailboxes p { max-width: 51ch; font-size: .95rem; margin-top: .2rem; }
+
+@media (max-width: 759px) {
+  .page { padding-top: 6rem; }
+  .intro { flex-direction: column; align-items: start; gap: 1rem; margin-bottom: 1.25rem; }
+  .intro > div:first-child p { font-size: 1rem; }
+  .booking { max-width: none; text-align: left; }
+  .booking p { margin-top: .45rem; }
+  .booking a { min-height: 46px; }
+  .clinics, .mailboxes { grid-template-columns: 1fr; gap: 1rem; }
+  .clinic { border-top: 1px solid var(--crown-line); padding-top: 1.35rem; }
+  .identity { display: flex; align-items: center; justify-content: space-between; gap: .85rem; margin-bottom: .55rem; }
+  .photo { order: 1; width: clamp(5rem, 25vw, 9rem); aspect-ratio: 1.1; flex: none; margin: 0; }
+  .clinic h2 { font-size: clamp(1.45rem, 6vw, 1.85rem); }
+  .clinic .phone { margin-top: 0; font-size: 1.2rem; }
+  .hours { padding-top: 0; margin-top: .25rem; border: 0; font-size: .9rem; }
+  .hours > div { gap: .1rem .7rem; }
+  .fallback { margin-top: .9rem; }
+}
+
+@media (max-width: 359px) {
+  .photo { display: none; }
+}

@@ -1,0 +1,46 @@
+.locations { border-block: 1px solid var(--crown-line); background: white; }
+.grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr); gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
+.grid h2, .clinic strong { font: 400 clamp(2rem, 3.2vw, 2.85rem)/1.1 Georgia, serif; color: var(--crown-evergreen); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.grid p { max-width: 46ch; margin-top: 1rem; color: var(--crown-muted); font-size: 1rem; line-height: 1.65; }
+.intro img { display: block; width: min(100%, 17.25rem); height: auto; margin-bottom: 1.35rem; }
+.intro a, .future { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; margin-top: .75rem; font-weight: 600; font-size: .925rem; color: var(--crown-accent); }
+.clinic { display: grid; align-items: center; grid-template-columns: minmax(5rem, 26%) 1fr auto; gap: clamp(1rem, 2.1vw, 1.7rem); padding-block: 1.2rem; border-bottom: 1px solid var(--crown-line); color: var(--crown-muted); font-size: .9rem; line-height: 1.5; }
+.thumbnail { position: relative; aspect-ratio: 1.27; overflow: hidden; border-radius: .4rem; }
+.thumbnail img { object-fit: cover; object-position: 35% center; }
+.clinic strong { display: block; font-size: clamp(1.35rem, 1.85vw, 1.75rem); margin-bottom: .35rem; }
+.clinic span span { display: block; }
+.clinic svg, .future svg { color: var(--crown-accent); flex-shrink: 0; }
+.future { width: 100%; justify-content: space-between; font-weight: 500; margin-top: .45rem; }
+.clinic:hover strong, .future:hover, .intro a:hover { color: var(--crown-accent-hover); text-decoration: underline; text-underline-offset: .23em; }
+.contact { background: var(--crown-surface); }
+.contact .grid { grid-template-columns: 1.3fr minmax(0, .95fr); }
+.contact p { max-width: 56ch; margin-bottom: 1.35rem; }
+.contact .phones > a { background: white; min-height: 64px; padding: 1rem 1.3rem; }
+.contact .phones > a > span { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .2rem .75rem; }
+.contact .phones > a > span > span:first-child { font-size: .9rem; color: var(--crown-evergreen); }
+@media (max-width: 880px) {
+  .locations .grid, .contact .grid, .comparison .grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 43rem; }
+  .grid p { max-width: none; }
+  .clinic { gap: .9rem; font-size: .85rem; }
+  .thumbnail { aspect-ratio: .95; }
+  .contact .phones > a { padding-inline: .9rem; }
+}
+@media (max-width: 410px) {
+  .clinic { grid-template-columns: 4.2rem minmax(0,1fr) auto; gap: .65rem; }
+  .thumbnail { aspect-ratio: .76; }
+  .clinic strong { font-size: 1.23rem; }
+  .clinic span span { font-size: .8125rem; }
+}
+
+.comparison .grid > div { min-width: 0; }
+.comparison { background: #f7f4ec; }
+.comparison .estimate { color: #675e51; font-size: .9rem; line-height: 1.55; }
+.tool { min-width: 0; overflow-wrap: anywhere; background: white; border: 1px solid var(--crown-line); border-radius: .85rem; }
+.dropzone { margin: .85rem; padding: clamp(1.35rem, 3vw, 2.6rem) 1rem; border: 1px dashed #c3b598; border-radius: .55rem; }
+.dropzone[data-dragging=true], .dropzone:focus-within { border-color: var(--crown-evergreen); background: #f2f7f4; }
+.dropzone > svg { color: var(--crown-accent); margin: 0 auto .8rem; }
+.dropzone h3 { font: 400 clamp(1.45rem, 2vw, 1.75rem)/1.2 Georgia, serif; color: var(--crown-evergreen); }
+.tool .dropzone > p { font-size: .94rem; line-height: 1.5; margin: .55rem auto 1.4rem; }
+.chooseFile { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .8rem 1.35rem; background: var(--crown-evergreen); color: white; border-radius: .6rem; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.chooseFile:hover { background: #152e27; }
+.chooseFile:focus-within { outline: 3px solid var(--crown-accent); outline-offset: 3px; }

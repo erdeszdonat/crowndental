@@ -95,22 +95,12 @@
         }
       ]
     },
-    "trustBadges": {
-      "experience": { "title": "30+ rokov skúseností", "desc": "Pevné odborné zázemie" },
-      "lab": { "title": "Vlastné laboratórium", "desc": "Dokonalá kvalita na mieste" },
-      "materials": { "title": "Prémiové materiály", "desc": "Najvyššia kvalita bez kompromisov" },
-      "painless": { "title": "Bezbolestné ošetrenie", "desc": "Empatická starostlivosť" }
-    },
     "locations": {
-      "label": "Naše ambulancie",
-      "title": "Dve ambulancie,",
-      "titleHighlight": "jedna vynikajúca kvalita.",
-      "subtitle": "Vyberte si pobočku, ktorá je vám najbližšie.",
-      "visitClinic": "Prejsť na ambulanciu",
-      "details": "Podrobnosti",
-      "comingSoon": "Čoskoro otvárame!",
-      "esztergomName": "Ordinácia Ostrihom",
-      "budapestName": "Ordinácia Budapešť"
+      "title": "Naše ambulancie v Ostrihome",
+      "story": "Od roku 1994 sme v Ostrihome privítali vyše 15 000 pacientov. So zubármi na Petőfiho ulici aj na ostrove Prímás spolupracuje jeden tím zubných technikov.",
+      "team": "Spoznajte náš tím",
+      "budapestName": "Budapešť, Római-part",
+      "comingSoon": "pripravujeme"
     },
     "stats": {
       "label": "Fakty a čísla",
@@ -123,17 +113,14 @@
       "days": { "label": "zhotovenie korunky", "desc": "Rýchle, presné zubné náhrady." }
     },
     "quoteAnalyzer": {
-      "badge": "AI Kalkulátor cien",
-      "title": "Zdá sa vám cenová ponuka inde",
-      "titleHighlight": "príliš drahá?",
-      "desc": "Nahrajte svoju existujúcu cenovú ponuku (obrázok alebo PDF). Náš systém ju okamžite analyzuje a ukáže, koľko ušetríte s naším vlastným laboratóriom!",
-      "socialProof": "Viac ako <b>500+</b> pacientov ušetrilo s nami.",
+      "title": "Koľko by to stálo u nás?",
+      "desc": "Ak už máte cenovú ponuku od zubára, môžete si porovnať ceny jednotlivých ošetrení s našimi. Porovnanie vám pošleme aj e-mailom.",
+      "estimate": "Odhad pripraví umelá inteligencia. Presnú cenu vám povieme po osobnom vyšetrení.",
       "step1": {
-        "dropzone": "Sem pretiahnite cenovú ponuku",
-        "dropzoneHint": "alebo kliknite pre výber súboru (fotografia alebo PDF)",
-        "compressionActive": "✓ Automatická kompresia obrázkov aktívna",
+        "dropzone": "Vaša cenová ponuka",
+        "dropzoneHint": "Vyberte čitateľnú fotografiu alebo súbor PDF.",
         "selectFile": "Vybrať súbor",
-        "optimizing": "Optimalizujem obrázok..."
+        "optimizing": "Pripravujeme fotografiu…"
       },
       "step2": {
         "uploadedFile": "Nahraný súbor:",
@@ -145,10 +132,10 @@
         "phone": "Telefónne číslo *",
         "phonePlaceholder": "+421...",
         "terms": "Súhlasím s <aszf>Obchodnými podmienkami</aszf> a Ochranou osobných údajov a žiadam cenovú ponuku e-mailom.",
-        "analyzeButton": "Spustiť analýzu"
+        "analyzeButton": "Porovnať ceny"
       },
       "step3": {
-        "title": "Analýza AI prebieha...",
+        "title": "Porovnávame ceny…",
         "subtitle": "Tento proces môže trvať 15–40 sekúnd."
       },
       "step4": {
@@ -207,9 +194,9 @@
       "items": []
     },
     "cta": {
-      "title": "Ste pripravení urobiť prvý krok?",
-      "subtitle": "Objednajte sa online alebo nám zavolajte a dohodnite si vhodný ďalší krok.",
-      "bookOnline": "Online objednanie"
+      "title": "Ako vám môžeme pomôcť?",
+      "subtitle": "Neviete, na aké ošetrenie sa objednať? Povedzte nám, čo vás trápi. Dohovoríte sa s nami po slovensky, maďarsky, anglicky aj nemecky.",
+      "bookOnline": "Požiadať o termín"
     },
     "faq": {
       "label": "Vedomostná báza",
@@ -245,8 +232,8 @@
           "answer": "Ak už máte cenovú ponuku z inej ambulancie (na papieri alebo ako PDF), jednoducho ju odfotografujte a nahrajte do kalkulátora na našej domovskej stránke. Náš systém ju okamžite porovná s našimi cenami a ukáže, koľko ušetríte za rovnaké ošetrenia."
         },
         {
-          "question": "Ako sa môžem objednať?",
-          "answer": "Požiadajte o termín online alebo zavolajte do ambulancie Prímás Sziget na +36 70 604 2500. Ak sa nám nedovoláte, zavolajte do ambulancie na Petőfiho ulici: +36 30 589 2468. V novej ambulancii sú dostupné aj okamžité termíny; aktuálnu dostupnosť a váš termín potvrdí náš tím."
+          "question": "Ako môžem požiadať o termín?",
+          "answer": "Zavolajte do ambulancie Prímás Sziget na +36 70 604 2500 alebo na Petőfiho ulicu na +36 30 589 2468. Po odoslaní online žiadosti vám zavoláme a dohodneme si čas aj miesto návštevy."
         }
       ]
     }

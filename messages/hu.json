@@ -95,22 +95,12 @@
         }
       ]
     },
-    "trustBadges": {
-      "experience": { "title": "30+ Év Tapasztalat", "desc": "Biztos szakmai háttér" },
-      "lab": { "title": "Saját Labor", "desc": "Tökéletes minőség, helyben" },
-      "materials": { "title": "Prémium Anyagok", "desc": "Csúcsminőség kompromisszumok nélkül" },
-      "painless": { "title": "Fájdalommentes", "desc": "Empatikus ellátás" }
-    },
     "locations": {
-      "label": "Rendelőink",
-      "title": "Több rendelő,",
-      "titleHighlight": "egy kimagasló minőség.",
-      "subtitle": "Válassza ki az Önhöz legközelebb eső helyszínt.",
-      "visitClinic": "Tovább a rendelőhöz",
-      "details": "Részletek",
-      "comingSoon": "Hamarosan Nyitunk!",
-      "esztergomName": "Esztergomi Rendelő",
-      "budapestName": "Budapesti Rendelő"
+      "title": "Esztergomi rendelőink",
+      "story": "1994 óta több mint 15 000 pácienst fogadtunk Esztergomban. A Petőfi utcában és a Prímás-szigeten dolgozó fogorvosainkat ugyanaz a fogtechnikai csapat segíti.",
+      "team": "Ismerje meg a csapatunkat",
+      "budapestName": "Budapest, Római-part",
+      "comingSoon": "nyitás előtt"
     },
     "stats": {
       "label": "Tények és számok",
@@ -123,32 +113,29 @@
       "days": { "label": "korona elkészítés", "desc": "Villámgyors, precíz fogpótlás." }
     },
     "quoteAnalyzer": {
-      "badge": "AI Ár-kalkulátor",
-      "title": "Sokallja a más helyen kapott",
-      "titleHighlight": "árajánlatot?",
-      "desc": "Töltse fel a meglévő árajánlatát (kép vagy PDF formátumban). Rendszerünk azonnal kielemzi, és megmutatja, mennyit spórolhat saját laborunkkal!",
-      "socialProof": "Több mint <b>500+</b> páciens spórolt velünk.",
+      "title": "Mennyibe kerülne nálunk?",
+      "desc": "Ha már van fogászati árajánlata, összevetheti a benne szereplő kezelések díját a mi árainkkal. Az összehasonlítást e-mailben is elküldjük.",
+      "estimate": "A becslést mesterséges intelligencia készíti. Pontos árat személyes vizsgálat után tudunk mondani.",
       "step1": {
-        "dropzone": "Húzza ide az árajánlatot",
-        "dropzoneHint": "vagy kattintson a fájl kiválasztásához (Fotó vagy PDF)",
-        "compressionActive": "✓ Automatikus képtömörítés aktív",
-        "selectFile": "Fájl Kiválasztása",
-        "optimizing": "Kép optimalizálása..."
+        "dropzone": "Az Ön árajánlata",
+        "dropzoneHint": "Válasszon egy jól olvasható fotót vagy PDF-et.",
+        "selectFile": "Fájl kiválasztása",
+        "optimizing": "A kép előkészítése…"
       },
       "step2": {
         "uploadedFile": "Feltöltött fájl:",
         "formTitle": "Hova küldhetjük a részletes eredményt?",
-        "fullName": "Teljes Név *",
+        "fullName": "Teljes név *",
         "salutation": "Megszólítás (opcionális)",
         "salutationPlaceholder": "Pl. Mari",
-        "email": "Email cím *",
+        "email": "E-mail-cím *",
         "phone": "Telefonszám *",
         "phonePlaceholder": "+36...",
         "terms": "Elfogadom az <aszf>ÁSZF</aszf>-et és az Adatkezelési Tájékoztatót, és kérem az árajánlatot emailben.",
-        "analyzeButton": "Elemzés Indítása"
+        "analyzeButton": "Árak összehasonlítása"
       },
       "step3": {
-        "title": "AI Elemzés folyamatban...",
+        "title": "A tételek összehasonlítása…",
         "subtitle": "Ez a folyamat 15-40 másodpercet is igénybe vehet."
       },
       "step4": {
@@ -207,9 +194,9 @@
       "items": []
     },
     "cta": {
-      "title": "Készen áll az első lépésre?",
-      "subtitle": "Foglaljon időpontot online, vagy hívjon minket – és ismerje meg személyesen a Crown Dental szemléletét.",
-      "bookOnline": "Online időpontfoglalás"
+      "title": "Miben segíthetünk?",
+      "subtitle": "Ha bizonytalan, milyen kezelésre jelentkezzen, mondja el, mi a panasza. Magyarul, szlovákul, angolul és németül is tudunk segíteni.",
+      "bookOnline": "Időpontot kérek"
     },
     "faq": {
       "label": "Tudástár",
@@ -245,8 +232,8 @@
           "answer": "Ha van már egy másik rendelőtől származó árajánlata (papíron vagy PDF-ben), csak fotózza le és töltse fel a főoldalunkon lévő kalkulátorba. A rendszerünk másodpercek alatt összeveti a mi árainkkal, és megmutatja, mennyit takaríthat meg nálunk ugyanazokért a kezelésekért."
         },
         {
-          "question": "Hogyan tudok időpontot foglalni?",
-          "answer": "Kérjen időpontot online, vagy hívja a Prímás Szigeti rendelőt: +36 70 604 2500. Ha nem ér el minket, hívja a Petőfi utcai rendelőt: +36 30 589 2468. Új rendelőnkben azonnali időpontok is elérhetők; az aktuális lehetőségeket és a végleges időpontot munkatársaink erősítik meg."
+          "question": "Hogyan kérhetek időpontot?",
+          "answer": "Hívja a Prímás-szigeti rendelőt a +36 70 604 2500 vagy a Petőfi utcait a +36 30 589 2468 számon. Ha online kér időpontot, visszahívjuk, és egyeztetjük a helyszínt és az időpontot."
         }
       ]
     }
