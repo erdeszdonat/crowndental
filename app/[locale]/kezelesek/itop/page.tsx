@@ -1,3 +1,4 @@
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { itopCopy, itopFees, itopPractitioner, itopVisits } from '@/lib/itop';
@@ -68,5 +69,6 @@ export default async function ItopPage({ params }: Props) {
         </div>
       </section>
     </div>
+    <LaserAftercareLink topic="apdt" />
   </main>;
 }

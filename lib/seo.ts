@@ -1,3 +1,4 @@
+import { socialImage } from './socialImage';
 import type { Metadata } from 'next';
 import huMessages from '@/messages/hu.json';
 import enMessages from '@/messages/en.json';
@@ -112,6 +113,8 @@ export function buildLocalizedMetadata({
   const finalDescription = shortenDescription(description);
   const imageUrl = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
+  const share = socialImage(normalizedLocale, { url: imageUrl, width: 1200, height: imageHeight, alt: title });
+
   return {
     title,
     description: finalDescription,
@@ -144,13 +147,13 @@ export function buildLocalizedMetadata({
         .filter((candidate) => candidate !== normalizedLocale)
         .map((candidate) => openGraphLocales[candidate]),
       type: 'website',
-      images: [{ url: imageUrl, width: 1200, height: imageHeight, alt: title }],
+      images: [share],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description: finalDescription,
-      images: [imageUrl],
+      images: [share],
     },
   };
 }

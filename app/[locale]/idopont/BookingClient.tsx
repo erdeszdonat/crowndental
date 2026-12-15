@@ -15,6 +15,7 @@ import { getVeneerLabels } from '@/lib/veneerI18n';
 import { bookingTreatmentIds, type BookingTreatmentId } from '@/lib/bookingTreatment';
 import { getAppointmentClinic } from '@/lib/appointmentClinics';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticScans, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
+import { isLaserTreatmentId, laserBookingLabels, laserBookingOptions } from '@/lib/laserBooking';
 import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { isValidEmail, isValidPhone } from '@/lib/contactValidation';
@@ -122,6 +123,7 @@ const scanFormCopy = {
 type BookingFormProps = {
   directOffer: VeneerOffer;
   initialTreatmentSlug?: BookingTreatmentId;
+  initialLaserArea?: string;
   startAtContact?: boolean;
 };
 
@@ -131,7 +133,7 @@ function hygieneUpgradeFor(treatment: string) {
   return { target, price: hygienePrices[target], difference: hygienePrices[target] - hygienePrices[treatment] } as const;
 }
 
-export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact = false, onTreatmentChange }: BookingFormProps & { onTreatmentChange?: (id: string) => void }) {
+export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserArea, startAtContact = false, onTreatmentChange }: BookingFormProps & { onTreatmentChange?: (id: string) => void }) {
   const t = useTranslations('booking');
   const locale = useLocale();
   const safeLocale = normalizeLocale(locale);
@@ -156,6 +158,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
   const [formData, setFormData] = useState({ name: '', nickname: '', email: '', phone: '', treatment: initialTreatmentSlug ?? '' });
   const [smileSelection, setSmileSelection] = useState<SmileSelection | null>(null);
   const [otherNote, setOtherNote] = useState('');
+  const [laserArea, setLaserArea] = useState(initialLaserArea ?? '');
   const [upgradeRequested, setUpgradeRequested] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const idempotencyKeyRef = useRef<string | null>(null);
@@ -181,12 +184,15 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
   const otherNotePlaceholder = otherNotePlaceholders[safeLocale] ?? otherNotePlaceholders.hu;
   const feedback = bookingFeedback[safeLocale];
 
-  const treatmentLabels: Record<string, string> = { ...t.raw('treatments'), ...veneerLabels, ...diagnosticBookingLabels[safeLocale] };
+  const treatmentLabels: Record<string, string> = { ...t.raw('treatments'), ...veneerLabels, ...diagnosticBookingLabels[safeLocale], ...laserBookingLabels(safeLocale) };
   const isOther = formData.treatment === 'egyeb';
   const upgrade = hygieneUpgradeFor(formData.treatment);
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
   const diagnosticClinic = isDiagnosticTreatmentId(selectedTreatment) ? getAppointmentClinic(diagnosticClinicId) : null;
   const scan = diagnosticScans.find(scan => scan.id === selectedTreatment);
+  const laser = isLaserTreatmentId(selectedTreatment) ? selectedTreatment : null;
+  const laserOptions = laser ? laserBookingOptions(safeLocale, laser) : [];
+  const laserVisit = laser === 'afta' ? laserOptions[0] : laserOptions.find(row => row.id === laserArea);
   const treatmentLabel = treatmentLabels[selectedTreatment] ?? '';
   const countLabel = smileCountLabel(smileSelection, safeLocale);
   const treatmentDetail = isOther ? otherNote : countLabel;
@@ -231,6 +237,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
     const { name, value } = e.currentTarget;
     if (name === 'treatment') {
       onTreatmentChange?.(value);
+      setLaserArea('');
       setUpgradeRequested(false);
       setSmileSelection(null);
     }
@@ -272,6 +279,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
         name, nickname, email, phone,
         city: 'Esztergom',
         treatmentId: selectedTreatment,
+        laserArea: laserVisit?.id,
         treatment: treatmentDetail ? `${treatmentLabel}: ${treatmentDetail}` : treatmentLabel,
         analytics: bookingAnalyticsContext(),
         locale: safeLocale,
@@ -317,7 +325,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
   };
 
   return (
-    <div ref={panelRef} className="crown-booking-panel">
+    <div ref={panelRef} className="crown-booking-panel min-w-0">
       <ol className="crown-booking-progress" aria-label={t('title')}>
         {copy.steps.map((label, i) => <li key={label} aria-current={step === i + 1 ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}
       </ol>
@@ -326,7 +334,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
       <form key={step} onSubmit={step === 2 ? handleSubmit : handleNext} onChange={markStarted}
         onInvalidCapture={() => trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' })}
         aria-busy={isSubmitting}>
-        <fieldset disabled={!interactive || isSubmitting} className="space-y-5">
+        <fieldset disabled={!interactive || isSubmitting} className="min-w-0 space-y-5">
           {step === 1 && <>
               <div>
                 <label htmlFor="booking-treatment" className="crown-field-label">{t('treatment')} *</label>
@@ -377,6 +385,38 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
                   onChange={event => { idempotencyKeyRef.current = null; setSubmitError(null); setOtherNote(event.target.value); }} />
               </div>}
           </>}
+          {laser && <div className="space-y-2 rounded-xl border border-[var(--crown-line)] bg-[var(--crown-surface)] px-4 py-3 text-[var(--crown-ink)]">
+            {step === 2 && <div className="flex flex-wrap items-center justify-between gap-x-3 [overflow-wrap:anywhere]">
+              <strong>{treatmentLabel}</strong>
+              <button type="button" className="min-h-11 text-sm font-semibold text-[var(--crown-accent)] underline" onClick={editTreatment}>{t('laser.change')}</button>
+            </div>}
+            {laser !== 'afta' && <>
+              <label htmlFor="booking-laser-area" className="crown-field-label">{t(`laser.${laser}`)}</label>
+              <select id="booking-laser-area" className="crown-input" value={laserVisit?.id ?? ''}
+                onChange={event => {
+                  idempotencyKeyRef.current = null;
+                  setSubmitError(null);
+                  const area = event.currentTarget.value;
+                  if (area === 'afta') {
+                    // Also let patients arriving via the general laser link jump straight to ulcer care.
+                    onTreatmentChange?.('afta');
+                    setFormData(previous => ({ ...previous, treatment: 'afta' }));
+                  }
+                  setLaserArea(area);
+                }}>
+                <option value="">{t('laser.undecided')}</option>
+                {laser === 'lagylezer' && <option value="afta">{treatmentLabels.afta}</option>}
+                {laserOptions.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+              </select>
+            </>}
+            <div aria-live="polite">
+              {laserVisit && <>
+                {laser !== 'afta' && <p className="mb-1 text-sm">{laserVisit.name}</p>}
+                <p><strong>{laserVisit.formattedFee}</strong> · {laserVisit.duration}</p>
+                {laser === 'afta' && <p className="mt-1 text-sm">{t('laser.afta')}</p>}
+              </>}
+            </div>
+          </div>}
           {diagnosticClinic && <div className="rounded-xl bg-sky-50 px-4 py-3 text-slate-800">
             <p aria-live="polite">
               <strong>{treatmentLabel}{scan && ' · ' + hygieneFee(safeLocale, scan.fee)}</strong>
@@ -424,7 +464,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
             <ClinicPhoneLinks tone="light" clinic={diagnosticClinic?.id} showDistrict={Boolean(diagnosticClinic)} />
           </div>}
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3">
-            {step > 1 && !scan && <button type="button" onClick={editTreatment} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
+            {step > 1 && !scan && !laser && <button type="button" onClick={editTreatment} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
             <button type="submit" className="crown-button flex-1" disabled={isSubmitting}>
               {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('submitting')}</> : <>{t(step === 2 ? 'submit' : 'nextStep')}<ArrowRight size={18} aria-hidden="true" /></>}
             </button>
@@ -436,7 +476,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, startAtContact 
   );
 }
 
-export default function BookingClient({ directOffer, initialTreatmentSlug, startAtContact }: BookingFormProps) {
+export default function BookingClient({ directOffer, initialTreatmentSlug, initialLaserArea, startAtContact }: BookingFormProps) {
   const t = useTranslations('booking');
   const locale = useLocale();
   const copy = getSiteCopy(locale);
@@ -449,10 +489,10 @@ export default function BookingClient({ directOffer, initialTreatmentSlug, start
           <header className="crown-booking-header">
             <p className="crown-eyebrow">{copy.bookingEyebrow}</p>
             <h1>{t('title')}</h1>
-            <p className="crown-lead">{diagnostic ? scanFormCopy[normalizeLocale(locale)].intro : copy.bookingIntro}</p>
+            <p className="crown-lead">{diagnostic ? scanFormCopy[normalizeLocale(locale)].intro : isLaserTreatmentId(selectedTreatment) ? t('laser.intro') : copy.bookingIntro}</p>
           </header>
           <div className="crown-booking-layout">
-            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} startAtContact={startAtContact} onTreatmentChange={setSelectedTreatment} />
+            <BookingForm directOffer={directOffer} initialTreatmentSlug={initialTreatmentSlug} initialLaserArea={initialLaserArea} startAtContact={startAtContact} onTreatmentChange={setSelectedTreatment} />
             <aside className="crown-booking-help">
               <h2>{copy.nextTitle}</h2>
               <ol>{copy.next.map(item => <li key={item}>{item}</li>)}</ol>

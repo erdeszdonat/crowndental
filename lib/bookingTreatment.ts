@@ -1,17 +1,19 @@
 import { diagnosticTreatmentIds, isDiagnosticTreatmentId } from './diagnosticBooking';
 import { imagingBookingForPath } from './imagingGuides';
+import { laserGuideForSlug } from './laserGuides';
 
 // These IDs are shared by all four locales. The appointment keeps the translated label.
 export const bookingTreatmentIds = [
   'allapotfelmeres', 'fogszabalyozas', 'implantatum', 'koronak-hidak', 'fogfeherites',
   'direkt-hej', 'indirekt-hej', 'hollywood-mosoly', 'fogko', 'air-polishing', 'premium-biofilm-terapia', 'itop', 'itop-kontroll', ...diagnosticTreatmentIds,
-  'fogsor', 'szajsebeszet', 'gyokerkezeles', 'fogtomes', 'fogszabalyozo-kezeles',
+  'afta', 'lagylezer', 'apdt', 'fogsor', 'szajsebeszet', 'gyokerkezeles', 'fogtomes', 'fogszabalyozo-kezeles',
   'gyerekfogaszat', 'gockutatas', 'esztetikai-fogaszat', 'fogtechnikai-megoldasok', 'egyeb',
 ] as const;
 
 export type BookingTreatmentId = typeof bookingTreatmentIds[number];
 
 export function bookingTreatmentId(value: string | null): BookingTreatmentId | undefined {
+  if (value === 'lagylezer-terapia') return 'lagylezer';
   if (value === 'foghuzas') return 'szajsebeszet';
   return bookingTreatmentIds.find(id => id === value);
 }
@@ -37,6 +39,8 @@ const articleTopics: [BookingTreatmentId, RegExp][] = [
 ];
 
 export function articleBookingTreatment(slug: string, title = ''): BookingTreatmentId | undefined {
+  const laser = laserGuideForSlug(slug);
+  if (laser) return laser.bookingTreatment;
   const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[-_]/g, ' ').replace(/crown dental\w*/g, '');
   // Prefer the editorial title: older Sanity slugs can be truncated or describe an earlier title.
@@ -66,7 +70,10 @@ export function bookingHref(prefix: string, pathname: string) {
   const imaging = imagingBookingForPath(pathname);
   if (imaging) return base + '?kezeles=' + imaging;
   const article = /^\/blog\/([^/]+)$/.exec(path);
-  if (article) return base + '?cikk=' + encodeURIComponent(article[1]);
+  if (article) {
+    const laser = laserGuideForSlug(article[1]);
+    return laser ? base + '?kezeles=' + laser.bookingTreatment : base + '?cikk=' + encodeURIComponent(article[1]);
+  }
   const slug = path === '/hollywood-mosoly' ? 'hollywood-mosoly' : /^\/kezelesek\/([^/]+)$/.exec(path)?.[1];
   const treatment = bookingTreatmentId(slug ?? null);
   return treatment ? base + '?kezeles=' + treatment : base;

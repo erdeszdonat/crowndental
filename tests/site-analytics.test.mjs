@@ -107,9 +107,9 @@ test('unknown paths and IDs cannot leak through route parameters', () => {
   assert.equal(analytics.measurementPage('/sk/karacsonyi-utalvanyok?osszeg=25000'), 'karacsonyi-utalvanyok');
 });
 
-test('veneer campaigns retain first-party attribution and send only a generic category externally in all four locales', () => {
+test('veneer and laser campaigns retain first-party attribution and send only a generic category externally in all four locales', () => {
   for (const locale of ['hu', 'en', 'de', 'sk']) {
-    for (const page of ['hollywood-mosoly', 'kezelesek/direkt-hej', 'kezelesek/indirekt-hej']) {
+    for (const page of ['hollywood-mosoly', 'kezelesek/direkt-hej', 'kezelesek/indirekt-hej', 'kezelesek/lagylezer-terapia', 'kezelesek/apdt']) {
       const e = environment(); e.grant();
       const pathname = `${locale === 'hu' ? '' : `/${locale}`}/${page}`;
       assert.equal(e.analytics.measurementPage(pathname), page);

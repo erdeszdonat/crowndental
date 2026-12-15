@@ -1,3 +1,5 @@
+import { socialImage } from '@/lib/socialImage';
+import { normalizeLocale, SITE_URL } from '@/lib/seo';
 import type { Metadata } from 'next';
 import BookingSuccessClient from './BookingSuccessClient';
 
@@ -32,7 +34,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const metadata = metadataByLocale[params.locale] ?? metadataByLocale.hu;
 
+  const share = socialImage(normalizeLocale(params.locale), { url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'Crown Dental Esztergom' });
   return {
+    twitter: { card: 'summary_large_image', images: [share] },
     title: { absolute: metadata.title },
     description: metadata.description,
     robots: { index: false, follow: false },
@@ -45,6 +49,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       url: metadata.canonical,
       siteName: 'Crown Dental',
       type: 'website',
+      images: [share],
     },
   };
 }

@@ -252,6 +252,14 @@
     }
   },
   "booking": {
+    "laser": {
+      "intro": "Enter your contact details so we can arrange the time and clinic with you.",
+      "afta": "You can request treatment for a canker sore directly. There is no separate examination fee.",
+      "lagylezer": "What can we help with? (optional)",
+      "apdt": "Which area needs treatment? (optional)",
+      "undecided": "I would like to discuss this with the clinic",
+      "change": "Change treatment"
+    },
     "hygieneUpgrade": {
       "perArch": "{price} per arch",
       "difference": "An extra {amount} per arch",

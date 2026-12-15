@@ -8,6 +8,7 @@ import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import { useChristmasPhase } from '@/lib/vouchers/useVoucherSeason';
 import type { christmasPhase } from '@/lib/vouchers/storefront';
 import { ChristmasVoucherBanner, HomeHygiene } from '@/components/HomeCampaigns';
+import HomeLaser from '@/components/HomeLaser';
 import OpeningAnnouncement from '@/components/OpeningAnnouncement';
 import TreatmentNavigation from '@/components/TreatmentNavigation';
 import React, { useState, useRef } from 'react';
@@ -925,6 +926,7 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, initi
       <main className="pt-16 sm:pt-20">
         <TreatmentNavigation locale={openingLocale} festive={season !== 'off'} />
         <HomeHygiene locale={openingLocale} />
+        <HomeLaser locale={openingLocale} />
         {season === 'advent' && <ChristmasVoucherBanner locale={openingLocale} />}
         <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.locations['primas-sziget']?.imageUrl?.split('?')[0]} />
         <div className="crown-page crown-home-sections">

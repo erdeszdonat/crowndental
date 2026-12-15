@@ -1,4 +1,5 @@
 'use client';
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import { itopCopy } from '@/lib/itop';
 import { normalizeLocale } from '@/lib/seo';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
@@ -204,6 +205,7 @@ export default function FogszabalyozasClient({ imageUrl }: { imageUrl: string })
         <ProblemSolution />
         <Benefits />
         <ProcessSection />
+        <LaserAftercareLink topic="irritation" />
         <AppointmentCTASection />
         <FAQSection />
       </main>

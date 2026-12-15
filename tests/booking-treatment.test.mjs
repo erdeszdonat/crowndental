@@ -14,10 +14,13 @@ function load(file, imports = {}) {
   } });
   return exports;
 }
+const laserPrices = load('lib/laserPrices.ts');
+const laserBooking = load('lib/laserBooking.ts', { './laserPrices': laserPrices });
+const laserGuides = load('lib/laserGuides.ts');
 const diagnostics = load('lib/diagnosticBooking.ts');
 const imagingGuides = load('lib/imagingGuides.ts');
 const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } =
-  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides });
+  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides, './laserGuides': laserGuides });
 
 test('links on published imaging articles book the same scan as their editorial CTA', () => {
   for (const { slug, bookingTreatment } of imagingGuides.imagingPatientGuides) {
@@ -33,7 +36,7 @@ test('all locales offer consultation first and orthodontic consultation second, 
   for (const locale of ['hu', 'en', 'de', 'sk']) {
     const { treatments } = JSON.parse(read('messages/' + locale + '.json')).booking;
     for (const id of bookingTreatmentIds.filter(id => !['direkt-hej','indirekt-hej','hollywood-mosoly'].includes(id))) {
-      assert.ok(treatments[id] || diagnostics.diagnosticBookingLabels[locale][id], locale + ': ' + id);
+      assert.ok(treatments[id] || diagnostics.diagnosticBookingLabels[locale][id] || laserBooking.laserBookingLabels(locale)[id], locale + ': ' + id);
     }
   }
   assert.equal(bookingTreatmentId('unlisted'), undefined);
@@ -110,6 +113,33 @@ test('imaging links resolve with the same four scan fees in all price lists and 
       assert.equal(bookingTreatmentId(id), id);
       assert.equal(amount(rows.find(row => row.diagnostic === id).price), fee);
       assert.equal(amount(PRICE_LIST[quoteKeys[id]]), fee);
+    }
+  }
+});
+
+test('laser pages, localized guides and all stand-alone prices preselect the right appointment', () => {
+  for (const locale of ['hu', 'sk', 'en', 'de']) {
+    const prefix = locale === 'hu' ? '' : '/' + locale;
+    for (const [slug, id] of [['lagylezer-terapia', 'lagylezer'], ['apdt', 'apdt']]) {
+      assert.equal(bookingHref(prefix, prefix + '/kezelesek/' + slug), prefix + '/idopont?kezeles=' + id);
+    }
+    for (const [key, slugs] of Object.entries(laserGuides.laserGuideSlugs)) {
+      const expected = laserGuides.laserGuides[key].bookingTreatment;
+      assert.equal(bookingHref(prefix, prefix + '/blog/' + slugs[locale]), prefix + '/idopont?kezeles=' + expected);
+      assert.equal(articleBookingTreatment(slugs[locale], 'Foghúzás'), expected);
+    }
+    for (const [id, price] of Object.entries(laserPrices.laserPrices)) {
+      const url = new URL(laserPrices.laserBookingPath(id), 'https://www.crowndental.hu');
+      if (id === 'rovid') {
+        assert.notEqual(url.pathname, '/idopont');
+        continue;
+      }
+      const treatment = bookingTreatmentId(url.searchParams.get('kezeles'));
+      assert.ok(laserBooking.isLaserTreatmentId(treatment));
+      const area = url.searchParams.get('terulet') ?? undefined;
+      const label = laserBooking.laserRequestLabel(locale, treatment, area);
+      assert.ok(label.includes(laserPrices.laserFee(locale, price)));
+      assert.equal(laserBooking.laserDuration(locale, label), laserPrices.laserMinutes[id]);
     }
   }
 });

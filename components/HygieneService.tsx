@@ -1,3 +1,4 @@
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ClinicPhoneLinks from './ClinicPhoneLinks';
@@ -107,5 +108,6 @@ export default function HygieneService({ language, slug }: { language: string; s
         )}
       </section>
     </div>
+    <LaserAftercareLink topic="apdt" />
   </main>;
 }

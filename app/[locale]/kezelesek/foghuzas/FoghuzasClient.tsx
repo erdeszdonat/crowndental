@@ -1,4 +1,5 @@
 'use client';
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import TreatmentHero from '@/components/TreatmentHero';
 
 import React, { useState } from 'react';
@@ -189,6 +190,7 @@ export default function FoghuzasClient({ imageUrl }: { imageUrl: string }) {
         <ServicesSection />
         <Benefits />
         <ProcessSection />
+        <LaserAftercareLink topic="aftercare" />
         <AppointmentCTASection />
         <FAQSection />
       </main>
