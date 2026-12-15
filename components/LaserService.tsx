@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Clock3 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import ClinicPhoneLinks from './ClinicPhoneLinks';
 import { buildFaqJsonLd } from '@/lib/faqSchema';
 import { laserContent } from '@/lib/laserContent';
@@ -68,10 +68,7 @@ export default function LaserService({ language, slug }: { language: string; slu
               <p className="crown-lead treatment-lead">{service.introduction}</p>
               <dl className="mt-6 border-l-2 border-[var(--crown-accent)] pl-4">
                 <dt className="font-medium">{featured.name}</dt>
-                <dd className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <strong className="text-3xl tracking-tight">{laserFee(locale, featured.price)}</strong>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium"><Clock3 size={16} aria-hidden />{featured.minutes} {copy.min}</span>
-                </dd>
+                <dd className="mt-1 text-3xl font-bold tracking-tight">{laserFee(locale, featured.price)}</dd>
               </dl>
               <p className="mt-3 text-sm leading-relaxed text-[var(--crown-muted)]">{service.featuredNote}</p>
               <div className="crown-actions">
@@ -93,7 +90,7 @@ export default function LaserService({ language, slug }: { language: string; slu
       <div className="crown-container grid items-start gap-12 py-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:py-16">
         <section id="arak" className="min-w-0" data-cta-location="treatment_prices">
           <h2 className="mb-3 text-3xl">{service.priceHeading}</h2>
-          <p className="text-sm leading-relaxed text-[var(--crown-muted)]">{copy.timeNote}</p>
+          <p className="text-sm leading-relaxed text-[var(--crown-muted)]">{copy.priceNote}</p>
           {groups.map(({ key, anchor, ids }) => (
             <section key={anchor} id={anchor} className="mt-7">
               {key && <h3 className="mb-1 text-lg text-[var(--crown-evergreen)]">{copy.sections[key]}</h3>}
@@ -102,10 +99,7 @@ export default function LaserService({ language, slug }: { language: string; slu
                   const content = <>
                     <span className="min-w-0 text-[0.94rem] font-medium leading-snug [overflow-wrap:anywhere]">{row.name}</span>
                     <span className="ml-auto flex shrink-0 items-center gap-2">
-                      <span className="text-right">
-                        <strong className="block whitespace-nowrap">{laserFee(locale, row.price)}</strong>
-                        <span className="block text-xs text-[var(--crown-muted)]">{row.minutes} {copy.min}</span>
-                      </span>
+                      <strong className="whitespace-nowrap">{laserFee(locale, row.price)}</strong>
                       {row.id !== 'rovid' && <ArrowUpRight className="text-[var(--crown-accent)]" size={18} aria-hidden />}
                     </span>
                   </>;

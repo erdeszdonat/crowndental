@@ -17,10 +17,9 @@ type Service = {
 };
 
 type LaserContent = {
-  min: string;
   illustration: string;
   prices: string;
-  timeNote: string;
+  priceNote: string;
   sections: Record<'serules' | 'iny' | 'utokezeles' | 'kiegeszites', string>;
   processTitle: string;
   faq: string;
@@ -32,8 +31,8 @@ type LaserContent = {
 
 export const laserContent: Record<SupportedLocale, LaserContent> = {
   hu: {
-    min: 'perc', illustration: 'Illusztráció', prices: 'Kezelések és árak',
-    timeNote: 'Az árak egy alkalomra vonatkoznak. Az idő a rendelőben lefoglalt idősávot jelöli.',
+    illustration: 'Illusztráció', prices: 'Kezelések és árak',
+    priceNote: 'Az árak egy alkalomra vonatkoznak.',
     sections: { serules: 'Afta, herpesz és szájsebek', iny: 'Íny és fogágy', utokezeles: 'Műtét utáni kiegészítő kezelés', kiegeszites: 'Kizárólag más kezelés mellett' },
     processTitle: 'Mi történik a rendelőben?', faq: 'Gyakori kérdések', sources: 'Szakmai források', guidesTitle: 'Pácienseink kérdezték',
     guides: {
@@ -90,8 +89,8 @@ export const laserContent: Record<SupportedLocale, LaserContent> = {
     },
   },
   en: {
-    min: 'min', illustration: 'Illustration', prices: 'Treatments and prices',
-    timeNote: 'Fees are per session. The times shown are appointment slots at the clinic.',
+    illustration: 'Illustration', prices: 'Treatments and prices',
+    priceNote: 'Fees are per session.',
     sections: { serules: 'Mouth ulcers, cold sores and irritation', iny: 'Gum care', utokezeles: 'Care after surgery', kiegeszites: 'Only during another treatment' },
     processTitle: 'What happens at your visit?', faq: 'Common questions', sources: 'Clinical sources', guidesTitle: 'Patient guides',
     guides: {
@@ -148,8 +147,8 @@ export const laserContent: Record<SupportedLocale, LaserContent> = {
     },
   },
   sk: {
-    min: 'min', illustration: 'Ilustračná fotografia', prices: 'Ošetrenia a ceny',
-    timeNote: 'Ceny platia za jedno ošetrenie. Uvedený čas označuje dĺžku rezervovaného termínu v ambulancii.',
+    illustration: 'Ilustračná fotografia', prices: 'Ošetrenia a ceny',
+    priceNote: 'Ceny platia za jedno ošetrenie.',
     sections: { serules: 'Afty, opary a poranenia v ústach', iny: 'Ďasná a parodont', utokezeles: 'Starostlivosť po zákroku', kiegeszites: 'Len ako súčasť iného ošetrenia' },
     processTitle: 'Ako prebieha návšteva?', faq: 'Časté otázky', sources: 'Odborné zdroje', guidesTitle: 'Otázky našich pacientov',
     guides: {
@@ -206,8 +205,8 @@ export const laserContent: Record<SupportedLocale, LaserContent> = {
     },
   },
   de: {
-    min: 'Min.', illustration: 'Beispielbild', prices: 'Behandlungen und Preise',
-    timeNote: 'Die Preise gelten pro Sitzung. Die Zeitangaben beziehen sich auf den reservierten Termin in der Praxis.',
+    illustration: 'Beispielbild', prices: 'Behandlungen und Preise',
+    priceNote: 'Die Preise gelten pro Sitzung.',
     sections: { serules: 'Aphthen, Lippenherpes und Druckstellen', iny: 'Zahnfleisch und Zahnhalteapparat', utokezeles: 'Nachsorge nach einem Eingriff', kiegeszites: 'Nur in Verbindung mit einer anderen Behandlung' },
     processTitle: 'Wie läuft der Termin ab?', faq: 'Häufige Fragen', sources: 'Fachquellen', guidesTitle: 'Fragen aus unserer Praxis',
     guides: {

@@ -412,7 +412,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
             <div aria-live="polite">
               {laserVisit && <>
                 {laser !== 'afta' && <p className="mb-1 text-sm">{laserVisit.name}</p>}
-                <p><strong>{laserVisit.formattedFee}</strong> · {laserVisit.duration}</p>
+                <p><strong>{laserVisit.formattedFee}</strong></p>
                 {laser === 'afta' && <p className="mt-1 text-sm">{t('laser.afta')}</p>}
               </>}
             </div>
