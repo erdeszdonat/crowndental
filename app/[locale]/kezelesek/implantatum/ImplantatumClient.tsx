@@ -1,4 +1,5 @@
 'use client';
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import ItopAftercareLink from '@/components/ItopAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import TreatmentHero from '@/components/TreatmentHero';
@@ -144,6 +145,7 @@ export default function ImplantatumClient({ imageUrl }: { imageUrl: string }) {
         <ProblemSolution />
         <Benefits />
         <ProcessSection />
+        <LaserAftercareLink topic="aftercare" />
         <QuoteAnalyzerSection />
         <ItopAftercareLink />
         <FAQSection />

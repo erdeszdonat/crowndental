@@ -115,3 +115,12 @@ test('client success events cannot manufacture bookings and form events keep saf
   c.window.emit('crown-site-event',{event:'booking_start',step:1,email:'PRIVATE'});await c.drain();
   const events=c.requests.flatMap(r=>r.events);assert.equal(events.some(e=>e.event==='booking_success'),false);assert.equal(events.some(e=>e.event==='booking_start'),true);assert.equal(JSON.stringify(events).includes('PRIVATE'),false);stop();
 });
+
+test('the internal report recognises both laser pages without accepting query fields or private area names', () => {
+  const { PAGE_NAMES } = load('lib/analyticsReport.ts');
+  for (const page of ['kezelesek/lagylezer-terapia', 'kezelesek/apdt']) {
+    assert.ok(PAGE_NAMES[page]);
+    assert.equal(rules.cleanAnalyticsEvent({ id: randomUUID(), event: 'page_view', page }).page, page);
+    assert.equal(rules.cleanAnalyticsEvent({ id: randomUUID(), event: 'page_view', page: page + '?terulet=kvadrans' }).page, 'other');
+  }
+});

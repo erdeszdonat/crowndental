@@ -1,4 +1,5 @@
 'use client';
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import TreatmentHero from '@/components/TreatmentHero';
 
@@ -192,6 +193,7 @@ export default function SzajsebeszetClient({ imageUrl }: { imageUrl: string }) {
         <ServicesSection />
         <Benefits />
         <ProcessSection />
+        <LaserAftercareLink topic="aftercare" />
         <AppointmentCTASection />
         <FAQSection />
       </main>

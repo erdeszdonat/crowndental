@@ -40,6 +40,7 @@ function load(file, imports = {}, globals = {}) {
   return testModule.exports;
 }
 
+const laser = load('lib/laserBooking.ts', { './laserPrices': load('lib/laserPrices.ts') });
 const normalizeLocale = value => ['hu', 'en', 'sk', 'de'].includes(value) ? value : 'hu';
 
 function environment({ role = 'admin', appointment = {}, readError = null, missing = false, mailStatus = 200, mailBody = { id: 'test-email-id' }, networkError = false, authError = false, originError = false, finalSaveError = null, beforeMailResponse } = {}) {
@@ -112,6 +113,7 @@ function environment({ role = 'admin', appointment = {}, readError = null, missi
     '@/lib/names': { getPreferredGreetingName: (name, nickname) => nickname || name },
     '@/lib/appointmentClinics': clinics,
     '@/lib/diagnosticBooking': load('lib/diagnosticBooking.ts'),
+    '@/lib/laserBooking': laser,
     '@/lib/adminAuth': {
       requireAdminSession: () => { guards.push('auth'); return authError ? json({ error: 'unauthorized' }, { status: 401 }) : null; },
     },
@@ -780,5 +782,25 @@ test('explicit imaging choice works for a Helischer visit and invalid choices ca
     const invalid = environment();
     assert.equal((await invalid.submit({ includeImagingNotice: value })).status, 400);
     assert.equal(invalid.emails.length, 0);
+  }
+});
+
+test('laser confirmation preserves the requested time in Google Calendar and ICS without a consultation charge', async () => {
+  for (const locale of ['hu', 'sk', 'de', 'en']) {
+    for (const [id, area, end] of [
+      ['afta', undefined, '144000'], ['lagylezer', 'fogagy', '145000'],
+      ['apdt', '1-3-fog', '144500'], ['apdt', 'kvadrans', '145000'],
+      ['apdt', 'allcsont', '150000'], ['apdt', 'teljes', '153000'],
+    ]) {
+      const treatment = laser.laserRequestLabel(locale, id, area);
+      const env = environment({ appointment: { treatment, locale } });
+      assert.equal((await env.submit()).status, 200);
+      const html = env.emails[0].payload.html;
+      const { google, ics } = calendarLinks(html);
+      assert.equal(google.searchParams.get('dates'), '20261103T143000/20261103T' + end);
+      assert.equal(ics.searchParams.get('end'), '20261103T' + end);
+      assert.ok(ics.searchParams.get('details').includes(treatment));
+      if (id === 'afta') assert.doesNotMatch(visibleText(html), /10[ ,.]*000 (Ft|HUF)|CBCT/);
+    }
   }
 });

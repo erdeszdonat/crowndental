@@ -1,6 +1,8 @@
 'use client';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import SharedTreatmentCard from '@/components/TreatmentCard';
+import { laserBookingPath, laserFee, laserFees, laserSlugs } from '@/lib/laserPrices';
+import { laserNavigation } from '@/lib/laserNavigation';
 import { getSiteCopy } from '@/lib/siteCopy';
 import type { DiagnosticTreatmentId } from '@/lib/diagnosticBooking';
 import type { BookingTreatmentId } from '@/lib/bookingTreatment';
@@ -40,9 +42,14 @@ function HeroSection() {
 
 function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, string> }) {
   const t = useTranslations('treatments');
-  const cards = t.raw('cards') as Array<{ id: string; title: string; description: string; href?: string }>;
-  const hygieneImages: Record<string, string> = { itop: '/images/blog/biofilmfestes-fogmosas-utan.webp', 'air-polishing': '/images/hygiene/air-polishing.webp', 'premium-biofilm-terapia': '/images/hygiene/premium-biofilm-terapia.webp' };
+  const baseCards = t.raw('cards') as Array<{ id: string; title: string; description: string; href?: string }>;
+  const cardImages: Record<string, string> = { 'lagylezer-terapia': '/images/laser/lagylezer.webp', apdt: '/images/laser/apdt.webp', itop: '/images/blog/biofilmfestes-fogmosas-utan.webp', 'air-polishing': '/images/hygiene/air-polishing.webp', 'premium-biofilm-terapia': '/images/hygiene/premium-biofilm-terapia.webp' };
   const language = normalizeVeneerLocale(useLocale());
+  const laser = laserNavigation(language);
+  const cards: typeof baseCards = baseCards.flatMap(card => card.id === 'premium-biofilm-terapia'
+    ? [card, ...laserSlugs.map(id => ({
+        id, title: laser.names[id], description: id === 'apdt' ? laser.apdtInfo : laser.laserInfo,
+      }))] : [card]);
   const smilePhotos: Record<string, SmileImage> = { 'hollywood-mosoly': 'portrait', 'direkt-hej': 'natural', 'indirekt-hej': 'ceramic', 'esztetikai-fogaszat': 'bright' };
   return (
     <section className="py-12 sm:py-16 bg-white">
@@ -54,7 +61,8 @@ function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, 
             href={veneerPath(language, card.href || `/kezelesek/${card.id}`)}
             title={card.title}
             description={card.description}
-            imageUrl={hygieneImages[card.id] || sanityImages[card.id] || (card.id === 'fogtomes' ? '/og-esztergom.jpg' : undefined)}
+            price={card.id === 'lagylezer-terapia' ? laser.afta : card.id === 'apdt' ? laser.apdt : undefined}
+            imageUrl={cardImages[card.id] || sanityImages[card.id] || (card.id === 'fogtomes' ? '/og-esztergom.jpg' : undefined)}
             imageAlt={smilePhotos[card.id] ? smileEditorial[language].image[smilePhotos[card.id]] : ''}
             linkLabel={getSiteCopy(language).details}
           />)}
@@ -96,7 +104,20 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
   const locale = useLocale();
   const showEur = locale === 'en' || locale === 'sk' || locale === 'de';
   const site = getSiteCopy(locale);
-  const priceCategories = t.raw('priceCategories') as Array<{ id: string; title: string; items: Array<{ name: string; price: string; highlight?: boolean; slug?: string; diagnostic?: DiagnosticTreatmentId }> }>;
+  const language = normalizeVeneerLocale(locale);
+  const laser = laserNavigation(language);
+  const basePrices = t.raw('priceCategories') as Array<{ id: string; title: string; items: Array<{
+    name: string; price: string; highlight?: boolean; slug?: string; diagnostic?: DiagnosticTreatmentId; bookingPath?: string;
+  }> }>;
+  const laserPrices = laserSlugs.map(slug => ({
+    id: slug, title: laser.names[slug],
+    items: laserFees(language, slug).map(({ id, name, price }) => ({
+      name, price: laserFee(language, price), slug: slug + '#' + id,
+      bookingPath: id === 'rovid' ? undefined : laserBookingPath(id),
+    })),
+  }));
+  const priceCategories: typeof basePrices = basePrices.flatMap(category =>
+    category.id === 'esztetika' ? [category, ...laserPrices] : [category]);
   const labels = getVeneerLabels(locale);
   const veneerOffers = [
     { slug: 'direkt-hej' as const, title: labels.directName, offer: directOffer },
@@ -115,17 +136,26 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
           </motion.p>
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600">{site.location}</p>
           <div className="mt-4 flex justify-center"><ClinicPhoneLinks compact /></div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            {priceCategories.map(({ id, title }) => <a key={id} href={'#' + id} className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4">
+              {title}
+            </a>)}
+          </div>
         </div>
 
         <div className="max-w-4xl mx-auto space-y-8 sm:space-y-12">
-          {priceCategories.map((category, catIndex) => (
-            <motion.div id={category.id} key={category.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ delay: catIndex * 0.1 }} className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
+          {priceCategories.map(category => (
+            <div id={category.id} key={category.id} className="scroll-mt-28 bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
               <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
                 <h3 className="text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
               </div>
+              {category.id === 'lagylezer-terapia' && <p className="border-b border-[var(--crown-line)] bg-[var(--crown-surface)] px-6 py-4 text-sm leading-relaxed sm:px-8">
+                {laser.lead}
+              </p>}
               <div className="divide-y divide-gray-100">
                 {category.items.map((item, itemIndex) => {
                   const bookingId = item.diagnostic ?? (item.slug && priceBookingTreatments[item.slug]);
+                  const bookingPath = item.bookingPath ?? (bookingId ? '/idopont?kezeles=' + bookingId : undefined);
                   const detailsPath = item.diagnostic ? '/diagnosztika#vizsgalatok' : item.slug && '/kezelesek/' + item.slug;
                   return (
                     <div key={itemIndex} className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 sm:px-8 py-4 sm:py-5 transition-colors ${item.highlight ? 'bg-gradient-to-r from-sky-50 to-sky-50' : 'bg-white hover:bg-gray-50'}`}>
@@ -141,8 +171,8 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
                             {hufToEur(item.price)}
                           </span>
                         )}
-                        {bookingId && (
-                          <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-800 underline underline-offset-4" href={veneerPath(locale, '/idopont?kezeles=' + bookingId)} prefetch={false} aria-label={site.book + ' – ' + item.name}>
+                        {bookingPath && (
+                          <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-800 underline underline-offset-4" href={veneerPath(locale, bookingPath)} prefetch={false} aria-label={site.book + ' – ' + item.name}>
                             {site.book}<ArrowRight size={14} aria-hidden="true" />
                           </Link>
                         )}
@@ -151,7 +181,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
           ))}
           <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
             <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">

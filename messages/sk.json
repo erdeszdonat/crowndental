@@ -252,6 +252,14 @@
     }
   },
   "booking": {
+    "laser": {
+      "intro": "Uveďte svoje kontaktné údaje, aby sme s vami mohli dohodnúť termín a miesto ošetrenia.",
+      "afta": "O ošetrenie afty môžete požiadať priamo, bez osobitného poplatku za vyšetrenie.",
+      "lagylezer": "S čím vám môžeme pomôcť? (nepovinné)",
+      "apdt": "Ktorú oblasť chcete ošetriť? (nepovinné)",
+      "undecided": "Chcem sa dohodnúť s ambulanciou",
+      "change": "Zmeniť ošetrenie"
+    },
     "hygieneUpgrade": {
       "perArch": "{price} / zubný oblúk",
       "difference": "O {amount} viac za oblúk",

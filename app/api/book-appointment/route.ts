@@ -1,6 +1,7 @@
 import { isItopVisit, itopPractitioner } from "@/lib/itop";
 import { resolveNfcBooking, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
+import { isLaserTreatmentId, laserRequestLabel } from '@/lib/laserBooking';
 import { getAppointmentClinic, getAppointmentContacts } from '@/lib/appointmentClinics';
 import { nfcCopy } from '@/lib/nfcCopy';
 import { createClient } from '@supabase/supabase-js';
@@ -110,9 +111,10 @@ export async function POST(request: Request) {
     }
     const treatmentId: unknown = body.treatmentId;
     const itopVisit = !nfc && isItopVisit(treatmentId) ? treatmentId : null;
+    const laserVisit = !nfc && isLaserTreatmentId(treatmentId) ? treatmentId : null;
     const suppliedTreatment = cleanText(body.treatment, 280);
-    const diagnostic = isDiagnosticTreatmentId(treatmentId) ? treatmentId : diagnosticIdFromLabel(suppliedTreatment);
-    const city = nfc || itopVisit || diagnostic || body.city === undefined ? 'Esztergom' : cleanText(body.city, 80);
+    const diagnostic = laserVisit ? undefined : isDiagnosticTreatmentId(treatmentId) ? treatmentId : diagnosticIdFromLabel(suppliedTreatment);
+    const city = nfc || itopVisit || diagnostic || laserVisit || body.city === undefined ? 'Esztergom' : cleanText(body.city, 80);
     const clinicFields = nfc ?? (itopVisit
       ? { requested_hygienist_id: itopPractitioner, hygiene_treatment_id: itopVisit }
       : diagnostic ? { requested_clinic_id: diagnosticClinicId } : {});
@@ -123,6 +125,7 @@ export async function POST(request: Request) {
     const locale = normalizeLocale(body.locale || body.marketingConsentLocale);
     const hygieneVisit = nfc?.hygiene_treatment_id ?? itopVisit;
     const treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
+      : laserVisit ? laserRequestLabel(locale, laserVisit, body.laserArea)
       : diagnostic ? diagnosticBookingLabels[locale][diagnostic] : suppliedTreatment;
     const marketingConsent = body.marketingConsent === true;
 

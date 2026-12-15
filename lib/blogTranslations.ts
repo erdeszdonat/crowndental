@@ -1,5 +1,6 @@
 import { articleTranslations } from './blogRouteData.mjs';
 import { clinicStorySlugs } from './clinicStorySlugs';
+import { laserGuideSlugs } from './laserGuides';
 import { openingSlugs } from './openingSlugs';
 import {
   HREFLANG_BY_LOCALE,
@@ -20,6 +21,7 @@ export type BlogTranslationGroup = Record<SupportedLocale, string>;
 export const BLOG_TRANSLATION_GROUPS: readonly BlogTranslationGroup[] = [
   openingSlugs,
   clinicStorySlugs,
+  ...Object.values(laserGuideSlugs),
   ...articleTranslations,
 ] as const;
 

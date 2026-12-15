@@ -252,6 +252,14 @@
     }
   },
   "booking": {
+    "laser": {
+      "intro": "Az időpont és a helyszín egyeztetéséhez adja meg elérhetőségeit.",
+      "afta": "Az afta kezelését közvetlenül kérheti, külön vizsgálati díj nélkül.",
+      "lagylezer": "Miben segíthetünk? (nem kötelező)",
+      "apdt": "Melyik területet szeretné kezeltetni? (nem kötelező)",
+      "undecided": "A rendelővel szeretném egyeztetni",
+      "change": "Kezelés módosítása"
+    },
     "hygieneUpgrade": {
       "perArch": "{price} / állcsont",
       "difference": "Az alapkezeléshez képest +{amount}",

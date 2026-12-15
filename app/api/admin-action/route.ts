@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { getPreferredGreetingName } from '@/lib/names';
 import { authorizeStaff, requireStaffOrigin } from '@/lib/staffAuth';
 import { normalizeLocale, noStoreJson, type SupportedLocale } from '@/lib/serverSecurity';
+import { laserDuration } from '@/lib/laserBooking';
 import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
 import { getAppointmentClinic, getAppointmentContacts, getConsultationImagingNotice, type AppointmentClinicId } from '@/lib/appointmentClinics';
 
@@ -183,12 +184,13 @@ function buildAppointmentDateTimeMeta(
   includeImagingNotice = true,
   explicitlyRequested = false,
 ): AppointmentDateTimeMeta | null {
-  const durationMinutes = appointment.hygiene_treatment_id === 'itop-kontroll' ? 30 : APPOINTMENT_DURATION_MINUTES;
+  const locale = getAppointmentLocale(appointment);
+  const durationMinutes = appointment.hygiene_treatment_id === 'itop-kontroll' ? 30
+    : laserDuration(locale, appointment.treatment) ?? APPOINTMENT_DURATION_MINUTES;
   const parsed = parseAppointmentDateTime(appointmentDateTime, durationMinutes);
   if (!parsed) return null;
 
   const location = clinic.location;
-  const locale = getAppointmentLocale(appointment);
   const imagingNotice = includeImagingNotice ? getConsultationImagingNotice(clinic.id, appointment.treatment, locale, explicitlyRequested) : null;
   const calendarCopy: Record<SupportedLocale, { title: string; appointment: string; treatment: string; phone: string }> = {
     hu: { title: 'Crown Dental fogászati időpont', appointment: 'Időpont', treatment: 'Kezelés', phone: 'Telefon' },

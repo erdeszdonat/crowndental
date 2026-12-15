@@ -422,3 +422,36 @@ test("general and personal iTOP requests go to Oxána without preassigning a cli
     }
   }
 });
+
+test('laser requests save the selected service, fee and duration without a fixed clinic or a separate exam', async () => {
+  const laser = load('lib/laserBooking.ts');
+  for (const locale of ['hu', 'en', 'de', 'sk']) {
+    for (const [treatmentId, laserArea] of [
+      ['afta', undefined], ['afta', 'afta'], ['lagylezer', 'herpesz'], ['lagylezer', undefined],
+      ['apdt', '1-3-fog'], ['apdt', 'kvadrans'], ['apdt', 'allcsont'], ['apdt', 'teljes'], ['apdt', undefined],
+    ]) {
+      const e = booking();
+      const request = { locale, treatmentId, laserArea, nfcCardId: undefined, treatment: 'CBCT (3D) felvétel', city: 'Budapest' };
+      assert.equal((await e.run(request)).status, 200);
+      assert.equal(e.stored.city, 'Esztergom');
+      assert.equal(e.stored.requested_clinic_id, undefined);
+      assert.equal(e.stored.requested_hygienist_id, undefined);
+      assert.equal(e.stored.treatment, laser.laserRequestLabel(locale, treatmentId, laserArea));
+      assert.ok(e.emails[0].html.includes(e.stored.treatment));
+      if (treatmentId === 'afta') {
+        assert.match(e.stored.treatment, /8[\s.,]*000 (Ft|HUF)/);
+        assert.match(e.stored.treatment, /10 (perc|min|Min\.)/);
+        assert.doesNotMatch(e.emails[0].html, /10[\s.,]*000 (Ft|HUF)/);
+      }
+    }
+  }
+});
+
+test('rejects add-ons and forged laser areas before saving or sending a receipt', async () => {
+  for (const [treatmentId, laserArea] of [['afta', 'teljes'], ['lagylezer', 'rovid'], ['apdt', 'afta'], ['apdt', 'toString'], ['apdt', ['kvadrans']]]) {
+    const e = booking();
+    assert.equal((await e.run({ nfcCardId: undefined, treatmentId, laserArea })).status, 400);
+    assert.equal(e.inserts.length, 0);
+    assert.equal(e.emails.length, 0);
+  }
+});

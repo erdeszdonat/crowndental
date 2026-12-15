@@ -68,7 +68,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
     'fogtechnikai-megoldasok', 'itop', 'air-polishing', 'premium-biofilm-terapia'].includes(topic) ? topic : topic === 'fogko' ? 'air-polishing' : 'allapotfelmeres';
   const internationalPath = INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS] ?? INTERNATIONAL_PATIENT_PATHS.hu;
   const coverIsLocal = post?.imageUrl?.startsWith('https://www.crowndental.hu/images/');
-  const articleCta = imagingGuide ? {
+  const articleCta = post?.laserCta ?? (imagingGuide ? {
     title: imagingGuide.bookingTreatment === 'cbct' ? 'Fogászati CT-re kérték?' : 'Időpontot szeretne fogászati röntgenre?',
     detail: 'Írja meg, milyen felvételt kért a fogorvosa. A belvárosi rendelő munkatársa egyezteti Önnel az időpontot.',
     href: bookingLink,
@@ -78,7 +78,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
     detail: 'Válassza ki az összeget, és kérje az utalványt e-mailben vagy nyomtatva.',
     href: '/karacsonyi-utalvanyok#utalvany-vasarlas',
     action: 'Kiválasztom az utalványt',
-  } : { title: t('ctaTitle'), detail: t('ctaSubtitle'), href: bookingLink, action: t('ctaBtn') };
+  } : { title: t('ctaTitle'), detail: t('ctaSubtitle'), href: bookingLink, action: t('ctaBtn') });
 
   if (!post) return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -91,7 +91,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
 
   return (
     <main className="min-h-screen bg-white">
-      <article className={`pb-20 container mx-auto px-4 max-w-4xl ${beforeCover ? 'pt-20 sm:pt-32' : 'pt-32'}`}>
+      <article className={`pb-20 container mx-auto px-4 max-w-4xl ${beforeCover ? 'pt-24 sm:pt-32' : 'pt-32'}`}>
         <a href={`${p}/blog`} className="inline-flex items-center gap-2 text-sky-600 font-bold mb-8 bg-sky-50 px-4 py-2 rounded-full text-sm hover:bg-sky-100 transition-all group">
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {t('backToBlogLabel')}
         </a>
@@ -110,7 +110,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
               {post.authorRole ? ` · ${post.authorRole}` : ''}
             </span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-8 tracking-tight italic">
+          <h1 className={post.laserCta ? 'text-[clamp(2rem,4.4vw,3.55rem)] font-bold leading-[1.12] text-balance mb-6 tracking-tight [overflow-wrap:anywhere]' : 'text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-8 tracking-tight italic'}>
             {post.title}
           </h1>
           {beforeCover}
@@ -220,7 +220,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
               const children = renderSpans(block.children, block.markDefs);
 
               if (block.style === 'h2') result.push(
-                <h2 key={idx} className="text-3xl font-extrabold mt-16 mb-8 text-gray-900 border-b pb-4 border-gray-100">{children}</h2>
+                <h2 key={idx} className="text-3xl font-extrabold mt-16 mb-8 text-gray-900 border-b pb-4 border-gray-100 [overflow-wrap:anywhere]">{children}</h2>
               );
               else if (block.style === 'h3') result.push(
                 <h3 key={idx} className="text-2xl font-bold mt-12 mb-4 text-gray-800">{children}</h3>
@@ -244,8 +244,8 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
         <aside className="mb-20 rounded-[2rem] border border-sky-100 bg-sky-50 p-7 md:p-9">
           <h2 className="text-2xl font-extrabold text-slate-900">{linkCopy.heading}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Link href={imagingGuide ? '/diagnosztika' : `${p}/kezelesek/${treatmentSlug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-              {imagingGuide ? 'Esztergomi diagnosztikai központ' : linkCopy.treatment}<ArrowRight className="h-5 w-5 shrink-0" />
+            <Link href={post.laserCta?.treatmentHref ?? (imagingGuide ? '/diagnosztika' : `${p}/kezelesek/${treatmentSlug}`)} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+              {post.laserCta?.treatment ?? (imagingGuide ? 'Esztergomi diagnosztikai központ' : linkCopy.treatment)}<ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
             <Link href={`${p}/kezelesek`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-5 font-black text-sky-700 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
               {linkCopy.all}<ArrowRight className="h-5 w-5 shrink-0" />
@@ -256,7 +256,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
           </div>
         </aside>
 
-        <div className="p-10 md:p-16 bg-gradient-to-br from-sky-600 to-sky-800 rounded-[3rem] shadow-2xl text-center relative overflow-hidden text-white mt-24 transform hover:scale-[1.01] transition-transform duration-500">
+        <div className="p-6 sm:p-10 md:p-16 [overflow-wrap:anywhere] bg-gradient-to-br from-sky-600 to-sky-800 rounded-[3rem] shadow-2xl text-center relative overflow-hidden text-white mt-24 transform hover:scale-[1.01] transition-transform duration-500">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
           <div className="relative z-10">
@@ -265,7 +265,7 @@ export default function BlogPostClient({ post, beforeCover }: { post: any; befor
             </div>
             <h3 className="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight">{articleCta.title}</h3>
             <p className="text-xl text-sky-100 mb-10 max-w-2xl mx-auto font-light leading-relaxed">{articleCta.detail}</p>
-            <a href={articleCta.href} className="inline-flex items-center gap-3 px-10 py-5 bg-white text-sky-700 font-extrabold rounded-full shadow-xl hover:scale-105 transition-all text-lg tracking-wide group">
+            <a href={articleCta.href} className="inline-flex max-w-full items-center gap-3 px-5 sm:px-10 py-5 bg-white text-sky-700 font-extrabold rounded-full shadow-xl hover:scale-105 transition-all text-lg tracking-wide group">
               {articleCta.action} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </div>

@@ -1,9 +1,13 @@
+import { socialImage } from '@/lib/socialImage';
 import { blogCoverProjection } from '@/lib/blogConfig';
 import { siteBlogPosts } from '@/lib/siteBlogPosts';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { laserGuideSlugs } from '@/lib/laserGuides';
+import { laserNavigation } from '@/lib/laserNavigation';
+import { laserBookingPath } from '@/lib/laserPrices';
 import { upperDenturePriceGuideSlug } from '@/lib/patientGuideLinks';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createClient } from 'next-sanity';
@@ -24,6 +28,7 @@ import {
 import {
   SITE_URL,
   buildBreadcrumbJsonLd,
+  localePrefix,
   localizedUrl,
   normalizeLocale,
   safeJsonLd,
@@ -182,7 +187,7 @@ export async function generateMetadata(props: BlogPostPageProps): Promise<Metada
         : locale === 'de'
           ? 'Lesen Sie diesen Fachartikel von Crown Dental.'
         : 'Olvassa el a Crown Dental szakmai cikkét.');
-  const image = post.imageUrl || `${SITE_URL}/og-image.jpg`;
+  const image = socialImage(normalizeLocale(locale), { url: post.imageUrl || `${SITE_URL}/og-image.jpg`, alt: post.mainImage?.alt ?? post.title });
 
   return {
     title,
@@ -206,7 +211,7 @@ export async function generateMetadata(props: BlogPostPageProps): Promise<Metada
       publishedTime: post.publishedAt,
       modifiedTime: post._updatedAt,
       authors: post.authorName ? [post.authorName] : ['Crown Dental'],
-      images: [{ url: image, alt: post.mainImage?.alt ?? post.title }],
+      images: [image],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
@@ -276,6 +281,14 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     notFound();
   }
 
+  const aphtha = canonicalSlug === laserGuideSlugs.afta[locale] ? laserNavigation(locale) : null;
+  const beforeCover = aphtha ? (
+    <aside className="mb-7 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--crown-line)] py-4">
+      <strong className="text-[var(--crown-evergreen)]">{aphtha.afta}</strong>
+      <Link prefetch={false} href={localePrefix(locale) + laserBookingPath('afta')} className="crown-button">{aphtha.action}</Link>
+    </aside>
+  ) : locale === 'hu' && canonicalSlug === upperDenturePriceGuideSlug ? <DenturePriceSummary /> : undefined;
+
   const blogJsonLd = buildBlogPostingJsonLd({ ...post, slug: canonicalSlug, language: locale });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(locale, `blog/${canonicalSlug}`, post.title);
 
@@ -283,7 +296,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(blogJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
-      <BlogPostClient post={post} beforeCover={locale === 'hu' && canonicalSlug === upperDenturePriceGuideSlug ? <DenturePriceSummary /> : undefined} />
+      <BlogPostClient post={post} beforeCover={beforeCover} />
     </>
   );
 }

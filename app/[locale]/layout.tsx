@@ -1,3 +1,4 @@
+import { socialImage } from '@/lib/socialImage';
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
@@ -35,6 +36,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   const localeMap: Record<string, string> = { hu: 'hu_HU', en: 'en_GB', sk: 'sk_SK', de: 'de_DE' };
 
+  const share = socialImage(locale, { url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'Crown Dental Esztergom' });
   return {
     metadataBase: new URL(SITE_URL),
     title: titles[locale] ?? titles.hu,
@@ -46,7 +48,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
         ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
         : undefined,
     },
-    openGraph: { siteName: 'Crown Dental', locale: localeMap[locale] ?? 'hu_HU', type: 'website', images: [{ url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'Crown Dental Esztergom' }] },
+    openGraph: { siteName: 'Crown Dental', locale: localeMap[locale] ?? 'hu_HU', type: 'website', images: [share] },
+    twitter: { card: 'summary_large_image', images: [share] },
   };
 }
 

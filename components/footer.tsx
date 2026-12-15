@@ -1,5 +1,6 @@
 'use client';
 
+import { laserNames, laserSlugs } from '@/lib/laserPrices';
 import { bookingHref } from '@/lib/bookingTreatment';
 import { isNfcCardPath } from '@/lib/nfcCards';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
@@ -106,6 +107,11 @@ export default function Footer() {
               <li><Link prefetch={false} href={`${prefix}/kezelesek/fogfeherites`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.whitening')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/fogsor`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.dentures')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/szajsebeszet`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.surgery')}</Link></li>
+              {laserSlugs.map(slug => <li key={slug}>
+                <Link prefetch={false} href={prefix + '/kezelesek/' + slug} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2">
+                  <ChevronRight className="w-3 h-3 shrink-0 text-[#b1854a]" aria-hidden="true" /> {laserNames[normalizeLocale(locale)][slug]}
+                </Link>
+              </li>)}
               <li><Link prefetch={false} href={`${prefix}/kezelesek/gyokerkezeles`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.rootCanal')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/esztetikai-fogaszat`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.aesthetic')}</Link></li>
               <li><Link prefetch={false} href={`${prefix}/kezelesek/direkt-hej`} className="hover:text-[#ddc18b] transition-colors flex items-center gap-2"><ChevronRight className="w-3 h-3 text-[#b1854a]" /> {t('treatmentLinks.directVeneer')}</Link></li>

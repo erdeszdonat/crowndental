@@ -305,6 +305,14 @@
     }
   },
   "booking": {
+    "laser": {
+      "intro": "Geben Sie Ihre Kontaktdaten an, damit wir Termin und Praxis mit Ihnen abstimmen können.",
+      "afta": "Sie können die Aphthenbehandlung direkt anfragen. Es fällt keine zusätzliche Untersuchungsgebühr an.",
+      "lagylezer": "Wobei können wir Ihnen helfen? (optional)",
+      "apdt": "Welcher Bereich soll behandelt werden? (optional)",
+      "undecided": "Ich möchte das mit der Praxis besprechen",
+      "change": "Behandlung ändern"
+    },
     "hygieneUpgrade": {
       "perArch": "{price} pro Kiefer",
       "difference": "Aufpreis pro Kiefer: {amount}",

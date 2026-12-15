@@ -1,3 +1,4 @@
+import { socialImage } from '@/lib/socialImage';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SITE_URL } from '@/lib/seo';
@@ -21,17 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sk = SITE_URL + voucherShopPath('sk');
   const title = locale === 'sk' ? 'Vianočná darčeková poukážka na zubné ošetrenie | Crown Dental' : 'Karácsonyi fogászati ajándékutalvány | Crown Dental';
   const description = locale === 'sk' ? 'Darujte poukážku na zubné ošetrenie v hodnote od 10 000 do 500 000 HUF. Vyberte si PDF e-mailom alebo osobné prevzatie v Ostrihome.' : 'Névre szóló fogászati ajándékutalvány 10 000–500 000 Ft értékben, e-mailben vagy nyomtatva az esztergomi Crown Dental rendelőben.';
-  const image = {
+  const image = socialImage(locale, {
     url: `${SITE_URL}/brand/karacsonyi-utalvany.jpg`,
     width: 1200,
     height: 675,
     alt: voucherShopNames[locale],
-  };
+  });
   return {
     title,
     description,
     openGraph: { title, description, type: 'website', siteName: 'Crown Dental', locale: locale === 'sk' ? 'sk_SK' : 'hu_HU', url: SITE_URL + voucherShopPath(locale), images: [image] },
-    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
     alternates: { canonical: SITE_URL + voucherShopPath(locale), languages: { 'hu-HU': hu, 'sk-SK': sk, 'x-default': hu } },
   };
 }

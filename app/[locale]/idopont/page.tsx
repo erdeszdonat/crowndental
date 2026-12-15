@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import BookingClient from './BookingClient';
+import { isLaserTreatmentId } from '@/lib/laserBooking';
+import { laserGuideForSlug } from '@/lib/laserGuides';
 import { diagnosticScans } from '@/lib/diagnosticBooking';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
 
@@ -15,12 +17,14 @@ import {
   type SupportedLocale,
 } from '@/lib/seo';
 
-type BookingPageProps = { params: Promise<{ locale: string }>; searchParams: Promise<{ kezeles?: string | string[]; cikk?: string | string[] }> };
+type BookingPageProps = { params: Promise<{ locale: string }>; searchParams: Promise<{ kezeles?: string | string[]; terulet?: string | string[]; cikk?: string | string[] }> };
 
 const client = createClient({ projectId, dataset, apiVersion: '2024-03-08', useCdn: true });
 
 async function treatmentFromArticle(locale: string, slug: string) {
   if (!slug || slug.length > 240) return;
+  const laser = laserGuideForSlug(slug);
+  if (laser) return laser.bookingTreatment;
   // Cache one public title list per language, independent of visitor-provided query strings.
   try {
     const posts = await client.fetch<{ slug: string; title: string }[]>(
@@ -70,6 +74,7 @@ export default async function BookingPage(props: BookingPageProps) {
   const article = typeof query.cikk === 'string' ? query.cikk : '';
   const explicit = typeof query.kezeles === 'string' ? query.kezeles : null;
   const treatment = bookingTreatmentId(explicit) ?? await treatmentFromArticle(locale, article);
+  const area = typeof query.terulet === 'string' ? query.terulet : undefined;
   const url = localizedUrl(locale, 'idopont');
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -97,8 +102,9 @@ export default async function BookingPage(props: BookingPageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
-      <BookingClient key={JSON.stringify([locale, explicit, article])} directOffer={getVeneerOffer('direkt-hej')}
-        initialTreatmentSlug={treatment} startAtContact={diagnosticScans.some(scan => scan.id === explicit)} />
+      <BookingClient key={JSON.stringify([locale, explicit, article, area])} directOffer={getVeneerOffer('direkt-hej')}
+        initialTreatmentSlug={treatment} initialLaserArea={area}
+        startAtContact={isLaserTreatmentId(treatment) || diagnosticScans.some(scan => scan.id === explicit)} />
     </>
   );
 }

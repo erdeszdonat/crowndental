@@ -1,3 +1,4 @@
+import { laserSlugs } from '@/lib/laserPrices';
 import { voucherShopPath } from '@/lib/vouchers/storefront';
 import { siteBlogPosts } from '@/lib/siteBlogPosts';
 import type { MetadataRoute } from 'next';
@@ -41,7 +42,7 @@ const staticPaths = [
   'kezelesek/air-polishing',
   'kezelesek/itop',
   'kezelesek/premium-biofilm-terapia',
-  ...TREATMENT_SLUGS.map((slug) => `kezelesek/${slug}`),
+  ...[...TREATMENT_SLUGS, ...laserSlugs].map((slug) => `kezelesek/${slug}`),
   'esztergom',
   'primas-sziget',
   'budapest',

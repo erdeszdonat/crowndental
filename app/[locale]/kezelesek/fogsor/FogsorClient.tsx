@@ -1,4 +1,5 @@
 'use client';
+import LaserAftercareLink from '@/components/LaserAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import ItopAftercareLink from '@/components/ItopAftercareLink';
 import TreatmentHero from '@/components/TreatmentHero';
@@ -194,6 +195,7 @@ export default function FogsorClient({ imageUrl }: { imageUrl: string }) {
         <ServicesSection />
         <Benefits />
         <ProcessSection />
+        <LaserAftercareLink topic="irritation" />
         <AppointmentCTASection />
         <ItopAftercareLink />
         <FAQSection />
