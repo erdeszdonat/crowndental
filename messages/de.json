@@ -95,34 +95,12 @@
         }
       ]
     },
-    "trustBadges": {
-      "experience": {
-        "title": "Über 30 Jahre Erfahrung",
-        "desc": "Ein solider beruflicher Hintergrund"
-      },
-      "lab": {
-        "title": "Eigenes Labor",
-        "desc": "Perfekte Qualität aus eigener Herstellung"
-      },
-      "materials": {
-        "title": "Premium-Materialien",
-        "desc": "Höchste Qualität ohne Kompromisse"
-      },
-      "painless": {
-        "title": "Schmerzfreie Behandlung",
-        "desc": "Einfühlsame, sanfte Betreuung"
-      }
-    },
     "locations": {
-      "label": "Unsere Kliniken",
-      "title": "Zwei Kliniken,",
-      "titleHighlight": "eine herausragende Qualität.",
-      "subtitle": "Wählen Sie den Standort, der Ihnen am nächsten liegt.",
-      "visitClinic": "Besuchen Sie diese Klinik",
-      "details": "Details",
-      "comingSoon": "Bald eröffnet!",
-      "esztergomName": "Esztergom Klinik",
-      "budapestName": "Budapest Klinik"
+      "title": "Unsere Praxen in Esztergom",
+      "story": "Seit 1994 haben wir in Esztergom über 15.000 Patienten betreut. Unsere Zahnärzte in der Petőfi-Straße und auf der Prímás-Insel arbeiten mit demselben Team von Zahntechnikern zusammen.",
+      "team": "Unser Team kennenlernen",
+      "budapestName": "Budapest, Római-part",
+      "comingSoon": "in Vorbereitung"
     },
     "stats": {
       "label": "Fakten & Zahlen",
@@ -147,17 +125,14 @@
       }
     },
     "quoteAnalyzer": {
-      "badge": "KI-Preisrechner",
-      "title": "Ist das Angebot, das Sie anderswo erhalten haben,",
-      "titleHighlight": "zu teuer?",
-      "desc": "Laden Sie Ihr bestehendes Angebot (Bild oder PDF) hoch. Unser System analysiert es sofort und zeigt Ihnen, wie viel Sie mit unserem hauseigenen Labor sparen können!",
-      "socialProof": "Mehr als <b>500+</b> Patienten haben bei uns Geld gespart.",
+      "title": "Was würde es bei uns kosten?",
+      "desc": "Sie haben schon einen Kostenvoranschlag? Vergleichen Sie die einzelnen Positionen mit unseren Preisen. Den Vergleich erhalten Sie auch per E-Mail.",
+      "estimate": "Die Schätzung wird mit KI erstellt. Den genauen Preis können wir Ihnen nach einer persönlichen Untersuchung nennen.",
       "step1": {
-        "dropzone": "Angebot hier ablegen",
-        "dropzoneHint": "oder klicken Sie, um eine Datei auszuwählen (Foto oder PDF)",
-        "compressionActive": "✓ Automatische Bildkomprimierung aktiv",
-        "selectFile": "Wählen Sie Datei aus",
-        "optimizing": "Bild optimieren..."
+        "dropzone": "Ihr Kostenvoranschlag",
+        "dropzoneHint": "Wählen Sie ein gut lesbares Foto oder eine PDF-Datei.",
+        "selectFile": "Datei auswählen",
+        "optimizing": "Bild wird vorbereitet…"
       },
       "step2": {
         "uploadedFile": "Hochgeladene Datei:",
@@ -169,10 +144,10 @@
         "phone": "Telefonnummer *",
         "phonePlaceholder": "+36...",
         "terms": "Ich akzeptiere die <aszf>Allgemeinen Geschäftsbedingungen</aszf> und die Datenschutzerklärung und fordere das Angebot per E-Mail an.",
-        "analyzeButton": "Analyse starten"
+        "analyzeButton": "Preise vergleichen"
       },
       "step3": {
-        "title": "KI-Analyse läuft...",
+        "title": "Preise werden verglichen…",
         "subtitle": "Dieser Vorgang kann 15–40 Sekunden dauern."
       },
       "step4": {
@@ -260,9 +235,9 @@
       "items": []
     },
     "cta": {
-      "title": "Bereit für den ersten Schritt?",
-      "subtitle": "Vereinbaren Sie online einen Termin oder rufen Sie uns an, um den passenden nächsten Schritt zu besprechen.",
-      "bookOnline": "Termin online buchen"
+      "title": "Wie können wir Ihnen helfen?",
+      "subtitle": "Sie wissen noch nicht, welche Behandlung Sie brauchen? Erzählen Sie uns, was Sie beschäftigt. Wir sprechen Deutsch, Ungarisch, Slowakisch und Englisch.",
+      "bookOnline": "Termin anfragen"
     },
     "faq": {
       "label": "Wissensdatenbank",
@@ -298,8 +273,8 @@
           "answer": "Wenn Sie bereits ein Angebot einer anderen Klinik haben (auf Papier oder als PDF), machen Sie einfach ein Foto und laden Sie es in den Kalkulator auf unserer Homepage hoch. Unser System vergleicht diese sofort mit unseren Preisen und zeigt, wie viel Sie für die gleichen Behandlungen sparen können."
         },
         {
-          "question": "Wie kann ich einen Termin buchen?",
-          "answer": "Fragen Sie Ihren Termin online an oder rufen Sie Prímás Sziget unter +36 70 604 2500 an. Falls Sie uns nicht erreichen, wählen Sie die Praxis in der Petőfi-Straße: +36 30 589 2468. In unserer neuen Praxis sind kurzfristige Termine verfügbar; unser Team bestätigt die aktuelle Verfügbarkeit und Ihren Termin."
+          "question": "Wie frage ich einen Termin an?",
+          "answer": "Sie erreichen uns auf der Prímás-Insel unter +36 70 604 2500 oder in der Petőfi-Straße unter +36 30 589 2468. Nach einer Online-Anfrage rufen wir Sie zurück und vereinbaren mit Ihnen, wann und in welcher Praxis wir Sie empfangen."
         }
       ]
     }

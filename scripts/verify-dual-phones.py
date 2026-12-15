@@ -41,12 +41,14 @@ def verify(path):
     assert len(parser.groups)>=2,(path,'missing phone groups')
     assert parser.header and all(g==PHONES for g in parser.header),(path,'header')
     assert all(g==PHONES for g in parser.groups),(path,'incorrect pair/order',parser.groups)
-    assert all(g==PHONES[:1] for g in parser.primary),(path,'opening banner primary phone')
-    if path in ('/','/en','/sk','/de'): assert len(parser.primary)==2,(path,'two opening banners')
+    assert all(g==PHONES[:1] for g in parser.primary),(path,'Prímás clinic phone')
+    if path in ('/','/en','/sk','/de') or path.endswith('/primas-sziget'):
+        assert len(parser.primary)==1,(path,'single Prímás clinic feature')
+    if path.endswith('/kapcsolat'): assert not parser.primary,(path,'duplicated contact details')
     assert not parser.ungrouped,(path,'isolated phone CTA',parser.ungrouped)
     if path.endswith('/idopont'): assert parser.booking==[PHONES],(path,'phone booking help')
     assert 'MISSING_MESSAGE' not in html,path
     return len(parser.groups)
 with ThreadPoolExecutor(max_workers=4) as executor:
     counts=list(executor.map(verify,paths))
-print(json.dumps({'status':'passed','pages':len(paths),'locales':4,'phone_groups':sum(counts),'checks':'both clickable numbers, Prímás first, header, phone booking help, opening banners only new phone'},ensure_ascii=False))
+print(json.dumps({'status':'passed','pages':len(paths),'locales':4,'phone_groups':sum(counts),'checks':'both clickable numbers, Prímás first, header, phone booking help, single clinic feature'},ensure_ascii=False))

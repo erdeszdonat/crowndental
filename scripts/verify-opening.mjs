@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const content = JSON.parse(readFileSync(new URL('../lib/openingContent.json', import.meta.url)));
+const feature = JSON.parse(readFileSync(new URL('../lib/openingAnnouncement.json', import.meta.url)));
 const origin = process.argv[2] || 'http://localhost:3016';
 const canonicalOrigin = 'https://www.crowndental.hu';
 const checked = [];
@@ -33,7 +34,22 @@ for (const [locale, copy] of Object.entries(content)) {
   assert.ok(index.includes(copy.slug), path + ': blog index');
   for (const page of ['', '/primas-sziget', '/kapcsolat']) {
     const result = await get(prefix + page || '/');
-    assert.ok(result.includes(copy.bannerTitle), page + ': opening announcement');
+    assert.equal(feature[locale].slug, copy.slug, page + ': opening article slug');
+    assert.ok(result.includes('href="' + path + '"'), page + ': opening article link');
+    assert.ok(!result.includes(copy.bannerTitle), page + ': retired launch banner');
+    const expected = page === '/kapcsolat' ? 0 : 1;
+    for (const selector of ['data-cta-location="primas_opening"', 'id="primas-heading"', 'data-clinic-phones="primas-sziget"']) {
+      assert.equal(result.split(selector).length - 1, expected, prefix + page + ' ' + selector);
+    }
+    assert.ok(result.includes('href="' + prefix + '/idopont"'), page + ': booking');
+    if (!page) {
+      const section = result.split('data-cta-location="primas_opening"')[1].split('</section>')[0];
+      assert.ok(section.includes(feature[locale].bannerTitle), locale + ': clinic title');
+      assert.ok(section.includes('<summary') && section.includes('</details>'), locale + ': compact treatment list');
+      assert.equal((section.match(/<li>/g) || []).length, 6, locale + ': treatments');
+      assert.ok(result.includes('id="dentalhigienia"'), locale + ': hygiene target');
+    }
+    if (page === '/kapcsolat') assert.ok(result.includes('tel:+36305892468'), page + ': city clinic phone');
     assert.ok(result.includes('tel:+36706042500'), page + ': clinic phone');
     if (page === '/primas-sziget') assert.ok(result.includes('"telephone":"+36706042500"'), page + ': local schema');
   }
@@ -42,4 +58,4 @@ for (const [locale, copy] of Object.entries(content)) {
     assert.equal(res.status, 200, target + ': internal link');
   }
 }
-console.log(JSON.stringify({status:'passed', pages: checked.length, locales:4, checks:'article content, canonical, alternates, sitemap, indexing, BlogPosting, clinic schema, phone links, announcements, internal link destinations'}, null, 2));
+console.log(JSON.stringify({status:'passed', pages: checked.length, locales:4, checks:'article content, canonical, alternates, sitemap, indexing, BlogPosting, clinic schema, phone links, clinic feature and treatment list, internal link destinations'}, null, 2));

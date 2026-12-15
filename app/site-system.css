@@ -110,12 +110,6 @@ main.crown-page > section:not(.crown-clinical-hero),
 .crown-booking-note { color: var(--crown-muted); font-size: .82rem; line-height: 1.7; }
 .crown-booking-contact { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid var(--crown-line); }
 .crown-booking-contact a { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.3rem; font-weight: 650; margin-top: .6rem; }
-.crown-facts-grid > div { padding: 1.5rem .8rem; min-width: 0; }
-.crown-facts-grid > div > div { overflow-wrap: anywhere; }
-@media (max-width: 539px) {
-  .crown-facts-grid > div > div:first-child { font-size: 1.05rem; line-height: 1.4; }
-  .crown-facts-grid > div > div:last-child { letter-spacing: 0; }
-}
 .crown-mobile-contact { display: none; }
 .crown-skip { position: fixed; top: .5rem; left: 1rem; padding: 1rem; z-index: 100000; background: white; border-radius: .6rem; transform: translateY(-200%); }
 .crown-skip:focus { transform: translateY(0); }

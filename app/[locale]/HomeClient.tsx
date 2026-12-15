@@ -16,10 +16,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { MapPin, Award, Building2, Shield, Calendar, ArrowRight, CheckCircle2, Heart, Upload, Sparkles, User, FileText, Loader2, Download, ChevronDown } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Upload, FileText, Loader2, Download, ChevronDown } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { getPreferredGreetingName } from '@/lib/names';
-import { clinicCopy } from '@/lib/clinicLocations';
+import { CLINIC_LOCATIONS, clinicCopy } from '@/lib/clinicLocations';
+import styles from './homeClinics.module.css';
 import { normalizeLocale } from '@/lib/seo';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
 import TreatmentCard from '@/components/TreatmentCard';
@@ -105,214 +106,39 @@ function buildPDF(result: QuoteAnalysisResult, name: string, phone: string, emai
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${copy.title}</title><style>@page{size:A4;margin:16mm 18mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0f172a;margin:0}.header{display:flex;justify-content:space-between;border-bottom:3px solid #0284c7;padding-bottom:14px}.brand{display:block;max-width:175px;height:64px;object-fit:contain;object-position:left center;margin-bottom:6px}.meta{font-size:11px;color:#64748b;text-align:right}h1{font-size:22px;margin:24px 0 6px}.patient{font-size:12px;color:#64748b}.summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:18px;text-align:center;margin:22px 0}.summary strong{display:block;font-size:22px;color:#0369a1;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}.number{text-align:right}.crown{color:#0369a1;font-weight:800}tfoot td{border-top:2px solid #0284c7;font-weight:900}.notice{margin-top:24px;padding:14px;border:1px solid #fbbf24;background:#fffbeb;border-radius:10px;font-size:11px;line-height:1.55;color:#78350f}</style></head><body><div class="header"><div><img class="brand" src="/brand/crown-dental.svg" alt="Crown Dental"><div class="meta">Praxis és Labor · Esztergom · Budapest</div></div><div class="meta">${date}<br>Prímás Sziget: +36 70 604 2500<br>Petőfi utca: +36 30 589 2468</div></div><h1>${resultCopy.title}</h1><div class="patient">${patientLine}</div><div class="summary">${resultCopy.saving}<strong>${summary}</strong></div><table><thead><tr><th>${copy.treatment}</th><th class="number">${copy.other}</th><th class="number">${copy.crown}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>${resultCopy.total}</td><td class="number">${money(result.competitorTotal)}</td><td class="number crown">${range(result.ourTotalMin, result.ourTotalMax)}</td></tr></tfoot></table><div class="notice">${resultCopy.disclaimer}<br><br>${resultCopy.details}</div><p><a href="https://www.crowndental.hu${locale === 'hu' ? '' : `/${locale}`}/idopont">${resultCopy.book}</a></p></body></html>`;
 }
 
-function TrustBadges() {
-  const t = useTranslations('home.trustBadges');
-  const badges = [
-    { icon:<Award className="w-7 h-7" />,    key:'experience' },
-    { icon:<Building2 className="w-7 h-7" />, key:'lab' },
-    { icon:<Shield className="w-7 h-7" />,    key:'materials' },
-    { icon:<Heart className="w-7 h-7" />,     key:'painless' },
-  ] as const;
-  return (
-    <section className="relative bg-white z-20 py-16 border-b border-gray-100">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-6xl mx-auto">
-          {badges.map((b, i) => (
-            <motion.div key={i} initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }} transition={{ delay:i*0.08 }} className="bg-white rounded-3xl p-6 md:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col items-center text-center group hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
-              <div className="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-sky-600 group-hover:text-white transition-all duration-300">{b.icon}</div>
-              <h3 className="font-bold text-gray-900 mb-1 text-base md:text-lg">{t(`${b.key}.title`)}</h3>
-              <p className="text-gray-500 text-sm">{t(`${b.key}.desc`)}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Location Selector ────────────────────────────────────────────────────────
 function LocationSelector({ locations }: { locations: HomeSanityImages['locations'] }) {
   const t = useTranslations('home.locations');
-  const locale = useLocale();
-  const p = locale === 'hu' ? '' : `/${locale}`;
-  const copy = clinicCopy[normalizeLocale(locale)];
+  const locale = normalizeLocale(useLocale());
+  const prefix = locale === 'hu' ? '' : `/${locale}`;
+  const copy = clinicCopy[locale];
+
   return (
-    <section id="rendeloink" className="scroll-mt-20 py-28 bg-white">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
-            <span className="text-sky-600 font-bold uppercase tracking-[0.2em] text-sm mb-4 block">{t('label')}</span>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 mb-6 leading-tight">
-              {t('title')}{' '}<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-cyan-500">{t('titleHighlight')}</span>
-            </h2>
-            <p className="text-xl text-gray-500 font-light max-w-2xl mx-auto">{t('subtitle')}</p>
-          </motion.div>
+    <section id="rendeloink" aria-labelledby="clinics-title" className={styles.locations}>
+      <div className={`crown-container ${styles.grid}`}>
+        <div className={styles.intro}>
+          <Image src="/images/clinic/esztergom.svg" alt="" width={276} height={56} unoptimized />
+          <h2 id="clinics-title">{t('title')}</h2>
+          <p>{t('story')}</p>
+          <Link href={`${prefix}/kollegaink`}>{t('team')}<ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
-        <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {/* Esztergom */}
-          <motion.a href={`${p}/esztergom`} initial={{ opacity:0, x:-30 }} whileInView={{ opacity:1, x:0 }} viewport={{ once:true }} className="group relative rounded-[2rem] overflow-hidden shadow-xl aspect-[4/3] lg:aspect-video cursor-pointer bg-gray-900 block">
-            <div className="absolute inset-0">{locations.esztergom?.imageUrl?<img src={locations.esztergom.imageUrl} loading="lazy" alt="Esztergom" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="w-full h-full bg-slate-800"/>}</div>
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/40 to-transparent"/>
-            <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-end">
-              <div className="flex items-center gap-2 text-sky-400 font-bold uppercase tracking-wider mb-3 text-sm"><MapPin className="w-4 h-4"/>{locations.esztergom?.tag||'Komárom-Esztergom'}</div>
-              <h3 className="text-3xl md:text-4xl font-black text-white mb-2">Crown Dental Belváros</h3>
-              <p className="text-gray-300 text-base md:text-lg font-medium mb-6">2500 Esztergom, Petőfi Sándor utca 11.</p>
-              <div className="inline-flex items-center gap-3 text-white font-bold group-hover:text-sky-400 transition-colors">{t('visitClinic')}<div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-sky-500 transition-all"><ArrowRight className="w-5 h-5"/></div></div>
-            </div>
-          </motion.a>
-          <Link href={`${p}/primas-sziget`} className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-950 to-sky-700 p-8 shadow-xl md:p-10">
-            {locations['primas-sziget']?.imageUrl && <Image src={locations['primas-sziget'].imageUrl} alt="Crown Dental Prímás Sziget" fill unoptimized sizes="(max-width: 767px) 100vw, 50vw" className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/95 via-gray-950/60 to-gray-950/20" />
-            <div className="relative">
-            <MapPin className="mb-6 h-12 w-12 text-sky-300" aria-hidden="true" />
-            <p className="mb-3 font-bold uppercase tracking-wider text-sky-300">Esztergom · Prímás-sziget</p>
-            <h3 className="mb-2 text-3xl font-black text-white md:text-4xl">Crown Dental Prímás Sziget</h3>
-            <p className="mb-3 text-lg text-sky-100">2500 Esztergom, Helischer József út 6.</p>
-            <p className="mb-6 text-sm leading-relaxed text-sky-100">{copy.freeParking} · {copy.accessible}</p>
-            <span className="inline-flex items-center gap-3 font-bold text-white">{t('visitClinic')} <ArrowRight className="h-5 w-5" aria-hidden="true" /></span>
-            </div>
+        <div className={styles.directory}>
+          {CLINIC_LOCATIONS.map(clinic => (
+            <Link key={clinic.id} href={`${prefix}/${clinic.path}`} className={styles.clinic}>
+              <span className={styles.thumbnail}>
+                <Image src={locations[clinic.path]?.imageUrl || `/images/clinic/${clinic.path}.webp`} alt="" fill unoptimized />
+              </span>
+              <span>
+                <strong>{clinic.name}</strong>
+                <span>{clinic.streetAddress}</span>
+                <span>{clinic.id === 'primas-sziget' ? copy.freeParking : copy.imagingLink}</span>
+              </span>
+              <ArrowRight size={19} aria-hidden="true" />
+            </Link>
+          ))}
+          <Link href={`${prefix}/budapest`} className={styles.future}>
+            <span>{t('budapestName')} · {t('comingSoon')}</span>
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          {/* Budapest */}
-          <motion.a href={`${p}/budapest`} initial={{ opacity:0, x:30 }} whileInView={{ opacity:1, x:0 }} viewport={{ once:true }} className="group relative rounded-[2rem] overflow-hidden shadow-xl aspect-[4/3] lg:aspect-video cursor-pointer bg-gray-900 block">
-            <div className="absolute inset-0">{locations.budapest?.imageUrl?<img src={locations.budapest.imageUrl} loading="lazy" alt="Budapest" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="w-full h-full bg-slate-800"/>}</div>
-            <div className="absolute top-6 right-6 z-20"><span className="px-4 py-2 bg-amber-500 text-white font-bold rounded-full text-sm shadow-lg">{t('comingSoon')}</span></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/40 to-transparent"/>
-            <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-end">
-              <div className="flex items-center gap-2 text-amber-400 font-bold uppercase tracking-wider mb-3 text-sm"><MapPin className="w-4 h-4"/>{locations.budapest?.tag||'Főváros · Római Part'}</div>
-              <h3 className="text-3xl md:text-4xl font-black text-white mb-2">{t('budapestName')}</h3>
-              <p className="text-gray-300 text-base md:text-lg font-medium mb-6">{locations.budapest?.address||'1039 Budapest, Királyok útja 55.'}</p>
-              <div className="inline-flex items-center gap-3 text-white font-bold group-hover:text-amber-400 transition-colors">{t('details')}<div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-amber-500 transition-all"><ArrowRight className="w-5 h-5"/></div></div>
-            </div>
-          </motion.a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Stats ────────────────────────────────────────────────────────────────────
-function StatsSection() {
-  const locale = useLocale();
-  const copy = {
-    hu: {
-      eyebrow: 'Tények és számok',
-      title: 'A bizalom számokban.',
-      subtitle: 'Több mint három évtized fogászati tapasztalata Esztergomban.',
-      patientMetric: '15 000+',
-      patientLabel: 'elégedett páciens',
-      patientDescription: '1994 óta páciensek ezrei bízták ránk mosolyukat.',
-      facts: [
-        { value: '30+ év', label: 'tapasztalat' },
-        { value: 'Saját labor', label: 'közvetlen együttműködés' },
-        { value: '4 nyelv', label: 'kommunikáció', detail: 'HU · EN · DE · SK' },
-        { value: 'Helyben', label: 'CBCT + digitális diagnosztika' },
-      ],
-    },
-    en: {
-      eyebrow: 'Facts and figures',
-      title: 'Trust in numbers.',
-      subtitle: 'More than three decades of dental experience in Esztergom.',
-      patientMetric: '15,000+',
-      patientLabel: 'satisfied patients',
-      patientDescription: 'Since 1994, thousands of patients have entrusted us with their smiles.',
-      facts: [
-        { value: '30+ years', label: 'of experience' },
-        { value: 'In-house lab', label: 'direct collaboration' },
-        { value: '4 languages', label: 'communication', detail: 'HU · EN · DE · SK' },
-        { value: 'On site', label: 'CBCT + digital diagnostics' },
-      ],
-    },
-    sk: {
-      eyebrow: 'Fakty a čísla',
-      title: 'Dôvera v číslach.',
-      subtitle: 'Viac ako tri desaťročia stomatologických skúseností v Ostrihome.',
-      patientMetric: '15 000+',
-      patientLabel: 'spokojných pacientov',
-      patientDescription: 'Od roku 1994 nám tisíce pacientov zverili svoj úsmev.',
-      facts: [
-        { value: '30+ rokov', label: 'skúseností' },
-        { value: 'Vlastné laboratórium', label: 'priama spolupráca' },
-        { value: '4 jazyky', label: 'komunikácia', detail: 'HU · EN · DE · SK' },
-        { value: 'Na mieste', label: 'CBCT + digitálna diagnostika' },
-      ],
-    },
-    de: {
-      eyebrow: 'Fakten und Zahlen',
-      title: 'Vertrauen in Zahlen.',
-      subtitle: 'Mehr als drei Jahrzehnte zahnmedizinische Erfahrung in Esztergom.',
-      patientMetric: '15.000+',
-      patientLabel: 'zufriedene Patienten',
-      patientDescription: 'Seit 1994 haben uns Tausende Patienten ihr Lächeln anvertraut.',
-      facts: [
-        { value: '30+ Jahre', label: 'Erfahrung' },
-        { value: 'Eigenes Labor', label: 'direkte Zusammenarbeit' },
-        { value: '4 Sprachen', label: 'Kommunikation', detail: 'HU · EN · DE · SK' },
-        { value: 'Vor Ort', label: 'CBCT + digitale Diagnostik' },
-      ],
-    },
-  }[locale === 'en' || locale === 'sk' || locale === 'de' ? locale : 'hu'];
-
-  return (
-    <section className="relative overflow-hidden border-t border-slate-800 bg-slate-950 py-24 text-white md:py-32">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.16),transparent_38%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.1),transparent_32%)]" />
-      <div className="container relative mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mx-auto mb-12 max-w-3xl text-center md:mb-16"
-        >
-          <span className="mb-5 block text-xs font-bold uppercase tracking-[0.36em] text-sky-400 sm:text-sm">
-            {copy.eyebrow}
-          </span>
-          <h2 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl md:text-6xl">
-            {copy.title}
-          </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            {copy.subtitle}
-          </p>
-        </motion.div>
-
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="relative mb-5 overflow-hidden rounded-[2rem] border border-sky-400/30 bg-white/[0.06] px-6 py-12 text-center shadow-2xl shadow-sky-950/40 backdrop-blur-sm sm:px-10 md:py-16"
-          >
-            <div className="absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-sky-400 to-transparent" />
-            <div className="text-6xl font-black tracking-[-0.06em] text-white sm:text-7xl md:text-8xl">
-              {copy.patientMetric}
-            </div>
-            <div className="mt-3 text-xl font-bold text-sky-300 sm:text-2xl">
-              {copy.patientLabel}
-            </div>
-            <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              {copy.patientDescription}
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 crown-facts-grid">
-            {copy.facts.map((fact, index) => (
-              <motion.div
-                key={fact.value}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.06 }}
-                className="flex min-h-48 flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/[0.04] p-7 text-center transition-colors duration-300 hover:border-sky-400/40 hover:bg-white/[0.07]"
-              >
-                <div className="text-xl font-black uppercase tracking-tight text-white sm:text-2xl">
-                  {fact.value}
-                </div>
-                <div className="mt-3 text-sm font-semibold text-sky-300">{fact.label}</div>
-                {fact.detail && (
-                  <div className="mt-4 text-xs font-bold tracking-[0.2em] text-slate-400">{fact.detail}</div>
-                )}
-              </motion.div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -670,115 +496,96 @@ function QuoteAnalyzerSection() {
   };
 
   return (
-    <section id="arajanlat-elemzo" className="py-28 relative overflow-hidden bg-gray-950">
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-sky-600/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none"/>
-      <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px]"/>
-      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage:'radial-gradient(circle at 1px 1px,white 1px,transparent 0)', backgroundSize:'32px 32px' }}/>
-      <div className="relative z-10 container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-16 items-center max-w-7xl mx-auto">
-          {/* Left */}
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500/10 border border-amber-500/20 rounded-full text-amber-400 text-sm font-bold uppercase tracking-wider mb-6">
-              <Sparkles className="w-4 h-4"/> {t('badge')}
-            </div>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6 leading-tight">
-              {t('title')}{' '}<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">{t('titleHighlight')}</span>
-            </h2>
-            <p className="text-xl text-gray-300 mb-8 leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: t('desc').replace(/\*\*(.*?)\*\*/g,'<strong class="text-white">$1</strong>') }}/>
-            <div className="flex gap-4 items-center mt-8">
-              <div className="flex -space-x-4">{[1,2,3,4].map(i=><div key={i} className="w-12 h-12 rounded-full border-2 border-gray-950 bg-gray-800 flex items-center justify-center"><User className="w-5 h-5 text-gray-400"/></div>)}</div>
-              <p className="text-gray-400 text-sm" dangerouslySetInnerHTML={{ __html: t('socialProof') }}/>
-            </div>
-          </motion.div>
+    <section id="arajanlat-elemzo" className={styles.comparison} aria-labelledby="quote-title">
+      <div className={`crown-container ${styles.grid}`}>
+        <div>
+          <h2 id="quote-title">{t('title')}</h2>
+          <p>{t('desc')}</p>
+          <p className={styles.estimate}>{t('estimate')}</p>
+        </div>
+        <div className={styles.tool}>
+          <AnimatePresence mode="wait" initial={false}>
 
-          {/* Widget */}
-          <motion.div initial={{ opacity:0, scale:0.95 }} whileInView={{ opacity:1, scale:1 }} viewport={{ once:true }}>
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative min-h-[480px] flex flex-col">
-              <AnimatePresence mode="wait">
-
-                {step===1&&(
-                  <motion.div key="s1" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} className="p-10 text-center flex-1 flex flex-col justify-center">
-                    <div className={`border-2 border-dashed rounded-2xl p-10 transition-all duration-300 ${isDragging?'border-sky-500 bg-sky-50 scale-105':'border-gray-300 hover:border-sky-400 hover:bg-gray-50'}`} onDragOver={e=>{e.preventDefault();setIsDragging(true);}} onDragLeave={()=>setIsDragging(false)} onDrop={e=>{e.preventDefault();setIsDragging(false);if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);}}>
-                      {isLoading?<div className="flex flex-col items-center py-6"><Loader2 className="w-12 h-12 text-sky-600 animate-spin mb-4"/><p className="text-sky-700 font-bold">{t('step1.optimizing')}</p></div>
-                      :<>
-                        <Upload className={`w-16 h-16 mx-auto mb-6 ${isDragging?'text-sky-500':'text-gray-400'}`}/>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-2">{t('step1.dropzone')}</h3>
-                        <p className="text-gray-500 mb-4 text-sm">{t('step1.dropzoneHint')}</p>
-                        <p className="text-xs text-green-600 font-bold mb-6">{t('step1.compressionActive')}</p>
-                        {errorMsg&&<div role="alert" aria-live="assertive" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-bold">{errorMsg}</div>}
-                        <label htmlFor="quote-file" className="cursor-pointer bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-8 rounded-full transition-colors inline-block">
-                          {t('step1.selectFile')}<input id="quote-file" type="file" className="hidden" accept=".pdf,image/jpeg,image/png,image/webp" onChange={e=>{if(e.target.files?.[0])processFile(e.target.files[0]);}}/>
-                        </label>
-                      </>}
-                    </div>
-                  </motion.div>
-                )}
-
-                {step===2&&(
-                  <motion.div key="s2" initial={{ opacity:0, x:20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-20 }} className="p-8 md:p-10">
-                    <div className="flex items-center gap-4 mb-6 bg-sky-50 p-4 rounded-xl border border-sky-100">
-                      <FileText className="w-8 h-8 text-sky-600 flex-shrink-0"/>
-                      <div className="overflow-hidden flex-1"><p className="font-bold text-gray-900 text-sm">{t('step2.uploadedFile')}</p><p className="text-sky-700 font-medium truncate text-sm">{file?.name}</p></div>
-                      <button type="button" onClick={()=>{setStep(1);setFile(null);resetQuoteSubmission();}} className="text-sm text-red-500 hover:text-red-700 font-bold whitespace-nowrap">{tC('cancel')}</button>
-                    </div>
+            {step===1&&(
+              <motion.div key="s1" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} className="text-center">
+                <div className={styles.dropzone} data-dragging={isDragging} onDragOver={e=>{e.preventDefault();setIsDragging(true);}} onDragLeave={()=>setIsDragging(false)} onDrop={e=>{e.preventDefault();setIsDragging(false);if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);}}>
+                  {isLoading?<div className="flex flex-col items-center py-6"><Loader2 className="w-10 h-10 text-[var(--crown-evergreen)] animate-spin mb-4"/><p className="text-[var(--crown-evergreen)] font-bold">{t('step1.optimizing')}</p></div>
+                  :<>
+                    <Upload size={30} aria-hidden="true" />
+                    <h3>{t('step1.dropzone')}</h3>
+                    <p id="quote-file-hint">{t('step1.dropzoneHint')}</p>
                     {errorMsg&&<div role="alert" aria-live="assertive" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-bold">{errorMsg}</div>}
-                    <form onSubmit={analyzeQuote} className="space-y-4">
-                      <h3 className="text-lg font-bold text-gray-900 mb-4">{t('step2.formTitle')}</h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div><label htmlFor="quote-name" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.fullName')}</label><input id="quote-name" required autoComplete="name" type="text" name="name" value={formData.name} onChange={e=>updateQuoteField('name', e.target.value)} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
-                        <div><label htmlFor="quote-nickname" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.salutation')}</label><input id="quote-nickname" type="text" name="nickname" value={formData.nickname} onChange={e=>updateQuoteField('nickname', e.target.value)} placeholder={t('step2.salutationPlaceholder')} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div><label htmlFor="quote-email" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.email')}</label><input id="quote-email" required autoComplete="email" type="email" name="email" value={formData.email} onChange={e=>updateQuoteField('email', e.target.value)} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
-                        <div><label htmlFor="quote-phone" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.phone')}</label><input id="quote-phone" required autoComplete="tel" inputMode="tel" type="tel" name="phone" value={formData.phone} onChange={e=>updateQuoteField('phone', e.target.value)} placeholder={t('step2.phonePlaceholder')} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
-                      </div>
-                      <div className="flex items-start gap-3 mt-4">
-                        <input id="quote-terms" required type="checkbox" name="acceptedTerms" checked={formData.acceptedTerms} onChange={e=>updateQuoteField('acceptedTerms', e.target.checked)} className="mt-1 w-5 h-5 text-sky-600 rounded"/>
-                        <span className="text-xs text-gray-600 leading-relaxed">
-                          <label htmlFor="quote-terms" className="cursor-pointer">{disclosure.accept}</label>{' '}
-                          <Link href={`${p}/aszf`} className="text-sky-600 hover:underline">{disclosure.terms}</Link>{' '}
-                          {disclosure.and}{' '}
-                          <Link href={`${p}/adatkezeles`} className="text-sky-600 hover:underline">{disclosure.privacy}</Link>
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-3 mt-4">
-                        <input id="quote-ai-consent" required type="checkbox" name="aiProcessingConsent" checked={formData.aiProcessingConsent} onChange={e=>updateQuoteField('aiProcessingConsent', e.target.checked)} className="mt-1 w-5 h-5 text-sky-600 rounded"/>
-                        <label htmlFor="quote-ai-consent" className="cursor-pointer text-xs text-gray-600 leading-relaxed">{disclosure.aiConsent}</label>
-                      </div>
-                      <button type="submit" disabled={!formData.acceptedTerms||!formData.aiProcessingConsent||isLoading} className="w-full mt-4 bg-sky-600 hover:bg-sky-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition-colors disabled:bg-gray-300 flex items-center justify-center gap-2">
-                        {isLoading?<Loader2 className="animate-spin w-5 h-5"/>:<><Sparkles className="w-5 h-5"/>{t('step2.analyzeButton')}</>}
-                      </button>
-                    </form>
-                  </motion.div>
-                )}
+                    <label htmlFor="quote-file" className={styles.chooseFile}>
+                      {t('step1.selectFile')}<input id="quote-file" type="file" className="sr-only" aria-describedby="quote-file-hint" accept=".pdf,image/jpeg,image/png,image/webp" onChange={e=>{if(e.target.files?.[0])processFile(e.target.files[0]);}}/>
+                    </label>
+                  </>}
+                </div>
+              </motion.div>
+            )}
 
-                {step===3&&(
-                  <motion.div key="s3" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} className="p-16 text-center flex flex-col items-center justify-center h-full flex-1">
-                    <div className="relative w-24 h-24 mx-auto mb-8"><div className="absolute inset-0 border-4 border-sky-100 rounded-full"/><div className="absolute inset-0 border-4 border-sky-600 rounded-full border-t-transparent animate-spin"/><Loader2 className="absolute inset-0 m-auto w-10 h-10 text-sky-600 animate-pulse"/></div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{t('step3.title')}</h3>
-                    <p className="text-gray-500">{t('step3.subtitle')}</p>
-                  </motion.div>
-                )}
+            {step===2&&(
+              <motion.div key="s2" initial={{ opacity:0, x:20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-20 }} className="p-4 sm:p-8 md:p-10">
+                <div className="flex items-center gap-4 mb-6 bg-[var(--crown-surface)] p-4 rounded-xl border border-[var(--crown-line)]">
+                  <FileText className="w-8 h-8 text-[var(--crown-evergreen)] flex-shrink-0"/>
+                  <div className="overflow-hidden flex-1"><p className="font-bold text-gray-900 text-sm">{t('step2.uploadedFile')}</p><p className="text-[var(--crown-evergreen)] font-medium truncate text-sm">{file?.name}</p></div>
+                  <button type="button" onClick={()=>{setStep(1);setFile(null);resetQuoteSubmission();}} className="text-sm text-red-500 hover:text-red-700 font-bold whitespace-nowrap">{tC('cancel')}</button>
+                </div>
+                {errorMsg&&<div role="alert" aria-live="assertive" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-bold">{errorMsg}</div>}
+                <form onSubmit={analyzeQuote} className="space-y-4">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">{t('step2.formTitle')}</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div><label htmlFor="quote-name" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.fullName')}</label><input id="quote-name" required autoComplete="name" type="text" name="name" value={formData.name} onChange={e=>updateQuoteField('name', e.target.value)} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
+                    <div><label htmlFor="quote-nickname" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.salutation')}</label><input id="quote-nickname" type="text" name="nickname" value={formData.nickname} onChange={e=>updateQuoteField('nickname', e.target.value)} placeholder={t('step2.salutationPlaceholder')} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div><label htmlFor="quote-email" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.email')}</label><input id="quote-email" required autoComplete="email" type="email" name="email" value={formData.email} onChange={e=>updateQuoteField('email', e.target.value)} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
+                    <div><label htmlFor="quote-phone" className="block text-xs font-bold text-gray-700 mb-1">{t('step2.phone')}</label><input id="quote-phone" required autoComplete="tel" inputMode="tel" type="tel" name="phone" value={formData.phone} onChange={e=>updateQuoteField('phone', e.target.value)} placeholder={t('step2.phonePlaceholder')} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-sky-600 outline-none text-sm"/></div>
+                  </div>
+                  <div className="flex items-start gap-3 mt-4">
+                    <input id="quote-terms" required type="checkbox" name="acceptedTerms" checked={formData.acceptedTerms} onChange={e=>updateQuoteField('acceptedTerms', e.target.checked)} className="mt-1 w-5 h-5 text-[var(--crown-evergreen)] rounded"/>
+                    <span className="text-xs text-gray-600 leading-relaxed">
+                      <label htmlFor="quote-terms" className="cursor-pointer">{disclosure.accept}</label>{' '}
+                      <Link href={`${p}/aszf`} className="text-[var(--crown-evergreen)] hover:underline">{disclosure.terms}</Link>{' '}
+                      {disclosure.and}{' '}
+                      <Link href={`${p}/adatkezeles`} className="text-[var(--crown-evergreen)] hover:underline">{disclosure.privacy}</Link>
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-3 mt-4">
+                    <input id="quote-ai-consent" required type="checkbox" name="aiProcessingConsent" checked={formData.aiProcessingConsent} onChange={e=>updateQuoteField('aiProcessingConsent', e.target.checked)} className="mt-1 w-5 h-5 text-[var(--crown-evergreen)] rounded"/>
+                    <label htmlFor="quote-ai-consent" className="cursor-pointer text-xs text-gray-600 leading-relaxed">{disclosure.aiConsent}</label>
+                  </div>
+                  <button type="submit" disabled={!formData.acceptedTerms||!formData.aiProcessingConsent||isLoading} className="w-full mt-4 bg-[var(--crown-evergreen)] hover:bg-[var(--crown-accent)] text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition-colors disabled:bg-gray-300 flex items-center justify-center gap-2">
+                    {isLoading?<Loader2 className="animate-spin w-5 h-5"/>:<><ArrowRight className="w-5 h-5" aria-hidden="true"/>{t('step2.analyzeButton')}</>}
+                  </button>
+                </form>
+              </motion.div>
+            )}
 
-                {step===4&&result&&(
-                  <motion.div key="s4" initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} className="bg-white flex flex-col h-full">
-                    <QuoteComparison result={result} locale={safeLocale}
-                      heading={t('step4.doneTitle', { name: getPreferredGreetingName(formData.name, formData.nickname) })}
-                      treatmentLabel={t('step4.treatment')} originalLabel={t('step4.original')}>
-                      <div className="mt-auto space-y-3">
-                        <button onClick={downloadPDF} className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"><Download className="w-5 h-5"/>{t('step4.downloadPDF')}</button>
-                        {emailSent === false && <button type="button" disabled={isEmailRetrying} onClick={retryQuoteEmail} className="w-full py-2.5 text-amber-700 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-sm font-bold rounded-xl transition-colors">{isEmailRetrying ? <Loader2 className="w-4 h-4 animate-spin mx-auto"/> : feedback.retryEmail}</button>}
-                        <button onClick={()=>{setStep(1);setFile(null);setResult(null);resetQuoteSubmission();}} className="w-full py-2 text-gray-400 hover:text-gray-600 text-xs font-bold uppercase tracking-widest transition-colors mt-2">{t('step4.newAnalysis')}</button>
-                        {emailSent === true
-                          ? <p className="text-center text-xs text-gray-400 pt-2">{t('step4.emailSent', { email: formData.email })}</p>
-                          : <p role="status" className="text-center text-xs text-amber-700 pt-2">{emailRetryFailed ? feedback.emailRetryFailed : feedback.emailNotSent}</p>}
-                      </div>
-                    </QuoteComparison>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
+            {step===3&&(
+              <motion.div key="s3" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} className="p-6 sm:p-12 text-center flex flex-col items-center justify-center h-full flex-1">
+                <div className="relative w-24 h-24 mx-auto mb-8"><div className="absolute inset-0 border-4 border-[var(--crown-line)] rounded-full"/><div className="absolute inset-0 border-4 border-sky-600 rounded-full border-t-transparent animate-spin"/><Loader2 className="absolute inset-0 m-auto w-10 h-10 text-[var(--crown-evergreen)] animate-pulse"/></div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">{t('step3.title')}</h3>
+                <p className="text-gray-500">{t('step3.subtitle')}</p>
+              </motion.div>
+            )}
+
+            {step===4&&result&&(
+              <motion.div key="s4" initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} className="bg-white flex flex-col h-full">
+                <QuoteComparison result={result} locale={safeLocale}
+                  heading={t('step4.doneTitle', { name: getPreferredGreetingName(formData.name, formData.nickname) })}
+                  treatmentLabel={t('step4.treatment')} originalLabel={t('step4.original')}>
+                  <div className="mt-auto space-y-3">
+                    <button onClick={downloadPDF} className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"><Download className="w-5 h-5"/>{t('step4.downloadPDF')}</button>
+                    {emailSent === false && <button type="button" disabled={isEmailRetrying} onClick={retryQuoteEmail} className="w-full py-2.5 text-amber-700 bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-sm font-bold rounded-xl transition-colors">{isEmailRetrying ? <Loader2 className="w-4 h-4 animate-spin mx-auto"/> : feedback.retryEmail}</button>}
+                    <button onClick={()=>{setStep(1);setFile(null);setResult(null);resetQuoteSubmission();}} className="w-full py-2 text-gray-400 hover:text-gray-600 text-xs font-bold uppercase tracking-widest transition-colors mt-2">{t('step4.newAnalysis')}</button>
+                    {emailSent === true
+                      ? <p className="text-center text-xs text-gray-400 pt-2">{t('step4.emailSent', { email: formData.email })}</p>
+                      : <p role="status" className="text-center text-xs text-amber-700 pt-2">{emailRetryFailed ? feedback.emailRetryFailed : feedback.emailNotSent}</p>}
+                  </div>
+                </QuoteComparison>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>
@@ -853,20 +660,14 @@ function CTASection() {
   const locale = useLocale();
   const p = locale === 'hu' ? '' : `/${locale}`;
   return (
-    <section className="py-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-sky-600 via-sky-700 to-sky-800"/>
-      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage:'linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)', backgroundSize:'60px 60px' }}/>
-      <div className="relative z-10 container mx-auto px-4 text-center">
-        <motion.div initial={{ opacity:0, y:30 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-6 leading-tight">{t('title')}</h2>
-          <p className="text-lg md:text-xl text-sky-100/80 mb-12 max-w-2xl mx-auto font-light">{t('subtitle')}</p>
-          <div className="flex flex-col sm:flex-row justify-center gap-5">
-            <motion.a href={`${p}/idopont`} whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} className="flex items-center justify-center gap-3 px-10 py-5 bg-white text-sky-700 font-bold text-lg rounded-2xl shadow-2xl hover:bg-sky-50 transition-all">
-              <Calendar className="w-6 h-6"/> {t('bookOnline')}
-            </motion.a>
-            <ClinicPhoneLinks tone="dark" />
-          </div>
-        </motion.div>
+    <section className={styles.contact}>
+      <div className={`crown-container ${styles.grid}`}>
+        <div>
+          <h2>{t('title')}</h2>
+          <p>{t('subtitle')}</p>
+          <Link href={`${p}/idopont`} className="crown-button">{t('bookOnline')}<ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <ClinicPhoneLinks className={styles.phones} />
       </div>
     </section>
   );
@@ -876,7 +677,6 @@ function CTASection() {
 function FAQSection() {
   const t = useTranslations('home.faq');
   const [openIndex, setOpenIndex] = useState<number|null>(0);
-  // @ts-ignore
   const faqs = t.raw('items') as Array<{ question:string; answer:string }>;
   return (
     <section className="py-28 bg-gray-50 border-t border-gray-100">
@@ -930,11 +730,9 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, initi
         {season === 'advent' && <ChristmasVoucherBanner locale={openingLocale} />}
         <OpeningAnnouncement locale={openingLocale} imageUrl={sanityImages.locations['primas-sziget']?.imageUrl?.split('?')[0]} />
         <div className="crown-page crown-home-sections">
-        <TrustBadges />
         <FeaturedPricesSection sanityImages={sanityImages.services} />
         <SmileTreatmentsSection />
         <LocationSelector locations={sanityImages.locations} />
-        <StatsSection />
         <LabShowcase />
         <QuoteAnalyzerSection />
         <GoogleReviewsCta />

@@ -95,22 +95,12 @@
         }
       ]
     },
-    "trustBadges": {
-      "experience": { "title": "30+ Years Experience", "desc": "A solid professional background" },
-      "lab": { "title": "Own Laboratory", "desc": "Perfect quality, in-house" },
-      "materials": { "title": "Premium Materials", "desc": "Top quality without compromise" },
-      "painless": { "title": "Painless Treatment", "desc": "Empathetic, gentle care" }
-    },
     "locations": {
-      "label": "Our Clinics",
-      "title": "Two clinics,",
-      "titleHighlight": "one outstanding quality.",
-      "subtitle": "Choose the location closest to you.",
-      "visitClinic": "Visit this clinic",
-      "details": "Details",
-      "comingSoon": "Opening Soon!",
-      "esztergomName": "Esztergom Clinic",
-      "budapestName": "Budapest Clinic"
+      "title": "Our clinics in Esztergom",
+      "story": "We’ve welcomed over 15,000 patients in Esztergom since 1994. The same dental technicians work with our dentists on Petőfi Street and on Prímás Island.",
+      "team": "Meet our team",
+      "budapestName": "Budapest, Római-part",
+      "comingSoon": "opening soon"
     },
     "stats": {
       "label": "Facts & Figures",
@@ -123,17 +113,14 @@
       "days": { "label": "crown turnaround", "desc": "Fast, precise restorations." }
     },
     "quoteAnalyzer": {
-      "badge": "AI Price Calculator",
-      "title": "Think the quote you received elsewhere is",
-      "titleHighlight": "too expensive?",
-      "desc": "Upload your existing quote (image or PDF). Our system instantly analyzes it and shows you how much you can save with our in-house lab!",
-      "socialProof": "More than <b>500+</b> patients have saved money with us.",
+      "title": "What would it cost here?",
+      "desc": "If you already have a dental quote, you can compare the cost of each treatment with our prices. We’ll also email you a copy.",
+      "estimate": "This estimate uses AI. We can confirm the cost after an in-person examination.",
       "step1": {
-        "dropzone": "Drop your quote here",
-        "dropzoneHint": "or click to select a file (Photo or PDF)",
-        "compressionActive": "✓ Auto image compression active",
-        "selectFile": "Select File",
-        "optimizing": "Optimizing image..."
+        "dropzone": "Your dental quote",
+        "dropzoneHint": "Choose a clear photo or a PDF.",
+        "selectFile": "Choose a file",
+        "optimizing": "Preparing your image…"
       },
       "step2": {
         "uploadedFile": "Uploaded file:",
@@ -145,10 +132,10 @@
         "phone": "Phone number *",
         "phonePlaceholder": "+36...",
         "terms": "I accept the <aszf>Terms & Conditions</aszf> and Privacy Policy, and request the quote by email.",
-        "analyzeButton": "Start Analysis"
+        "analyzeButton": "Compare prices"
       },
       "step3": {
-        "title": "AI Analysis in progress...",
+        "title": "Comparing prices…",
         "subtitle": "This process may take 15–40 seconds."
       },
       "step4": {
@@ -207,9 +194,9 @@
       "items": []
     },
     "cta": {
-      "title": "Ready to take the first step?",
-      "subtitle": "Book an appointment online or call us to discuss the most appropriate next step.",
-      "bookOnline": "Book Appointment Online"
+      "title": "How can we help?",
+      "subtitle": "Unsure which treatment to request? Tell us what’s bothering you. You can speak to us in English, Hungarian, Slovak or German.",
+      "bookOnline": "Request an appointment"
     },
     "faq": {
       "label": "Knowledge Base",
@@ -245,8 +232,8 @@
           "answer": "If you already have a quote from another clinic (on paper or as a PDF), simply take a photo and upload it to the calculator on our homepage. Our system instantly compares it with our prices and shows how much you can save for the same treatments."
         },
         {
-          "question": "How can I book an appointment?",
-          "answer": "Request an appointment online or call Prímás Sziget on +36 70 604 2500. If we cannot answer, call our Petőfi Street clinic on +36 30 589 2468. Immediate appointments are available at our new clinic; our team will confirm current availability and your appointment."
+          "question": "How do I request an appointment?",
+          "answer": "Call Prímás Sziget on +36 70 604 2500 or Petőfi Street on +36 30 589 2468. If you request an appointment online, we’ll call you back to agree on a time and confirm the clinic."
         }
       ]
     }
