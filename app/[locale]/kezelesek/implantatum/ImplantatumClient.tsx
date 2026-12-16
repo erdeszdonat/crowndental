@@ -5,11 +5,11 @@ import ItopAftercareLink from '@/components/ItopAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import TreatmentHero from '@/components/TreatmentHero';
 
-import React, { useState } from 'react';
+import TreatmentFaq from '../TreatmentFaq';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Shield, Clock, Banknote, Stethoscope, Microscope, Heart, ArrowRight, Plus, Minus } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Shield, Clock, Banknote, Stethoscope, Microscope, Heart, ArrowRight, Plus, Minus } from 'lucide-react';
 
 
 function ServiceHero({ imageUrl }: { imageUrl: string }) {
@@ -107,37 +107,6 @@ function QuoteAnalyzerSection() {
   );
 }
 
-function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const t = useTranslations('treatmentPages.implantatum');
-  const ts = useTranslations('treatmentPages.shared');
-  const faqs = t.raw('faqs') as Array<{ q: string; a: string }>;
-  return (
-    <section className="py-24 bg-gray-50 border-t border-gray-100">
-      <div className="container mx-auto px-4 max-w-3xl text-center">
-        <h3 className="text-3xl md:text-5xl font-extrabold text-gray-900 mb-16">{ts('faqTitle')}</h3>
-        <div className="space-y-4 text-left">
-          {faqs.map((faq, index) => (
-            <div key={index} className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-              <button className="w-full px-6 py-5 text-left flex items-center justify-between" onClick={() => setOpenIndex(openIndex === index ? null : index)} aria-expanded={openIndex === index}>
-                <span className="font-bold text-gray-900 text-lg pr-4">{faq.q}</span>
-                <ChevronDown className={`w-5 h-5 text-sky-600 transition-transform ${openIndex === index ? 'rotate-180' : ''}`} />
-              </button>
-              <AnimatePresence>
-                {openIndex === index && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                    <div className="px-6 pb-6 text-gray-600 text-lg border-t border-gray-50 pt-4">{faq.a}</div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function ImplantatumClient({ imageUrl }: { imageUrl: string }) {
   return (
     <div className="crown-page bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
@@ -150,7 +119,7 @@ export default function ImplantatumClient({ imageUrl }: { imageUrl: string }) {
         <LaserAftercareLink topic="aftercare" />
         <QuoteAnalyzerSection />
         <ItopAftercareLink />
-        <FAQSection />
+        <TreatmentFaq slug="implantatum" />
       </main>
     </div>
   );

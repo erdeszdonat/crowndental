@@ -175,8 +175,8 @@
       "features": [
         "CAD/CAM digitales Design und Fertigung",
         "Herstellung und Anprobe abgestimmt auf den Behandlungsplan",
-        "Sofortige Reparaturen und Anpassungen vor Ort",
-        "Kein Zwischenhändlerzuschlag – Sie sparen direkt",
+        "Passformkontrolle und Anpassungen nach Absprache",
+        "Direkter Austausch zwischen Zahnarzt und Zahntechniker",
         "Premium-Materialien: Zirkonoxid, Porzellan, PEEK"
       ],
       "learnMore": "Mehr über die digitale Planung im Labor"
@@ -245,36 +245,52 @@
       "subtitle": "Alles, was Sie über unsere Behandlungen und Klinik wissen müssen.",
       "items": [
         {
-          "question": "Warum sind Zahnrestaurationen bei Crown Dental günstiger?",
-          "answer": "Unser größter Vorteil ist unser **eigenes hochmodernes Dentallabor**. Da wir kein externes Labor bezahlen, fallen keine Zwischenhändlergebühren an – wir geben erhebliche Einsparungen an die Patienten weiter, ohne Kompromisse bei hochwertigen Materialien wie Zirkonoxid einzugehen."
+          "question": "Wo befindet sich Ihr Dentallabor?",
+          "answer": "Unser eigenes Dentallabor befindet sich im Gebäude von Crown Dental Belváros in der Petőfi Sándor utca 11 in Esztergom. Die Zahnärzte beider Praxen stimmen Form, Farbe und Passform direkt mit den Zahntechnikern ab.",
+          "path": "/kezelesek/fogtechnikai-megoldasok",
+          "link": "Unser Dentallabor"
         },
         {
-          "question": "Wird die Behandlung weh tun?",
-          "answer": "Schmerzfreie Behandlung ist für uns nicht nur ein Slogan, sondern ein Grundprinzip. Wir verwenden modernste Anästhesietechniken und ultradünne Nadeln. Unsere Ärzte legen besonderen Wert darauf, dass Sie sich bei jedem Eingriff vollkommen entspannt und wohl fühlen."
+          "question": "Was kann ich tun, wenn ich Angst vor der Behandlung habe?",
+          "answer": "Teilen Sie uns Ihre Bedenken schon bei der Terminanfrage mit. Sie können vor der Behandlung um eine Erklärung der einzelnen Schritte bitten und die Möglichkeiten der Betäubung besprechen.",
+          "path": "/kezelesek/allapotfelmeres",
+          "link": "Erstuntersuchung"
         },
         {
-          "question": "Wie lange dauert die Herstellung einer Zahnkrone oder -brücke?",
-          "answer": "Während Sie in anderen Kliniken wochenlang auf eine Krone warten müssen, bedeutet unser hauseigenes Labor, dass eine Zirkonoxid- oder Metallkeramikkrone **in nur 3–5 Arbeitstagen** fertig sein kann – vom Abdruck bis zur endgültigen Anpassung gehören wir zu den Schnellsten."
+          "question": "Wie lange dauert die Anfertigung einer Krone oder Brücke?",
+          "answer": "Wir stimmen die Anproben und den voraussichtlichen Termin für das Einsetzen mit dem Labor ab. Der Zeitbedarf hängt von der Vorbereitung, dem Material und möglichen Korrekturen ab.",
+          "path": "/kezelesek/koronak-hidak",
+          "link": "Kronen und Brücken"
         },
         {
           "question": "Welche Implantate verwenden Sie?",
-          "answer": "Wir arbeiten mit Implantatsystemen von Alpha Bio und DIO. Das geeignete System, das erwartbare Ergebnis und mögliche Garantiebedingungen hängen von Untersuchung, Behandlungsplan und schriftlichen Garantiebestimmungen ab."
+          "answer": "Wir arbeiten mit Implantatsystemen von Alpha Bio und DIO. Das geeignete System, das erwartbare Ergebnis und mögliche Garantiebedingungen hängen von Untersuchung, Behandlungsplan und schriftlichen Garantiebestimmungen ab.",
+          "path": "/kezelesek/implantatum",
+          "link": "Zahnimplantate"
         },
         {
-          "question": "Wann sollte ich einen Kieferorthopäden aufsuchen?",
-          "answer": "Für Kinder wird die erste Konsultation im Alter von 7 bis 8 Jahren empfohlen, aber **als Erwachsener ist es nie zu spät!** Heute gibt es hochästhetische (sogar unsichtbare Aligner-)Lösungen, die in jedem Alter ein perfektes, gesundes Lächeln erzielen können."
+          "question": "Bieten Sie Kieferorthopädie für Kinder und Erwachsene an?",
+          "answer": "Ja. Bei der Beratung prüfen wir Zahnstellung und Biss und erläutern die Behandlungsmöglichkeiten.",
+          "path": "/kezelesek/fogszabalyozas",
+          "link": "Kieferorthopädie"
         },
         {
-          "question": "Akzeptieren Sie Krankenkassenkarten (EP-Karten)?",
-          "answer": "Natürlich! Bitte teilen Sie unseren Kollegen vor der Behandlung mit, ob Sie eine Rechnungsstellung auf Ihre Krankenkassenkarte wünschen."
+          "question": "Kann ich eine Rechnung für eine ungarische Gesundheitskasse bekommen?",
+          "answer": "Ja. Bitte nennen Sie der Rezeption vor der Behandlung den Namen der Kasse und Ihre Mitgliedsdaten.",
+          "path": "/kapcsolat",
+          "link": "Kontakt zur Rezeption"
         },
         {
-          "question": "Wie funktioniert der KI-Angebotsanalysator?",
-          "answer": "Wenn Sie bereits ein Angebot einer anderen Klinik haben (auf Papier oder als PDF), machen Sie einfach ein Foto und laden Sie es in den Kalkulator auf unserer Homepage hoch. Unser System vergleicht diese sofort mit unseren Preisen und zeigt, wie viel Sie für die gleichen Behandlungen sparen können."
+          "question": "Wie funktioniert der Angebotsvergleich?",
+          "answer": "Das Tool vergleicht erkennbare Positionen eines vorhandenen Angebots mit unseren veröffentlichten Preisen. Ein persönliches Angebot erhalten Sie nach der Untersuchung.",
+          "path": "#arajanlat-elemzo",
+          "link": "Angebot vergleichen"
         },
         {
           "question": "Wie frage ich einen Termin an?",
-          "answer": "Sie erreichen uns auf der Prímás-Insel unter +36 70 604 2500 oder in der Petőfi-Straße unter +36 30 589 2468. Nach einer Online-Anfrage rufen wir Sie zurück und vereinbaren mit Ihnen, wann und in welcher Praxis wir Sie empfangen."
+          "answer": "Sie erreichen uns auf der Prímás-Insel unter +36 70 604 2500 oder in der Petőfi-Straße unter +36 30 589 2468. Nach einer Online-Anfrage rufen wir Sie zurück und vereinbaren mit Ihnen, wann und in welcher Praxis wir Sie empfangen.",
+          "path": "/idopont",
+          "link": "Termin anfragen"
         }
       ]
     }
@@ -977,7 +993,7 @@
       "processSteps": [
         {
           "title": "Buchen Sie einen Termin",
-          "desc": "Buchen Sie online oder telefonisch in unserer Klinik Budapest oder Esztergom.",
+          "desc": "Fragen Sie online oder telefonisch einen Termin an. Je nach Behandlung stimmen wir die Praxis in Esztergom und den Termin mit Ihnen ab.",
           "time": "2 Min"
         },
         {
@@ -997,7 +1013,7 @@
         }
       ],
       "ctaTitle": "Finden Sie den Zustand Ihrer Zähne heraus!",
-      "ctaDesc": "Vereinbaren Sie einen Termin für eine Fachberatung in Budapest oder Esztergom!",
+      "ctaDesc": "Fragen Sie einen Beratungstermin in Esztergom an.",
       "faqs": [
         {
           "q": "Wie viel kostet die Begutachtung?",
@@ -1586,7 +1602,7 @@
         }
       ],
       "ctaTitle": "Bereit für ein strahlendes Lächeln?",
-      "ctaDesc": "Buchen Sie eine spezialisierte Kosmetikberatung in Budapest oder Esztergom!",
+      "ctaDesc": "Fragen Sie eine Beratung zur ästhetischen Zahnmedizin in Esztergom an.",
       "faqs": [
         {
           "q": "Wie lange hält der aufhellende Effekt an?",

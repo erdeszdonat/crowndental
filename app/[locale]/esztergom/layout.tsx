@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { clinicCopy } from '@/lib/clinicLocations';
 import { buildLocationSchema } from '@/lib/clinicSchema';
 import { getTreatmentImages } from '@/lib/treatmentImages';
 import { ClinicImageProvider } from './ClinicImages';
@@ -80,29 +81,29 @@ function buildClinicJsonLd(locale: SupportedLocale) {
       { '@type': 'City', name: 'Komárno' },
       { '@type': 'Country', name: 'Slovakia', alternateName: 'Szlovákia' },
     ],
-    sameAs: [
-      'https://www.facebook.com/koronafogaszatesztergom/',
-      'https://www.instagram.com/crown_dental93/',
-      'https://www.tiktok.com/@crowndentalhungary',
-      location.hasMap,
-    ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: locale === 'sk' ? 'Zubné ošetrenia' : locale === 'en' ? 'Dental treatments' : locale === 'de' ? 'Zahnbehandlungen' : 'Fogászati kezelések',
       itemListElement: [
-        ['implantatum', locale === 'sk' ? 'Zubné implantáty' : locale === 'en' ? 'Dental implants' : locale === 'de' ? 'Zahnimplantate' : 'Fogászati implantátum'],
-        ['koronak-hidak', locale === 'sk' ? 'Korunky a mostíky' : locale === 'en' ? 'Crowns and bridges' : locale === 'de' ? 'Kronen und Brücken' : 'Koronák és hidak'],
-        ['fogszabalyozas', locale === 'sk' ? 'Ortodoncia' : locale === 'en' ? 'Orthodontics' : locale === 'de' ? 'Kieferorthopädie' : 'Fogszabályozás'],
-        ['fogsor', locale === 'sk' ? 'Zubné náhrady' : locale === 'en' ? 'Dentures' : locale === 'de' ? 'Zahnersatz' : 'Fogsor készítés'],
-      ].map(([slug, name]) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name,
-          url: localizedUrl(locale, `kezelesek/${slug}`),
-          provider: { '@id': location['@id'] },
-        },
-      })),
+        ['kezelesek/allapotfelmeres', { hu: 'Fogászati állapotfelmérés', sk: 'Vstupné vyšetrenie', en: 'Dental examination', de: 'Zahnärztliche Untersuchung' }[locale]],
+        ['kezelesek/fogtechnikai-megoldasok', { hu: 'Saját fogtechnikai labor', sk: 'Vlastné zubnotechnické laboratórium', en: 'In-house dental laboratory', de: 'Eigenes Dentallabor' }[locale]],
+        ['kezelesek/implantatum', { hu: 'Fogászati implantátum', sk: 'Zubné implantáty', en: 'Dental implants', de: 'Zahnimplantate' }[locale]],
+        ['kezelesek/koronak-hidak', { hu: 'Koronák és hidak', sk: 'Korunky a mostíky', en: 'Crowns and bridges', de: 'Kronen und Brücken' }[locale]],
+        ['kezelesek/fogszabalyozas', { hu: 'Fogszabályozás', sk: 'Ortodoncia', en: 'Orthodontics', de: 'Kieferorthopädie' }[locale]],
+        ['kezelesek/fogsor', { hu: 'Fogsorkészítés', sk: 'Zubné náhrady', en: 'Dentures', de: 'Zahnersatz' }[locale]],
+        ['diagnosztika', clinicCopy[locale].imagingLink],
+      ].map(([path, name]) => {
+        const url = localizedUrl(locale, path);
+        return {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            '@id': url + (path === 'diagnosztika' ? '#service' : '#procedure'),
+            name, url,
+            provider: { '@id': location['@id'] },
+          },
+        };
+      }),
     },
   };
 }

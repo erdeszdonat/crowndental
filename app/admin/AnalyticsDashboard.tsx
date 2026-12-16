@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Info, Loader2, RefreshCw, Target, Users } from 'lucide-react';
 import { localDay, presetRange, rangeDays, type DateRange } from '@/lib/analyticsDates';
+import { aiReferralSummary } from '@/lib/analyticsAiSources';
 import { change, PAGE_NAMES, percent, type AnalyticsReport, type Breakdown, type ClinicDiscovery } from '@/lib/analyticsReport';
 import styles from './analytics.module.css';
 
@@ -12,13 +13,29 @@ const pct = (value: number | null) => value === null ? '—' : `${value.toLocale
 const duration = (ms: number) => `${Math.floor(Math.round(ms / 1000) / 60)} p ${Math.round(ms / 1000) % 60} mp`;
 const label = (name: string) => PAGE_NAMES[name] || name.replace('kezelesek/', 'Kezelés · ');
 const dateLabel = (day: string) => day.replaceAll('-', '.');
-const presets = [['today','Ma'],['yesterday','Tegnap'],['7d','Utolsó 7 nap'],['last_week','Előző hét'],['30d','Utolsó 30 nap'],['this_month','Ez a hónap'],['last_month','Előző hónap'],['this_year','Ez az év'],['last_year','Előző év']];
+const presets = [['today','Ma'],['yesterday','Tegnap'],['7d','Utolsó 7 nap'],['last_week','Előző hét'],['28d','28 lezárt nap'],['30d','Utolsó 30 nap'],['this_month','Ez a hónap'],['last_month','Előző hónap'],['this_year','Ez az év'],['last_year','Előző év']];
 const tabs = [['sources','Források'],['campaigns','Kampányok'],['landingPages','Belépőoldalak'],['devices','Eszközök'],['languages','Nyelvek']];
 
 const discoveryTitle = 'A Google Cégprofilokról érkező látogatások';
 const discoveryHeaders = ['Belépési forrás', 'Mért honlaplátogatás', 'Kattintás telefonszámra', 'Időpontkérés', 'Időpontot kapott'];
 const discoveryNote = 'A táblázat a mérőkódos linkkel érkező, méréshez hozzájáruló látogatók adatait összesíti. A kezelés helyszíne eltérhet a belépési forrástól. Az utolsó oszlop csak az „Időpontot kapott” státuszt tartalmazza, a különleges egyeztetéseket kihagyja. A honlapon a telefonszámra kattintásokat számoljuk. A hívások létrejöttét nem mérjük.';
 const discoveryUnavailable = 'A Google Cégprofilok adatai most nem érhetők el.';
+const aiTitle = 'Az AI-asszisztensekből érkező látogatások';
+const aiHeaders = ['Forrás', 'Mért látogatás', 'Időpontkérés', 'Visszaigazolt'];
+const aiNote = 'A hozzájárulással mért látogatásokból csak azokat számoljuk, amelyeknél a küldő oldal vagy a link forrásjelölése azonosítja az asszisztenst. A korábbi, jelöletlen átkattintásokat utólag nem tudjuk elkülöníteni. A visszaigazolások a különleges egyeztetéseket is tartalmazzák.';
+
+function aiRows(report: AnalyticsReport) {
+  const previous = aiReferralSummary(report.previous.breakdowns.sources);
+  const start = localDay(new Date(report.meta.installed_at));
+  return aiReferralSummary(report.current.breakdowns.sources).map((row, i) => {
+    const compare = (key: 'sessions' | 'requests' | 'confirmed') => {
+      if (report.range.to < start) return '—';
+      const before = report.previousRange.to < start ? '—' : n(previous[i][key]);
+      return `${n(row[key])} (${before})`;
+    };
+    return [row.name, compare('sessions'), compare('requests'), compare('confirmed')];
+  });
+}
 function discoveryRow(row: ClinicDiscovery) {
   return [row.clinic === 'belvaros' ? 'Belváros · Petőfi utca' : 'Prímás-sziget', row.sessions, row.calls, row.requests, row.confirmed];
 }
@@ -29,6 +46,11 @@ function exportCsv(report: AnalyticsReport) {
     ...report.current.series.map(r => [r.day,r.requests,r.confirmed,r.sessions,r.views]),[],
     ['BONTÁS','NÉV','LÁTOGATÁS','KÉRÉS','VISSZAIGAZOLT','FOGLALÓ MUNKAMENET'],
     ...Object.entries(report.current.breakdowns).flatMap(([kind,rows]) => rows.map(r => [kind,r.name,r.sessions,r.requests,r.confirmed,r.booked_sessions])),[],
+    [aiTitle], [aiNote], ['Kezdőnap', 'Zárónap', ...aiHeaders],
+    ...[report.range, report.previousRange].flatMap((range, i) =>
+      range.to < localDay(new Date(report.meta.installed_at)) ? [] :
+        aiReferralSummary((i ? report.previous : report.current).breakdowns.sources)
+          .map(row => [range.from, range.to, row.name, row.sessions, row.requests, row.confirmed])), [],
     [discoveryTitle], [discoveryNote], discoveryHeaders,
     ...(report.clinicDiscovery ? report.clinicDiscovery.map(discoveryRow) : [[discoveryUnavailable]]), [],
     ['GA ELŐZMÉNY – importálva',report.meta.ga_imported_at,'Adatok eddig',report.meta.ga_through],
@@ -136,6 +158,11 @@ export default function AnalyticsDashboard() {
       <section className={styles.panel}><div className={styles.panelHead}><div><h3>Honnan jönnek a foglalások?</h3><p>Az adott munkamenet első forrása · a nem mért kérések külön sorban</p></div><input className={styles.search} aria-label="Bontás keresése" placeholder="Keresés a bontásban…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
         <div className={styles.tabs}>{tabs.map(([key,title])=><button aria-pressed={dimension===key} key={key} onClick={()=>{setDimension(key);setQuery('');}}>{title}</button>)}</div>
         <SourceTable rows={rows}/>
+      </section>
+      <section className={styles.panel} aria-labelledby="ai-referrals-title">
+        <h3 id="ai-referrals-title">{aiTitle}</h3>
+        <p className={styles.inlineNote}>Zárójelben az előző, azonos hosszúságú időszak adatai szerepelnek. {aiNote}</p>
+        <SimpleTable headers={aiHeaders} rows={aiRows(report)} />
       </section>
       <section className={styles.panel} aria-labelledby="clinic-discovery-title">
         <h3 id="clinic-discovery-title">{discoveryTitle}</h3>

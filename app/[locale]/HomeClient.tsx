@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { ArrowRight, CheckCircle2, Upload, FileText, Loader2, Download, ChevronDown } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Upload, FileText, Loader2, Download } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { getPreferredGreetingName } from '@/lib/names';
 import { CLINIC_LOCATIONS, clinicCopy } from '@/lib/clinicLocations';
@@ -673,49 +673,9 @@ function CTASection() {
   );
 }
 
-// ─── FAQ ──────────────────────────────────────────────────────────────────────
-function FAQSection() {
-  const t = useTranslations('home.faq');
-  const [openIndex, setOpenIndex] = useState<number|null>(0);
-  const faqs = t.raw('items') as Array<{ question:string; answer:string }>;
-  return (
-    <section className="py-28 bg-gray-50 border-t border-gray-100">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <div className="text-center mb-16">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
-            <span className="text-sky-600 font-bold uppercase tracking-[0.2em] text-sm mb-4 block">{t('label')}</span>
-            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-6">{t('title')}</h2>
-            <p className="text-xl text-gray-500 font-light">{t('subtitle')}</p>
-          </motion.div>
-        </div>
-        <div className="space-y-3">
-          {faqs.map((faq, index) => (
-            <motion.div key={index} initial={{ opacity:0, y:10 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }} transition={{ delay:index*0.05 }} className={`rounded-2xl border transition-all duration-300 ${openIndex===index?'border-sky-200 shadow-lg shadow-sky-100/50 bg-white':'border-gray-100 bg-white/50 hover:bg-white hover:border-gray-200'}`}>
-              <button onClick={()=>setOpenIndex(openIndex===index?null:index)} className="flex items-center justify-between w-full p-6 text-left focus:outline-none">
-                <span className={`font-bold text-lg pr-4 transition-colors ${openIndex===index?'text-sky-700':'text-gray-900'}`}>{faq.question}</span>
-                <motion.div animate={{ rotate:openIndex===index?180:0 }} transition={{ duration:0.2 }} className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${openIndex===index?'bg-sky-100 text-sky-600':'bg-gray-100 text-gray-400'}`}>
-                  <ChevronDown className="w-5 h-5"/>
-                </motion.div>
-              </button>
-              <AnimatePresence>
-                {openIndex===index&&(
-                  <motion.div initial={{ height:0, opacity:0 }} animate={{ height:'auto', opacity:1 }} exit={{ height:0, opacity:0 }} transition={{ duration:0.3, ease:'easeInOut' }} className="overflow-hidden">
-                    <div className="px-6 pb-6">
-                      <p className="text-gray-600 leading-relaxed text-base md:text-lg border-t border-gray-100 pt-4" dangerouslySetInnerHTML={{ __html: faq.answer.replace(/\*\*(.*?)\*\*/g,'<strong class="text-gray-900 font-bold">$1</strong>') }}/>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ─── Főoldal export ───────────────────────────────────────────────────────────
-export default function HomeClient({ sanityImages = emptyHomeSanityImages, initialChristmasPhase }: {
+export default function HomeClient({ sanityImages = emptyHomeSanityImages, initialChristmasPhase, children }: {
+  children: React.ReactNode;
   sanityImages?: HomeSanityImages;
   initialChristmasPhase: ReturnType<typeof christmasPhase>;
 }) {
@@ -737,7 +697,7 @@ export default function HomeClient({ sanityImages = emptyHomeSanityImages, initi
         <QuoteAnalyzerSection />
         <GoogleReviewsCta />
         <CTASection />
-        <FAQSection />
+        {children}
         </div>
       </main>
     </div>

@@ -6,7 +6,6 @@ import skMessages from '@/messages/sk.json';
 import deMessages from '@/messages/de.json';
 
 export const SITE_URL = 'https://www.crowndental.hu';
-export const GOOGLE_BUSINESS_URL = 'https://maps.app.goo.gl/Xq9V8Z7yymT5nirb9';
 export const SUPPORTED_LOCALES = ['hu', 'en', 'sk', 'de'] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -163,7 +162,7 @@ export function buildHomeMetadata(locale: string): Metadata {
   const content: Record<SupportedLocale, { title: string; description: string; keywords: string[] }> = {
     hu: {
       title: 'Crown Dental Esztergom | Fogászat saját fogtechnikai laborral',
-      description: 'Fogszabályozás, általános fogászat és fogpótlás saját laborral Esztergomban. Ismerje meg a Belváros és a Prímás Sziget rendelőt, az árakat és az időpontkérést.',
+      description: 'Két esztergomi fogászat, saját fogtechnikai labor és belvárosi CBCT. Állapotfelmérés, kivehető fogsor, implantáció és fogszabályozás. Árak és időpontkérés.',
       keywords: ['Crown Dental Esztergom', 'fogászat Esztergom', 'fogorvos Esztergom', 'fogorvos Komárom-Esztergom'],
     },
     en: {
@@ -173,7 +172,7 @@ export function buildHomeMetadata(locale: string): Metadata {
     },
     sk: {
       title: 'Crown Dental Ostrihom | Zubár pre pacientov zo Slovenska',
-      description: 'Ortodoncia, všeobecná stomatológia a zubné náhrady z vlastného laboratória v Ostrihome. Cenník, objednanie a cesta do ambulancií Belváros a Prímás Sziget.',
+      description: 'Dve ambulancie v Ostrihome pri Štúrove. Vstupné vyšetrenie, zubné náhrady z vlastného laboratória, implantáty a CBCT v centre. Termín si môžete dohodnúť po slovensky.',
       keywords: ['zubár Ostrihom', 'zubná klinika Ostrihom', 'zubár Maďarsko', 'zubár pri Štúrove'],
     },
     de: {

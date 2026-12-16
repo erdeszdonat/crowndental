@@ -163,8 +163,8 @@
       "features": [
         "CAD/CAM digitális tervezés és gyártás",
         "A kezeléshez igazított gyártás és próba",
-        "Azonnali javítás és módosítás helyben",
-        "Nincs közvetítői felár – közvetlenül spórol",
+        "Az illeszkedés ellenőrzése és a szükséges igazítások egyeztetése",
+        "Közvetlen egyeztetés a fogorvos és a fogtechnikus között",
         "Prémium anyagok: cirkónium, porcelán, PEEK"
       ],
       "learnMore": "Bővebben a fogtechnikai tervezésről"
@@ -200,40 +200,74 @@
     },
     "faq": {
       "label": "Tudástár",
-      "title": "Gyakori kérdések",
-      "subtitle": "Minden, amit a kezelésekről és a rendelőnkről tudni érdemes.",
+      "title": "Az első vizsgálattól a fogpótlásig",
+      "subtitle": "Mit érdemes tudni a két esztergomi rendelőről az első időpontkérés előtt?",
       "items": [
         {
-          "question": "Miért olcsóbbak a fogpótlások a Crown Dentalnál?",
-          "answer": "A legnagyobb előnyünk, hogy **saját, csúcstechnológiás fogtechnikai laborral** rendelkezünk. Mivel nem kell külsős labornak fizetnünk a munkáért, nincsenek közvetítői díjak, így jelentős összeget tudunk megtakarítani pácienseinknek anélkül, hogy a prémium anyagokból (pl. cirkónium) engednénk."
+          "question": "Most keresek fogorvost Esztergomban. Hogyan zajlik az első vizsgálat?",
+          "answer": "A Crown Dentalnál először megbeszéljük, miért érkezett. A fogorvos megvizsgálja a fogait és az ínyét, majd átbeszélik a kezelési lehetőségeket, a sorrendet és a várható költségeket. Ha tart a kezeléstől, már az időpontkéréskor jelezheti, hogy szeretne minden lépés előtt magyarázatot kérni.",
+          "path": "/kezelesek/allapotfelmeres",
+          "link": "Az állapotfelmérés menete és díja"
         },
         {
-          "question": "Fájni fog a kezelés?",
-          "answer": "A fájdalommentesség nálunk nem csak egy reklámszöveg, hanem alapelv. A legmodernebb érzéstelenítő eljárásokat és rendkívül vékony tűket használunk. Orvosaink különösen nagy hangsúlyt fektetnek arra, hogy a beavatkozások alatt Ön teljes nyugalomban és komfortban érezze magát."
+          "question": "Melyik rendelőbe menjek, ha röntgenre vagy 3D CT-re van szükségem?",
+          "answer": "A fogászati röntgen és a CBCT helyszíne a Crown Dental Belváros, 2500 Esztergom, Petőfi Sándor utca 11. Nyitvatartásban előjegyzés nélkül is jöhet. Ha felvételre küldték, hozza magával a fogorvos kérését, hogy a megfelelő területről készüljön felvétel.",
+          "path": "/diagnosztika",
+          "link": "Felvételek, díjak és elérhetőség"
         },
         {
-          "question": "Mennyi ideig tart egy fogkorona vagy híd elkészítése?",
-          "answer": "Míg más rendelőkben heteket is várni kell egy koronára, nálunk a saját laborunknak köszönhetően egy cirkónium vagy fémkerámia korona **akár 3-5 munkanap alatt** elkészül. A lenyomatvételtől a végleges beragasztásig a folyamat nálunk a leggyorsabbak közé tartozik."
+          "question": "Melyik rendelőnél lehet ingyen parkolni?",
+          "answer": "A Crown Dental Prímás Sziget rendelőnél (Esztergom, Helischer József út 6.) saját, ingyenes parkoló van. Mindkét rendelő bejárata és mosdója akadálymentes. A Petőfi utcában fizetős az utcai parkolás. Ha fontos a közeli parkoló, jelezze az időpont egyeztetésekor.",
+          "path": "/primas-sziget",
+          "link": "A Prímás-szigeti rendelő megközelítése"
         },
         {
-          "question": "Milyen implantátumokkal dolgoznak?",
-          "answer": "Alpha Bio és DIO implantációs rendszerekkel dolgozunk. A választható rendszer, a várható eredmény és az esetleges garancia feltételei az egyéni vizsgálattól, a kezelési tervtől és az írásos garanciális szabályzattól függenek."
+          "question": "Hol készülnek a koronák, hidak és kivehető fogsorok?",
+          "answer": "A Crown Dental saját fogtechnikai laborja Esztergomban, a Petőfi utcai rendelő épületében működik. Mindkét rendelő fogorvosai közvetlenül egyeztetnek a fogtechnikusokkal a formáról, a színről és az illeszkedésről. A próbák számát és az átadás időpontját a fogpótlás típusa alapján beszéljük meg.",
+          "path": "/kezelesek/fogtechnikai-megoldasok",
+          "link": "Így dolgozik a fogtechnikai labor"
         },
         {
-          "question": "Mikor érdemes fogszabályozó orvoshoz fordulni?",
-          "answer": "Gyermekeknél 7-8 éves korban javasolt az első konzultáció, de **felnőttkorban sem késő**! Ma már rendkívül esztétikus (akár láthatatlan sín) megoldások is léteznek, amelyekkel bármilyen életkorban elérhető a tökéletes, egészséges mosoly."
+          "question": "A régi fogsorom billeg. Újat kell készíttetnem?",
+          "answer": "Hozza el a régi fogsort az állapotfelmérésre. A fogorvos megvizsgálja az illeszkedését, és megbeszélik, szóba jöhet-e igazítás, alábélelés vagy javítás. Ha új fogsorra van szükség, a kivehető és az implantátumon rögzített megoldásokról is kérhet kezelési tervet.",
+          "path": "/kezelesek/fogsor",
+          "link": "Fogsorok és javítási lehetőségek"
         },
         {
-          "question": "Elfogadnak egészségpénztári (EP) kártyát?",
-          "answer": "Természetesen! Kérjük, kezelés előtt jelezze kollégáinknak, ha EP kártyára kérné a számlát."
+          "question": "Mit tartalmaz az implantátumos fogpótlás ára?",
+          "answer": "Az implantátum beültetése és a rá készülő korona, híd vagy fogsor külön tétel. A Crown Dental Alpha Bio és DIO rendszerekkel dolgozik. Az egyéni tervből derül ki, hány implantátumra, milyen rögzítésre és milyen további beavatkozásra van szükség.",
+          "path": "/kezelesek/implantatum",
+          "link": "Implantátumok és kezelési terv"
         },
         {
-          "question": "Hogyan működik az AI Árajánlat Elemző?",
-          "answer": "Ha van már egy másik rendelőtől származó árajánlata (papíron vagy PDF-ben), csak fotózza le és töltse fel a főoldalunkon lévő kalkulátorba. A rendszerünk másodpercek alatt összeveti a mi árainkkal, és megmutatja, mennyit takaríthat meg nálunk ugyanazokért a kezelésekért."
+          "question": "Hogyan különül el a hétvégi magánrendelés és az ügyelet?",
+          "answer": "A hétvégi nyitvatartás önmagában nem jelent díjmentes ellátást. Az esztergomi fogászati ügyelet címe a Petőfi Sándor utca 11. A jogosultság és az idősáv a lakóhelytől is függ. Indulás előtt ellenőrizze az önkormányzati tájékoztatót, és hívja a belvárosi rendelőt.",
+          "path": "https://www.esztergom.hu/intezmenyek/egeszsegugy/orvosiugyelet",
+          "link": "Esztergom hivatalos ügyeleti tájékoztatója"
         },
         {
-          "question": "Hogyan kérhetek időpontot?",
-          "answer": "Hívja a Prímás-szigeti rendelőt a +36 70 604 2500 vagy a Petőfi utcait a +36 30 589 2468 számon. Ha online kér időpontot, visszahívjuk, és egyeztetjük a helyszínt és az időpontot."
+          "question": "Honnan tudom, melyik rendelőbe kaptam időpontot?",
+          "answer": "Az online űrlap elküldésével időpontot kér. A kezelés alapján munkatársunk telefonon egyezteti Önnel a pontos helyszínt és az időpontot. A visszaigazolásban szereplő címre érkezzen. Ha szlovákul szeretne egyeztetni, ezt is jelezheti.",
+          "path": "/idopont",
+          "link": "Időpontot kérek"
+        },
+        {
+          "question": "Gyerekeknek és felnőtteknek is van fogszabályozás?",
+          "answer": "Igen, gyermekeket és felnőtteket is fogadunk. A konzultáción a fogak helyzete és a harapás alapján beszéljük meg a lehetőségeket.",
+          "path": "/kezelesek/fogszabalyozas",
+          "link": "Fogszabályozási lehetőségek"
+        },
+        {
+          "question": "Kérhetek egészségpénztári számlát?",
+          "answer": "Igen. A kezelés előtt jelezze a recepción, melyik egészségpénztár nevére kéri a számlát, és hozza magával a szükséges tagsági adatokat.",
+          "path": "/kapcsolat",
+          "link": "Kapcsolat a recepcióval"
+        },
+        {
+          "question": "Mire jó az árajánlat-elemző?",
+          "answer": "Egy meglévő ajánlatból kiindulva összevetheti az azonosítható tételeket a nyilvános árainkkal. A személyre szabott, végleges ajánlatot vizsgálat után készítjük el.",
+          "path": "#arajanlat-elemzo",
+          "link": "Árajánlat összehasonlítása"
         }
       ]
     }
@@ -599,14 +633,14 @@
       "heroBadge": "Átfogó diagnosztika",
       "heroTitle": "Általános fogászat és állapotfelmérés",
       "heroDesc": "Az első vizsgálaton átbeszéljük a panaszait, ellenőrizzük a fogakat és a korábbi töméseket. Írásos kezelési tervet adunk a javasolt lépésekkel és költségekkel.",
-      "heroPriceLabel": "Konzultáció",
-      "heroPriceValue": "Szakorvosi",
+      "heroPriceLabel": "Első vizsgálat és kezelési terv",
+      "heroPriceValue": "10.000 Ft",
       "problemTitle": "A Probléma: Rejtett fogászati gondok",
       "problemDesc": "Sok fogászati probléma – szuvasodás, ínygyulladás, csontfelszívódás – évekig tünetmentesen fejlődik. Mire a fájdalom jelentkezik, a kezelés már összetettebb és költségesebb.",
       "solutionTitle": "A Megoldás: Átfogó állapotfelmérés",
-      "solutionDesc": "Modern panorámaröntgen, teleröntgen és 3D CT segítségével a legapróbb elváltozást is felismerjük. Az átfogó vizsgálat lehetővé teszi a korai beavatkozást.",
-      "includedBadge": "Mit tartalmaz?",
-      "includedTitle": "Teljes körű diagnosztika",
+      "solutionDesc": "A fogorvos megvizsgálja a fogakat és az ínyt, áttekinti a korábbi leleteket, majd megbeszélik, szükség van-e új felvételre.",
+      "includedBadge": "Az első látogatás",
+      "includedTitle": "Vizsgálat és szükség szerinti képalkotás",
       "items": [
         { "title": "Vizuális vizsgálat", "desc": "A fogorvos alaposan megvizsgálja fogait, ínyét és a szájüreg minden részét." },
         { "title": "Panorámaröntgen", "desc": "Egyetlen felvételen látható az összes fog, a gyökerek és az állcsont állapota." },
@@ -619,7 +653,7 @@
       "benefitsTitle": "Az Ön egészsége az első",
       "benefitItems": [
         { "title": "Megelőzés a legfontosabb", "desc": "A korai felismerés költség- és időhatékonyabb, mint a későbbi komplex kezelés." },
-        { "title": "Gyors és fájdalommentes", "desc": "Az állapotfelmérés mindössze 30-45 percet vesz igénybe." },
+        { "title": "A vizsgálat időtartama", "desc": "Az állapotfelmérés általában 30–45 percig tart." },
         { "title": "Szakorvosi konzultáció", "desc": "Részletes szakorvosi állapotfelmérés, ahol minden kérdésére választ kap." },
         { "title": "Modern technológia", "desc": "Panorámaröntgen, teleröntgen, 3D CT és intraorális kamera a pontos diagnózis érdekében." },
         { "title": "Átlátható árak", "desc": "A kezelési tervben minden költséget előre közlünk, nincsenek rejtett díjak." },
@@ -627,19 +661,19 @@
       ],
       "processTitle": "Így zajlik az állapotfelmérés",
       "processSteps": [
-        { "title": "Időpontfoglalás", "desc": "Foglaljon időpontot online vagy telefonon budapesti vagy esztergomi rendelőnkbe.", "time": "2 perc" },
-        { "title": "Vizsgálat és röntgen", "desc": "Panorámaröntgen, szükség esetén teleröntgen és részletes vizuális vizsgálat a fogak, íny és állcsont állapotáról.", "time": "30-45 perc" },
+        { "title": "Időpontkérés", "desc": "Online vagy telefonon kérhet időpontot. Munkatársunk a kért kezelés alapján egyezteti Önnel az esztergomi rendelőt és az időpontot.", "time": "2 perc" },
+        { "title": "Vizsgálat", "desc": "Megvizsgáljuk a fogakat és az ínyt. Ha szükséges, röntgenfelvételt is javaslunk.", "time": "30-45 perc" },
         { "title": "Diagnózis megbeszélése", "desc": "A fogorvos elmagyarázza a felvételeken látottakat és megbeszélik a lehetőségeket.", "time": "15 perc" },
         { "title": "Kezelési terv", "desc": "Személyre szabott kezelési tervet készítünk részletes árakkal és ütemezéssel.", "time": "1-2 nap" }
       ],
       "ctaTitle": "Tudja meg, milyen állapotban vannak fogai!",
-      "ctaDesc": "Foglaljon időpontot szakorvosi konzultációra Budapesten vagy Esztergomban!",
+      "ctaDesc": "Kérjen időpontot állapotfelmérésre Esztergomban. Ha van korábbi lelete, hozza magával.",
       "faqs": [
-        { "q": "Mennyibe kerül az állapotfelmérés?", "a": "A panorámaröntgen ára 8.000 Ft, a teleröntgen ára 10.000 Ft, a 3D CT felvétel ára 20.000 Ft. Emellett szakorvosi konzultációt biztosítunk." },
+        { "q": "Mennyibe kerül az első fogászati vizsgálat Esztergomban?", "a": "A Crown Dentalnál az első vizsgálat és az írásos kezelési terv díja 10 000 Ft. A szükséges felvételeket külön számoljuk el. A panorámaröntgen 8 000 Ft, a teleröntgen 10 000 Ft, a 3D CBCT 20 000 Ft." },
         { "q": "Kell-e előkészület a vizsgálatra?", "a": "Nem szükséges előkészület. Ha vannak korábbi röntgenfelvételei, hozza magával." },
         { "q": "Mennyi ideig tart az állapotfelmérés?", "a": "Az átfogó állapotfelmérés 30-45 percet vesz igénybe." },
-        { "q": "Mit tegyek, ha félek a fogorvostól?", "a": "Csapatunk türelmes és empatikus, minden lépést előre elmagyarázunk." },
-        { "q": "Kapok írásos dokumentációt?", "a": "Igen, részletes írásos diagnózist és kezelési tervet készítünk." }
+        { "q": "Mit tegyek, ha félek a fogorvostól?", "a": "Már az időpontkéréskor jelezheti, mitől tart, vagy mi volt kellemetlen egy korábbi kezelésen. A vizsgálat előtt a fogorvos elmagyarázza a következő lépéseket, és Ön is felteheti a kérdéseit." },
+        { "q": "Honnan tudom, melyik rendelőbe menjek?", "a": "Az online űrlap elküldésével időpontot kér. A kezelés alapján telefonon egyeztetjük Önnel a helyszínt és az időpontot. A fogászati röntgen és a CBCT helyszíne a Crown Dental Belváros, 2500 Esztergom, Petőfi Sándor utca 11." }
       ],
       "metaDescription": "Az első vizsgálaton átbeszéljük a panaszait, ellenőrizzük a fogakat és a korábbi töméseket. Írásos kezelési tervet adunk a javasolt lépésekkel és költségekkel."
     },
@@ -666,13 +700,13 @@
         { "title": "Átlátható árazás", "desc": "A vizsgálat után írásos kezelési tervet és árajánlatot adunk; változás esetén előzetesen egyeztetünk." },
         { "title": "Helyi érzéstelenítés", "desc": "Az érzéstelenítés célja a beavatkozás közbeni fájdalom csökkentése; nyomásérzés vagy utóérzékenység előfordulhat." },
         { "title": "Prémium anyagok", "desc": "Kiváló minőségű Alpha Bio és DIO implantátumokkal dolgozunk." },
-        { "title": "30 év tapasztalat", "desc": "Több ezer sikeres beültetés áll mögöttünk. Az Ön biztonsága az első." }
+        { "title": "Helyben elérhető CBCT", "desc": "Ha a tervezéshez 3D felvétel szükséges, a Crown Dental Belvárosban, a Petőfi Sándor utca 11. alatt készítjük el." }
       ],
       "processBadge": "Lépésről Lépésre",
       "processTitle": "Hogyan zajlik a beültetés?",
       "processSteps": [
         { "title": "Konzultáció", "desc": "Röntgen, 3D CT, részletes vizsgálat és pontos árajánlat készítése.", "time": "30-45 perc" },
-        { "title": "Beültetés", "desc": "Helyi érzéstelenítésben beültetjük a titán csavart. Fájdalommentes folyamat.", "time": "30-60 perc" },
+        { "title": "Beültetés", "desc": "Helyi érzéstelenítésben ültetjük be az implantátumot.", "time": "30-60 perc" },
         { "title": "Gyógyulás", "desc": "Az implantátum összeforr a csonttal, stabil alapot adva a pótlásnak.", "time": "3-6 hónap" },
         { "title": "Korona készítés", "desc": "Saját laborunkban digitális precizitással elkészítjük a koronát.", "time": "3-5 nap" },
         { "title": "Átadás", "desc": "Rögzítjük a végleges koronát. Úgy használhatja, mint az eredeti fogát!", "time": "30 perc" }
@@ -681,7 +715,7 @@
         { "q": "Mennyibe kerül egy implantátum?", "a": "Az Alpha Bio implantátum beültetése 180 000 Ft, a DIO-é 240 000 Ft darabonként. A felépítményre a vizsgálat után egyedi árajánlatot adunk. A korona implantátumon és saját fogon ugyanannyiba kerül. A fémkerámia korona 55 000 Ft, a cirkóniumkorona 65 000 Ft darabonként." },
         { "q": "Fáj a beültetés?", "a": "Helyi érzéstelenítést alkalmazunk, ezért a beavatkozás közbeni fájdalmat igyekszünk minimálisra csökkenteni. Nyomásérzés és átmeneti utópanasz előfordulhat." },
         { "q": "Meddig tart a gyógyulás?", "a": "A csontosodás általában 3-6 hónapot vesz igénybe." },
-        { "q": "Miért olcsóbb a Crown Dental?", "a": "A saját, helyben lévő laborunk miatt nem kell közvetítői díjakat fizetnie, ez Önnek megtakarítás." }
+        { "q": "Mit nézzek meg az implantátumos fogpótlásra kapott árajánlatban?", "a": "Azonos számú implantátumot és azonos típusú pótlást hasonlítson össze. Ellenőrizze, hogy a terv a beültetés mellett tartalmazza-e a felépítményeket, a koronát vagy a fogsort és a szükséges kiegészítő beavatkozásokat. A Crown Dentalnál vizsgálat után írásos kezelési tervet és árajánlatot kap." }
       ]
     },
     "fogsor": {
@@ -692,8 +726,8 @@
       "heroPriceValue": "110.000 Ft-tól",
       "problemTitle": "A Probléma: Részleges vagy teljes foghiány",
       "problemDesc": "A nagymértékű foghiány nem csak esztétikai kérdés. Megnehezíti a rágást, torzítja az arcvonásokat és csökkenti az önbizalmat. A rosszul illeszkedő fogsorok feltörik az ínyt és kényelmetlenek.",
-      "solutionTitle": "A Megoldás: Prémium Fogpótlások",
-      "solutionDesc": "Saját laborunkban csúcstechnológiával készítünk kivehető, fémlemezes vagy implantátumokon rögzített fogsorokat. Visszaadjuk a rágás szabadságát és az esztétikus mosolyt.",
+      "solutionTitle": "Milyen fogsor jöhet szóba?",
+      "solutionDesc": "A Crown Dental saját esztergomi fogtechnikai laborjában teljes és részleges kivehető fogsorok is készülnek. A vizsgálaton megnézzük, mire támaszkodhat a pótlás, és átbeszéljük az implantátumos rögzítés lehetőségét is.",
       "servicesBadge": "Lehetőségek",
       "servicesTitle": "Fogpótlási megoldásaink",
       "services": [
@@ -704,10 +738,10 @@
       ],
       "benefitsTitle": "A kényelmes protézis titka",
       "benefitItems": [
-        { "title": "Saját labor, gyors javítás", "desc": "Mivel a labor helyben van, a töréseket, javításokat sokszor azonnal meg tudjuk oldani." },
-        { "title": "Tökéletes illeszkedés", "desc": "A fogorvos és a fogtechnikus azonnali konzultációja garantálja, hogy a protézis nem töri az ínyt." },
+        { "title": "Saját fogtechnikai labor", "desc": "A fogorvos közvetlenül egyeztet a fogtechnikussal a javításról és a várható határidőről." },
+        { "title": "Illeszkedés ellenőrzése", "desc": "A próbákon ellenőrizzük a harapást és az illeszkedést. Szóljon, ha a fogsor valahol nyomja az ínyét." },
         { "title": "Természetes hatás", "desc": "Prémium minőségű, rétegzett műfogakat használunk, amelyek megtévesztésig hasonlítanak az eredetire." },
-        { "title": "Rögzített megoldások", "desc": "Ha unja a mozgó fogsorokat, implantátumos megoldásainkkal stabil, fix fogakat varázsolunk Önnek." }
+        { "title": "Implantátumos rögzítés", "desc": "A vizsgálat alapján megbeszéljük, hogy implantátumokkal javítható-e a fogsor stabilitása." }
       ],
       "processSteps": [
         { "title": "Konzultáció", "desc": "Szakorvosi állapotfelmérés és a lehetőségek, elvárások részletes átbeszélése.", "time": "30 perc" },
@@ -719,11 +753,11 @@
       "ctaTitle": "Egyeztessen időpontot még ma!",
       "ctaDesc": "Jöjjön el hozzánk egy szakorvosi konzultációra, és találjuk meg közösen a megfelelő fogpótlást!",
       "faqs": [
-        { "q": "Hogyan számolják ki az implantátumon rögzített fogsor árát?", "a": "A fogsor állcsontonkénti díjához hozzáadjuk a szükséges implantátumok árát. A felépítményekre a vizsgálat után külön árajánlatot adunk." },
-        { "q": "Kieshet a kivehető fogsor beszéd vagy evés közben?", "a": "A prémium minőségű fogsorok pontosan illeszkednek a vákuumhatás révén. Ha a csontállomány kevés, az implantátumon rögzített fogsort javasoljuk." },
-        { "q": "Mennyi idő alatt készül el a teljes fogsor?", "a": "Mivel saját fogtechnikai laborral rendelkezünk, általában 1-2 hét alatt teljesen elkészül a protézis a próbákkal együtt." },
-        { "q": "Mit tegyek, ha a régi fogsorom már laza és mozog?", "a": "Saját laborunkban gyorsan elvégezzük a fogsor alábélelését, így újra pontosan és stabilan fog illeszkedni." },
-        { "q": "Természetesen néz majd ki a műfogsor?", "a": "Igen! Laboratóriumunkban prémium, élethű fogakkal dolgozunk, amelyek színét és formáját az Ön arcvonásaihoz igazítjuk." }
+        { "q": "Billeg a régi fogsorom. Javítás, alábélelés vagy új fogsor kell?", "a": "Hozza el a régi fogsort a vizsgálatra. Repedésnél javítás, megváltozott illeszkedésnél alábélelés jöhet szóba. Ha a fogak erősen elkoptak, új fogsorra is szükség lehet. A fogorvos a fogsor állapota és a harapás ellenőrzése után tesz javaslatot." },
+        { "q": "Mit érdemes összehasonlítani két fogsorajánlatban?", "a": "Nézze meg, hogy az ajánlat egy vagy két állcsontra szól-e, milyen anyagból készül a fogsor, és hogyan rögzül. Kérdezzen rá a próbák számára, a későbbi igazításokra és arra is, hol végzik a javítást." },
+        { "q": "Hány alkalommal kell eljönnöm új fogsor készítéséhez?", "a": "A vizsgálat és a lenyomatvétel után több rövid próba, majd átadás és kontroll következik. A teljes kivehető fogsor elkészítése általában 1–2 hét. A pontos ütemezést a vizsgálat után egyeztetjük." },
+        { "q": "Hogyan számolják ki az implantátumon rögzített fogsor árát?", "a": "A fogsor díját állcsontonként, az implantátumok beültetését darabonként számoljuk. A felépítményekre a vizsgálat után egyedi ajánlatot adunk. A teljes költséget a szükséges darabszámokat is tartalmazó kezelési tervből ismerheti meg." },
+        { "q": "Hogyan választjuk ki a műfogak színét és formáját?", "a": "A fogszínt és a formát az arcvonásaihoz és a meglévő fogaihoz igazítjuk. A fogpróbán még a véglegesítés előtt megnézheti a tervezett mosolyt." }
       ],
       "metaDescription": "A kompozit fogsor állcsontonként 110 000 Ft, a fémlemezes 200 000 Ft. Nézze meg, hogyan számoljuk ki az implantátumon rögzített fogsor árát Esztergomban."
     },
@@ -888,7 +922,7 @@
         { "title": "Utógondozás", "desc": "Tanácsok az eredmény megőrzéséhez.", "time": "Folyamatos" }
       ],
       "ctaTitle": "Készen áll a ragyogó mosolyra?",
-      "ctaDesc": "Foglaljon időpontot szakorvosi esztétikai konzultációra Budapesten vagy Esztergomban!",
+      "ctaDesc": "Kérjen időpontot esztétikai konzultációra Esztergomban.",
       "faqs": [
         { "q": "Mennyi ideig tart a fogfehérítés hatása?", "a": "A professzionális fehérítés eredménye 1-3 évig tart, az életmódtól függően." },
         { "q": "Fájdalmas a fogfehérítés?", "a": "A modern technikák általában fájdalommentesek. Átmeneti érzékenység előfordulhat." },
@@ -917,7 +951,7 @@
       ],
       "benefitsTitle": "A biztonságos foghúzás",
       "benefitItems": [
-        { "title": "Fájdalommentesség", "desc": "Mélyreható helyi érzéstelenítéssel garantáljuk, hogy a beavatkozás alatt semmilyen fájdalmat ne érezzen." },
+        { "title": "Helyi érzéstelenítés", "desc": "A fájdalom csökkentésére helyi érzéstelenítést alkalmazunk. Ha kellemetlenséget érez, jelezze fogorvosának." },
         { "title": "Rövid kezelési idő", "desc": "Szakorvosaink tapasztalatának köszönhetően az eltávolítás gyors, így a páciens megterhelése minimális." },
         { "title": "Kíméletes technika", "desc": "Nagy figyelmet fordítunk a csont- és lágyrészek megóvására, hogy a későbbi implantáció akadálytalan lehessen." },
         { "title": "Pontos diagnosztika", "desc": "Húzás előtt minden esetben digitális röntgent készítünk, hogy feltérképezzük a foggyökerek elhelyezkedését." }
@@ -930,9 +964,10 @@
         { "title": "Sebellátás és Utókezelés", "desc": "A seb tisztítása, indokolt esetben összevarrása, valamint részletes tájékoztatás az otthoni teendőkről.", "time": "5 perc" }
       ],
       "ctaTitle": "Vessen véget a fogfájásnak!",
-      "ctaDesc": "Tapasztalt orvosaink gyorsan és fájdalommentesen segítenek a problémán. Foglaljon időpontot még ma!",
+      "ctaDesc": "Kérjen vizsgálati időpontot. A fogorvos az eltávolítás előtt elmagyarázza a javasolt beavatkozást és annak várható díját.",
       "faqs": [
-        { "q": "Fájni fog a foghúzás?", "a": "A helyi érzéstelenítés célja a beavatkozás alatti fájdalom csökkentése. Enyhe feszítő vagy nyomó érzés előfordulhat; ha kellemetlenséget érez, jelezze az orvosnak." },
+        { "q": "Mennyibe kerül az egyszerű foghúzás és a bölcsességfog eltávolítása?", "a": "A Crown Dentalnál az egyszerű foghúzás díja foganként 35 000 Ft, a bölcsességfog eltávolítása műtét nélkül foganként 55 000 Ft. Ha műtéti feltárás szükséges, a vizsgálat után egyedi árajánlatot adunk." },
+        { "q": "Fáj a foghúzás?", "a": "Helyi érzéstelenítést alkalmazunk. Nyomást vagy feszítést érezhet, fájdalom esetén szóljon a fogorvosnak." },
         { "q": "Mit ehetek és ihatok a foghúzás után?", "a": "A húzást követően javasolt kerülni a tejtermékeket, apró magvas, valamint forró és fűszeres ételeket." },
         { "q": "Mikor moshatok újra fogat?", "a": "Fogat mosni már aznap este lehet és kell is, de a foghúzás helyét el kell kerülni, hogy a kialakult vérdugó ne sérüljön meg." },
         { "q": "Mikor pótolható a kihúzott fog implantátummal?", "a": "Ha a gyulladás mértéke megengedi, az implantátum beültetése esetenként azonnal megtörténhet. Egyébként a csont regenerálódását kell megvárni, ami általában 3-4 hónap." }
@@ -984,45 +1019,45 @@
     "fogtechnikai-megoldasok": {
       "planTitle": "Hogyan illeszkedik egy korona a többi foghoz?",
       "planIntro": "A felső fogív digitális modelljén egy őrlőfog tervezett koronáját emeltük ki. Felülről láthatja a rágófelszín barázdáit, oldalról pedig összehasonlíthatja a korona magasságát a szomszédos fogakéval.",
-      "heroBadge": "A mosolyok mögötti motor",
+      "heroBadge": "Saját fogtechnikai labor",
       "heroTitle": "Fogtechnikai labor és fogsorjavítás",
       "heroDesc": "Koronák, hidak, kivehető fogsorok és fogsorjavítás a Crown Dental esztergomi laborjában. Egyeztessen a javítás várható idejéről és költségéről.",
-      "heroPriceLabel": "Fogsor Javítás",
-      "heroPriceValue": "1 Nap Alatt",
+      "heroPriceLabel": "Egyszerű fogsorjavítás",
+      "heroPriceValue": "Akár aznap",
       "teamBadge": "30 év szakértelem",
-      "teamTitle": "A tapasztalat, amit nem lehet siettetni.",
-      "teamText1": "A Crown Dental fogtechnikai laboratóriuma nem tegnap alakult. 1994 óta folyamatosan működünk, fejlődünk és integráljuk a legújabb technológiákat.",
-      "teamText2": "Legnagyobb büszkeségünk a csapatunk: vannak olyan fogtechnikus kollégáink, akik szinte a legelső naptól kezdve, lassan három évtizede velünk dolgoznak.",
+      "teamTitle": "Fogorvos és fogtechnikus egy csapatban",
+      "teamText1": "A Crown Dental saját esztergomi fogtechnikai laboratóriuma 1994 óta működik. Itt készülnek a koronák, a hidak és a kivehető fogsorok.",
+      "teamText2": "A rendelőben végzett próbán a fogorvos ellenőrzi a harapást és az illeszkedést. Ha változtatni kell a pótláson, a részleteket közvetlenül a fogtechnikussal beszéli meg.",
       "teamFoundingLabel": "Alapítás éve",
       "teamProsthesesLabel": "Elkészült fogpótlás",
-      "teamWhyTitle": "Miért óriási előny a páciensnek a saját labor?",
+      "teamWhyTitle": "Mit jelent a saját labor a páciensnek?",
       "teamBenefits": [
         { "title": "Villámgyors munkavégzés", "desc": "Nincs postázás, nincs napokig tartó szállítás a labor és a rendelő között." },
         { "title": "Közvetlen orvos-technikus kapcsolat", "desc": "Az orvos azonnal meg tudja mutatni a technikusnak a páciens egyedi igényeit." },
         { "title": "Személyes fogszín-választás", "desc": "Komplexebb esetekben a fogtechnikus személyesen is jelen van a tökéletes szín kikeveréséhez." }
       ],
-      "problemTitle": "A Probléma: Törött fogsor, hosszú várakozás",
-      "problemDesc": "Amikor egy kivehető fogsor eltörik, a páciens azonnali segítséget igényel. A legtöbb rendelő a munkákat külső laborokba küldi, ami heteket is igénybe vehet.",
-      "solutionTitle": "A Megoldás: 1 Napos Expressz Javítás",
-      "solutionDesc": "Mivel a fogtechnikusaink az épületen belül dolgoznak, a fogsor töréseket, repedéseket vagy alábéleléseket akár 24 órán belül el tudjuk végezni.",
+      "problemTitle": "Eltört vagy meglazult a fogsora?",
+      "problemDesc": "Telefonon mondja el, mi történt a fogsorral, és kérdezze meg, mikor és hová viheti be. Ha a fogsor billeg vagy nyom, az illeszkedést is ellenőrizni kell.",
+      "solutionTitle": "Mikorra készülhet el a javítás?",
+      "solutionDesc": "Egy egyszerű törést saját laborunkban akár aznap megjavíthatunk. A fogsor állapota és az elvégzendő munka alapján egyeztetjük a határidőt és a díjat.",
       "servicesBadge": "Mindent elkészítünk",
       "servicesTitle": "Laboratóriumi Szolgáltatásaink",
       "services": [
-        { "title": "Expressz Fogsor Javítás", "desc": "Eltört, megrepedt kivehető protézisek azonnali, precíz javítása és megerősítése." },
+        { "title": "Fogsorjavítás", "desc": "Eltört vagy megrepedt kivehető fogsorok javítása állapotfelmérés után." },
         { "title": "Cirkónium Koronák és Hidak", "desc": "Fémmentes, rendkívül tartós prémium fogpótlások CAD/CAM technológiával." },
         { "title": "Fémkerámia Pótlások", "desc": "Hagyományos, rendkívül erős és teherbíró koronák és hidak, porcelán leplezéssel." },
         { "title": "Implantátum Felépítmények", "desc": "Titán és cirkónium egyedi felépítmények gyártása beültetett implantátumokra, mikronos pontossággal." },
         { "title": "Fogsor Alábélelés", "desc": "Ha a régi fogsora laza lett az íny visszahúzódása miatt, gyorsan újraillesztjük a jelenlegi anatómiához." },
         { "title": "Ideiglenes Pótlások", "desc": "Senkit nem engedünk el fog nélkül! A végleges munka elkészültéig azonnali ideiglenes koronákat biztosítunk." }
       ],
-      "ctaTitle": "Eltört a fogsora? Ne várjon heteket!",
-      "ctaDesc": "Hozza be hozzánk, és saját laborunkban akár 1 munkanap alatt megjavítjuk vagy alábéleljük. Jelentkezzen be most!",
+      "ctaTitle": "Fogsorjavításra van szüksége?",
+      "ctaDesc": "Időpontkéréskor jelezze, hogy eltört a fogsor, vagy viselés közben mozog. Munkatársunk egyezteti Önnel a helyszínt és az időpontot.",
       "faqTitle": "Gyakori Kérdések a Laborról",
       "faqs": [
-        { "q": "Tényleg kész a fogsor javítás 1 nap alatt?", "a": "A legtöbb esetben igen! Egy egyszerű törés javítása reggeli leadás esetén általában már aznap délutánra vagy legkésőbb másnapra elkészül." },
-        { "q": "Találkozhatok a fogtechnikussal is a kezelés alatt?", "a": "Igen, ez a Crown Dental egyik legnagyobb előnye! Nagyobb, esztétikailag érzékeny munkáknál a fogtechnikus kolléga személyesen jön be a rendelőbe." },
-        { "q": "Készítenek CAD/CAM technológiával fogpótlásokat?", "a": "Természetesen. Laborunk modern számítógépes tervező és maró egységekkel van felszerelve, amellyel mikronos pontosságú cirkónium és titán munkákat tudunk készíteni." },
-        { "q": "Mit jelent a fogsor alábélelés?", "a": "Az íny és az állcsont az évek során visszahúzódik, így a fogsor laza lesz. Az alábélelés során a meglévő fogsor belső felszínére egy új réteget viszünk fel, így a fogsor újra stabil lesz." }
+        { "q": "Hol jelentkezhetek fogsorjavításra Esztergomban?", "a": "Hívja a Crown Dentalt, és mondja el, mi történt a fogsorával. Telefonon egyeztetjük, melyik esztergomi rendelőben és mikor tudja leadni a fogsort. A javítást saját fogtechnikai laborunk végzi." },
+        { "q": "Találkozhatok a fogtechnikussal is?", "a": "Összetettebb esztétikai munkáknál a fogtechnikus a rendelőben is részt vehet a fogszín kiválasztásában. Ha ezt szeretné, jelezze a konzultáción." },
+        { "q": "Készítenek CAD/CAM technológiával fogpótlásokat?", "a": "Igen. A Crown Dental fogtechnikai laborjában számítógéppel tervezünk és marógéppel készítünk például cirkóniumkoronákat és hidakat." },
+        { "q": "Mit jelent a fogsor alábélelése?", "a": "Alábéleléskor a meglévő fogsor íny felőli felszínét új réteggel igazítjuk az íny formájához. Vizsgálat alapján dönthető el, hogy ezzel javítható-e a fogsor illeszkedése." }
       ]
     },
     "gockutatas": {
@@ -1126,7 +1161,7 @@
       ],
       "benefitsTitle": "A biztonságos szájsebészet",
       "benefitItems": [
-        { "title": "Fájdalommentes", "desc": "Modern helyi érzéstelenítőkkel dolgozunk, így a legbonyolultabb műtét sem jár fájdalommal." },
+        { "title": "Helyi érzéstelenítés", "desc": "A beavatkozás előtt megbeszéljük az érzéstelenítés menetét. Ha közben fájdalmat érez, szóljon az orvosnak." },
         { "title": "Tapasztalt szakorvosok", "desc": "Szájsebészünk több ezer sikeres beavatkozáson van túl, garantálva a maximális biztonságot." },
         { "title": "Modern 3D CT Diagnosztika", "desc": "A beavatkozásokat 3D CBCT felvétel alapján tizedmilliméteres pontossággal tervezzük meg." },
         { "title": "Biztonság és sterilitás", "desc": "Rendelőinkben a legszigorúbb higiéniai előírásokat alkalmazzuk a fertőzések elkerülése végett." }
@@ -1139,10 +1174,11 @@
         { "title": "Sebzárás (ha szükséges)", "desc": "Műtéti foghúzás vagy rezekció esetén a sebet varratokkal zárjuk a gyorsabb gyógyulásért.", "time": "5 perc" },
         { "title": "Varratszedés és Kontroll", "desc": "Egy héttel később visszavárjuk egy gyors, fájdalommentes varratszedésre és kontrollra.", "time": "10 perc" }
       ],
-      "ctaTitle": "Készen áll a fájdalommentes megoldásra?",
+      "ctaTitle": "Kérdezze meg, milyen beavatkozásra lesz szüksége",
       "ctaDesc": "Ne szenvedjen tovább a fájó fogaktól! Foglaljon időpontot szakorvosi konzultációra, és bízza magát tapasztalt sebészeinkre.",
       "faqs": [
-        { "q": "Mennyire fáj a foghúzás vagy a szájsebészeti műtét?", "a": "Egyáltalán nem fáj! A legkorszerűbb érzéstelenítőszereket alkalmazzuk, így a beavatkozás alatt csupán enyhe nyomást, feszítést érezhet." },
+        { "q": "Mikor érvényes a bölcsességfog eltávolítására megadott ár?", "a": "Az 55 000 Ft-os díj egy műtét nélkül eltávolítható bölcsességfogra vonatkozik. A fogorvos a vizsgálat és szükség esetén a röntgenfelvétel alapján dönti el, kell-e műtéti feltárás. A műtéti eltávolításra egyedi ajánlatot adunk." },
+        { "q": "Mire számíthatok szájsebészeti műtét közben és után?", "a": "A beavatkozás helyi érzéstelenítésben történik. Közben nyomást érezhet, utána duzzanat vagy fájdalom jelentkezhet. A teendőket a kezelőorvos ismerteti." },
         { "q": "Mennyi a gyógyulási idő egy bölcsességfog műtét után?", "a": "A seb általában néhány nap alatt regenerálódik, a varratszedésre a műtétet követő egy hét múlva kerül sor." },
         { "q": "Mit ehetek egy foghúzás után?", "a": "A beavatkozás utáni napokban kerülje a forró, fűszeres, apró magvas ételeket és a tejtermékeket." },
         { "q": "Miért szükséges a 3D CT felvétel a szájsebészethez?", "a": "A 3D CT segítségével milliméteres pontossággal látjuk a fogak gyökereit, az arcüreget és a főbb idegpályákat." }

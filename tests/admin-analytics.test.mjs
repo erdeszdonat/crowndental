@@ -7,13 +7,54 @@ import ts from 'typescript';
 import { randomUUID } from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..');
 function load(file, mocks = {}, globals = {}) {
-  const module = { exports: {} };
+  const loadedModule = { exports: {} };
   const code = ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'), { compilerOptions:{ module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022 } }).outputText;
-  vm.runInNewContext(code,{module,exports:module.exports,Date,Intl,URL,URLSearchParams,Request,Response,console,
+  vm.runInNewContext(code,{module:loadedModule,exports:loadedModule.exports,Date,Intl,URL,URLSearchParams,Request,Response,console,
     require: name => { if (name in mocks) return mocks[name]; if (name.startsWith('./')) return load(path.join(path.dirname(file),name+'.ts'),mocks,globals); throw Error(name); },...globals});
-  return module.exports;
+  return loadedModule.exports;
 }
 const dates=load('lib/analyticsDates.ts'); const rules=load('lib/analyticsValidation.ts');
+test('28 full calendar days compare against the preceding 28 without the partial day', () => {
+  const range = dates.presetRange('28d', '2027-01-14');
+  assert.deepEqual({ ...range }, { from: '2026-12-17', to: '2027-01-13' });
+  assert.deepEqual({ ...dates.previousRange(range) }, { from: '2026-11-19', to: '2026-12-16' });
+  assert.equal(dates.rangeDays(dates.presetRange('28d', '2026-03-30')), 28);
+});
+test('AI host attribution is exact and never retains prompts or chat URLs', () => {
+  for (const [host, source] of [
+    ['chatgpt.com', 'chatgpt'], ['chat.openai.com', 'chatgpt'], ['gemini.google.com', 'gemini'],
+    ['www.perplexity.ai', 'perplexity'], ['copilot.microsoft.com', 'copilot'], ['copilot.cloud.microsoft', 'copilot'],
+  ]) {
+    const result = rules.trafficSource('?prompt=PRIVATE', 'https://' + host + '/c/PRIVATE?q=PRIVATE');
+    assert.deepEqual({ ...result }, { source, medium: 'referral', campaign: '' });
+  }
+  for (const domain of ['openai.com', 'notchatgpt.com', 'chatgpt.com.example', 'perplexity.ai.example', 'microsoft.com']) {
+    assert.equal(rules.trafficSource('', 'https://' + domain).source, 'other-referral');
+  }
+  assert.equal(rules.trafficSource('', 'https://google.com/search?q=gemini').source, 'google');
+  assert.equal(rules.trafficSource('', 'https://bing.com/chat').source, 'bing');
+  assert.equal(rules.trafficSource('?gclid=PRIVATE', 'https://chatgpt.com').medium, 'cpc');
+  assert.deepEqual({ ...rules.trafficSource('?utm_source=Gemini.Google.com&utm_medium=organic&utm_campaign=teszt', 'https://chatgpt.com') },
+    { source: 'gemini.google.com', medium: 'organic', campaign: 'teszt' });
+});
+test('provider summary combines source aliases and never counts unknown referrals or multiple dimensions', () => {
+  const { aiReferralSummary } = load('lib/analyticsAiSources.ts');
+  const rows = aiReferralSummary([
+    { name: 'chatgpt.com / campaign', sessions: 2, requests: 2, confirmed: 1 },
+    { name: 'chatgpt / referral', sessions: 3, requests: 1, confirmed: 1 },
+    { name: 'www.perplexity.ai / organic', sessions: 1, requests: 0, confirmed: 0 },
+    { name: 'gemini / campaign', sessions: 4, requests: 2, confirmed: 1 },
+    ...['other-referral / referral', 'google / organic', 'bing / copilot', 'chatgpt.com.example / referral']
+      .map(name => ({ name, sessions: 100, requests: 100, confirmed: 100 })),
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(rows)), [
+    { name: 'ChatGPT', sessions: 5, requests: 3, confirmed: 2 },
+    { name: 'Gemini', sessions: 4, requests: 2, confirmed: 1 },
+    { name: 'Perplexity', sessions: 1, requests: 0, confirmed: 0 },
+    { name: 'Copilot', sessions: 0, requests: 0, confirmed: 0 },
+  ]);
+  assert.equal(aiReferralSummary().every(row => row.sessions === 0), true);
+});
 test('calendar presets use full previous week/month/year including leap years',()=>{
   assert.equal(JSON.stringify(dates.presetRange('last_week','2026-11-12')),JSON.stringify({from:'2026-11-02',to:'2026-11-08'}));
   assert.equal(JSON.stringify(dates.presetRange('last_month','2024-03-31')),JSON.stringify({from:'2024-02-01',to:'2024-02-29'}));
@@ -92,6 +133,25 @@ test('client collector never stores or sends analytics without consent and clear
   await c.tick();assert.equal(c.requests.length,0);assert.equal(c.localStorage.data.size,0);assert.equal(c.api.bookingAnalyticsContext(),null);
   c.consent(true);await c.drain();assert.equal(c.requests.length,1);assert.equal(c.requests[0].events[0].event,'page_view');assert.equal(c.localStorage.data.size,1);
   c.consent(false);const count=c.requests.length;await c.tick();assert.equal(c.requests.length,count);assert.equal(c.localStorage.data.size,0);assert.equal(c.sessionStorage.data.size,0);stop();
+});
+test('booking context keeps the original AI source only with consent and never the referring chat', async () => {
+  const c = collector({ consent: false });
+  c.window.location.search = '?q=PRIVATE';
+  c.document.referrer = 'https://www.perplexity.ai/search/PRIVATE?query=PRIVATE';
+  const stop = c.api.startFirstPartyAnalytics('/idopont');
+  assert.equal(c.api.bookingAnalyticsContext(), null);
+  assert.equal(c.requests.length, 0);
+  c.consent(true);
+  await c.drain();
+  c.window.location.search = '';
+  c.document.referrer = 'https://www.crowndental.hu/';
+  const booking = c.api.bookingAnalyticsContext();
+  assert.equal(booking.source, 'perplexity');
+  assert.equal(booking.id, c.requests[0].session.id);
+  assert.equal(JSON.stringify([booking, c.requests, [...c.sessionStorage.data]]).includes('PRIVATE'), false);
+  c.consent(false);
+  assert.equal(c.api.bookingAnalyticsContext(), null);
+  stop();
 });
 test('active time excludes hidden tabs, idle time and long suspension',async()=>{
   const c=collector();const stop=c.api.startFirstPartyAnalytics('/idopont');await c.drain();await c.tick();

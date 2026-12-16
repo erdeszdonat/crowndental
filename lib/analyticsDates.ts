@@ -17,6 +17,7 @@ export function presetRange(preset: string, today = localDay()): DateRange {
   const dow = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
   if (preset === 'today') return { from: today, to: today };
   if (preset === 'yesterday') return { from: shiftDay(today, -1), to: shiftDay(today, -1) };
+  if (preset === '28d') return { from: shiftDay(today, -28), to: shiftDay(today, -1) };
   if (preset === 'last_week') return { from: shiftDay(today, -dow - 7), to: shiftDay(today, -dow - 1) };
   if (preset === 'this_month') return { from: month, to: today };
   if (preset === 'last_month') { const end = shiftDay(month, -1); return { from: end.slice(0, 7) + '-01', to: end }; }

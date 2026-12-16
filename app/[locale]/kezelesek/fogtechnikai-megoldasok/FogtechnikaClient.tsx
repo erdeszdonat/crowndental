@@ -1,11 +1,11 @@
 'use client';
 import TreatmentHero from '@/components/TreatmentHero';
 
-import React, { useState } from 'react';
+import TreatmentFaq from '../TreatmentFaq';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Shield, Clock, ArrowRight, Plus, Minus, Wrench, Microscope, Users, Award, Zap, Gem, Smile } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Shield, Clock, ArrowRight, Plus, Minus, Wrench, Microscope, Users, Award, Zap, Gem, Smile } from 'lucide-react';
 
 
 function ServiceHero({ imageUrl }: { imageUrl: string }) {
@@ -15,7 +15,7 @@ function ServiceHero({ imageUrl }: { imageUrl: string }) {
 function TeamHistorySection() {
   const t = useTranslations('treatmentPages.fogtechnikai-megoldasok');
   const teamBenefits = t.raw('teamBenefits') as Array<{ title: string; desc: string }>;
-  const icons = [<Clock className="w-5 h-5 text-sky-400" />, <Users className="w-5 h-5 text-sky-400" />, <Gem className="w-5 h-5 text-sky-400" />];
+  const icons = [Clock, Users, Gem].map(Icon => <Icon key={Icon.displayName} className="w-5 h-5 text-sky-400" aria-hidden="true" />);
   return (
     <section className="py-24 bg-slate-900 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-sky-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3" />
@@ -97,7 +97,7 @@ function ProblemSolution() {
 
 function ServicesSection() {
   const t = useTranslations('treatmentPages.fogtechnikai-megoldasok');
-  const icons = [<Zap className="w-8 h-8" />, <Gem className="w-8 h-8" />, <Shield className="w-8 h-8" />, <Microscope className="w-8 h-8" />, <Wrench className="w-8 h-8" />, <Smile className="w-8 h-8" />];
+  const icons = [Zap, Gem, Shield, Microscope, Wrench, Smile].map(Icon => <Icon key={Icon.displayName} className="w-8 h-8" aria-hidden="true" />);
   const services = t.raw('services') as Array<{ title: string; desc: string; highlight?: boolean }>;
   return (
     <section className="py-24 bg-gray-50 border-t border-gray-100">
@@ -152,36 +152,6 @@ function AppointmentCTASection() {
   );
 }
 
-function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const t = useTranslations('treatmentPages.fogtechnikai-megoldasok');
-  const faqs = t.raw('faqs') as Array<{ q: string; a: string }>;
-  return (
-    <section className="py-24 bg-white border-t border-gray-100">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <div className="text-center mb-16"><h2 className="text-slate-600 font-bold text-4xl mb-4">{t('faqTitle')}</h2></div>
-        <div className="space-y-4">
-          {faqs.map((faq, index) => (
-            <div key={index} className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-              <button className="w-full px-6 py-5 text-left flex items-center justify-between" onClick={() => setOpenIndex(openIndex === index ? null : index)} aria-expanded={openIndex === index}>
-                <span className="font-bold text-gray-900 text-lg pr-4">{faq.q}</span>
-                <ChevronDown className={`w-5 h-5 text-slate-600 transition-transform ${openIndex === index ? 'rotate-180' : ''}`} />
-              </button>
-              <AnimatePresence>
-                {openIndex === index && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                    <div className="px-6 pb-6 text-gray-600 text-lg border-t border-gray-50 pt-4">{faq.a}</div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function FogtechnikaClient({ imageUrl, children }: { imageUrl: string; children: React.ReactNode }) {
   return (
     <div className="crown-page bg-white min-h-screen selection:bg-slate-200 selection:text-slate-900">
@@ -192,7 +162,7 @@ export default function FogtechnikaClient({ imageUrl, children }: { imageUrl: st
         <ProblemSolution />
         <ServicesSection />
         <AppointmentCTASection />
-        <FAQSection />
+        <TreatmentFaq slug="fogtechnikai-megoldasok" />
       </main>
     </div>
   );
