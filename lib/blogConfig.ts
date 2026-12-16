@@ -33,3 +33,11 @@ export function normalizeBlogLanguage(language?: string | null): BlogLanguage {
 export function normalizeBlogCategory(category?: string | null): BlogCategory {
   return BLOG_CATEGORIES.some((item) => item.id === category) ? (category as BlogCategory) : 'professional';
 }
+
+// Keep patient-entered search terms in the browser, including on accented keyboards.
+export function matchesBlogSearch(post: { title: string; excerpt?: string | null }, query: string): boolean {
+  const clean = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  if (!query.trim()) return true;
+  const text = clean(post.title + ' ' + (post.excerpt ?? ''));
+  return clean(query.trim()).split(/\s+/).every(word => text.includes(word));
+}

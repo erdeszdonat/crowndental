@@ -1,9 +1,8 @@
-import { blogCoverProjection } from '@/lib/blogConfig';
-import { siteBlogPosts } from '@/lib/siteBlogPosts';
+import { BLOG_LANGUAGES } from '@/lib/blogConfig';
+import { getBlogCards } from '@/lib/blogCatalog';
 import type { Metadata } from 'next';
 import { buildLocalizedMetadata, normalizeLocale } from '@/lib/seo';
 import BlogClient from './BlogClient';
-import { canonicalBlogSlug, isMergedBlogSource } from '@/lib/blogConsolidation';
 
 // Blog content changes far less often than it is read. A weekly refresh keeps
 // routine reads cheap; newly published slugs are included by the next deploy.
@@ -38,40 +37,11 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return buildLocalizedMetadata({ locale, path: 'blog', ...blogMetadata[locale] });
 }
 
-async function getBlogPosts() {
-  try {
-    const sanityProjectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'h68mmabs';
-    const dataSet = process.env.NEXT_PUBLIC_SANITY_DATASET ?? 'production';
-    const query = encodeURIComponent(`*[_type == "post" && !(_id in path("drafts.**"))] | order(publishedAt desc) {
-      _id,
-      title,
-      "slug": slug.current,
-      publishedAt,
-      excerpt,
-      "imageUrl": ${blogCoverProjection},
-      "language": coalesce(language, "hu"),
-      "category": coalesce(category, "professional")
-    }`);
-    const response = await fetch(`https://${sanityProjectId}.api.sanity.io/v2024-03-08/data/query/${dataSet}?query=${query}`, {
-      next: { revalidate },
-    });
-
-    if (!response.ok) return [];
-
-    const data = await response.json();
-    return (data.result || [])
-      .filter((post: { slug?: string }) => post.slug && !isMergedBlogSource(post.slug))
-      .map((post: { slug: string }) => ({ ...post, slug: canonicalBlogSlug(post.slug) }));
-  } catch (error) {
-    console.error('Blog lista betöltési hiba:', error);
-    return [];
-  }
-}
-
-export default async function BlogPage() {
-  // The index only needs card data; keep full multilingual article bodies on the server.
-  const newsCards = siteBlogPosts.map(({ _id, title, slug, publishedAt, excerpt, imageUrl, mainImage, language, category }) =>
-    ({ _id, title, slug, publishedAt, excerpt, imageUrl, imageAlt: mainImage?.alt, language, category }));
-  const posts = [...newsCards, ...(await getBlogPosts()).filter((post: { slug: string }) => !siteBlogPosts.some(opening => opening.slug === post.slug))];
-  return <BlogClient initialPosts={posts} />;
+export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = normalizeLocale((await params).locale);
+  const cards = await getBlogCards();
+  const languages = BLOG_LANGUAGES.map(({ id }) => ({
+    id, count: cards.filter(post => post.language === id).length,
+  }));
+  return <BlogClient posts={cards.filter(post => post.language === locale)} languages={languages} />;
 }

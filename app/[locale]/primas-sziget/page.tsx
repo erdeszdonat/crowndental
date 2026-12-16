@@ -21,7 +21,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = normalizeLocale((await params).locale);
   const copy = clinicCopy[locale];
-  return buildLocalizedMetadata({ locale, path: 'primas-sziget', title: `${copy.title} | Crown Dental`, description: copy.description });
+  return buildLocalizedMetadata({ locale, path: 'primas-sziget', title: `${copy.title} | Crown Dental`, description: copy.description, image: '/images/clinic/primas-sziget.webp', imageHeight: 800 });
 }
 
 const treatments: PrimasTreatmentSlug[] = ['fogszabalyozas', 'allapotfelmeres', 'koronak-hidak', 'fogsor', 'gyokerkezeles', 'fogfeherites', 'implantatum', 'szajsebeszet', 'gyerekfogaszat'];
@@ -165,7 +165,10 @@ export default async function PrimasSzigetPage({ params }: Props) {
             <div className="p-7 sm:p-10"><MapPin className="mb-5 h-8 w-8 text-[var(--crown-accent)]" aria-hidden="true" /><h3 className="mb-6 text-xl font-semibold text-[var(--crown-evergreen)]">Crown Dental Prímás Sziget</h3><ClinicDetails locale={locale} index={1} showDetails={false} /><div className="mt-7"><Link href={`${prefix}/idopont`} className={primaryButton}>{copy.book}<ArrowUpRight className="h-5 w-5" aria-hidden="true" /></Link></div><p className="mt-5 text-sm leading-relaxed text-slate-500">{copy.bookingNote}</p></div>
             <iframe src={`https://maps.google.com/maps?q=${encodeURIComponent(clinic.address)}&output=embed`} title="Crown Dental Prímás Sziget — Helischer József út 6." loading="lazy" className="h-80 w-full border-0 lg:h-full lg:min-h-[30rem]" referrerPolicy="no-referrer-when-downgrade" />
           </div>
-          <div className="mt-7 rounded-2xl border border-[var(--crown-line)] bg-white/70 p-6"><p className="max-w-3xl leading-relaxed text-[var(--crown-muted)]">{copy.imaging}</p><Link href={`${prefix}/diagnosztika`} className={`mt-3 ${textLink}`}>{copy.imagingLink} · {copy.imagingFees}<ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link></div>
+          <div className="mt-7 rounded-2xl border border-[var(--crown-line)] bg-white/70 p-6"><p className="max-w-3xl leading-relaxed text-[var(--crown-muted)]">{copy.imaging}</p><div className="mt-3 flex flex-wrap gap-x-7">
+            <Link href={`${prefix}/diagnosztika`} className={textLink}>{copy.imagingLink} · {copy.imagingFees}<ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
+            <Link href={`${prefix}/esztergom#kapcsolat-rendelo`} className={textLink}>{CLINIC_LOCATIONS[0].name} · {copy.directions}<ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
+          </div></div>
         </div>
       </section>
     </main>

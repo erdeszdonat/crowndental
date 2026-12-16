@@ -212,7 +212,7 @@ function articles(language: BlogLanguage): Record<LaserGuideKey, Article> {
   if (language === 'en') return {
     afta: {
       title: 'Does eating sting? When low-level laser treatment may help a mouth ulcer',
-      seoTitle: 'Laser treatment for mouth ulcers in Esztergom | Crown Dental',
+      seoTitle: 'When can laser therapy help a mouth ulcer? | Crown Dental',
       excerpt: 'Even a tiny ulcer can make the first bite of a meal painful. Here is what can help at home, when to ask for laser treatment and when a sore needs checking.',
       alt: 'A patient points to the sore area beside her lower lip',
       intro: `If you recognise a familiar, recurring aphthous ulcer, you can request a laser appointment directly at Crown Dental in Esztergom. Each session costs ${afta} with no separate examination fee.`,
@@ -275,7 +275,7 @@ function articles(language: BlogLanguage): Record<LaserGuideKey, Article> {
   return {
     afta: {
       title: 'Wenn jeder Bissen brennt. Wann hilft ein Softlaser bei Aphthen?',
-      seoTitle: 'Aphthen mit dem Softlaser behandeln in Esztergom | Crown Dental',
+      seoTitle: 'Wann kommt ein Softlaser bei Aphthen infrage? | Crown Dental',
       excerpt: 'Schon eine kleine Aphte kann das Essen erschweren. Was Sie zu Hause tun können, wie Sie direkt einen Termin anfragen und wann eine Untersuchung wichtig ist.',
       alt: 'Eine Patientin zeigt auf die schmerzende Stelle neben der Unterlippe',
       intro: `Wenn Sie Ihre wiederkehrenden Aphthen bereits kennen, können Sie bei Crown Dental in Esztergom direkt einen Termin zur Laserbehandlung anfragen. Eine Sitzung kostet ${afta}. Eine zusätzliche Untersuchungsgebühr fällt dafür nicht an.`,

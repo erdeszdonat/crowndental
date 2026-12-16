@@ -1,5 +1,6 @@
 'use client';
 
+import { priceSection } from '@/lib/priceSections';
 import { bookingHref } from '@/lib/bookingTreatment';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import Link from 'next/link';
@@ -13,6 +14,9 @@ export default function TreatmentHero({ imageUrl, contentKey }: { imageUrl: stri
   const p = locale === 'hu' ? '' : `/${locale}`;
   const t = useTranslations(`treatmentPages.${contentKey}`);
   const copy = getSiteCopy(locale);
+  const fees = useTranslations('treatments');
+  const section = priceSection(contentKey);
+  const category = (fees.raw('priceCategories') as Array<{ id: string; title: string }>).find(row => row.id === section);
 
   return (
     <section className="crown-clinical-hero" data-cta-location="treatment_hero">
@@ -27,6 +31,9 @@ export default function TreatmentHero({ imageUrl, contentKey }: { imageUrl: stri
               <Link href={bookingHref(p, '/kezelesek/' + contentKey)} className="crown-button">{copy.book}<ArrowUpRight size={19} aria-hidden="true" /></Link>
               <ClinicPhoneLinks tone="light" />
             </div>
+            {category && <Link prefetch={false} href={p + '/kezelesek#' + category.id} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4">
+              {fees('priceListTitle')} · {category.title}
+            </Link>}
           </div>
           <div className="crown-hero-visual">
             <div className="crown-hero-photo">

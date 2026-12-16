@@ -261,7 +261,7 @@
         "choice": "I’d like premium biofilm therapy with plaque staining"
       }
     },
-    "title": "Book an Appointment",
+    "title": "Request a dental appointment",
     "subtitle": "Fill in your details and one of our colleagues will contact you shortly.",
     "contactHeading": "Your Details",
     "treatmentHeading": "Select Treatment",
@@ -431,15 +431,15 @@
     "bookConsultation": "Book Consultation",
     "from": "From:",
     "allTreatments": "All Treatments",
-    "heroBadge": "In-house lab = Lower prices",
-    "heroTitle1": "Dental",
-    "heroTitle2": "Treatments",
-    "heroSubtitleStart": "Choose a treatment from the cards below, or scroll down for the full price list. Thanks to our in-house dental laboratory, we offer prices",
-    "heroSavings": "transparent, directly coordinated",
-    "heroSubtitleEnd": "pricing.",
+    "heroBadge": "Crown Dental · Esztergom",
+    "heroTitle1": "Dental treatments",
+    "heroTitle2": "and prices",
+    "heroSubtitleStart": "Choose a treatment or go straight to the price list.",
+    "heroSavings": "We confirm the cost",
+    "heroSubtitleEnd": "after your examination, once we have discussed your treatment plan.",
     "cardDetails": "Details",
-    "priceListTitle": "Our Full Price List",
-    "priceListSubtitle": "Transparent pricing, with no hidden costs.",
+    "priceListTitle": "Dental price list",
+    "priceListSubtitle": "Check whether each fee applies to one tooth, one arch or one visit.",
     "disclaimerTitle": "Important Note",
     "disclaimerText": "Prices are indicative. Since every dentition is unique, the final price is determined after a personal examination and detailed treatment plan.",
     "ctaTitle": "Have questions about our prices?",
@@ -513,13 +513,13 @@
         "items": [
           { "name": "Temporary crown (short-term, 1–2 weeks)", "price": "6,000 HUF", "slug": "koronak-hidak" },
           { "name": "Temporary crown (long-term, up to 1 year)", "price": "15,000 HUF", "slug": "koronak-hidak" },
-          { "name": "Metal-ceramic crown", "price": "55,000 HUF", "slug": "koronak-hidak" },
-          { "name": "Zirconia crown (metal-free)", "price": "65,000 HUF", "highlight": true, "slug": "koronak-hidak" },
+          { "name": "Metal-ceramic crown", "price": "55,000 HUF", "slug": "koronak-hidak", "feeId": "metal-ceramic-crown" },
+          { "name": "Zirconia crown (metal-free)", "price": "65,000 HUF", "highlight": true, "slug": "koronak-hidak", "feeId": "zirconia-crown" },
           { "name": "Custom shade matching (per tooth)", "price": "15,000 HUF", "slug": "fogtechnikai-megoldasok" },
-          { "name": "Removable denture for one jaw (composite)", "price": "110,000 HUF", "slug": "fogsor" },
+          { "name": "Removable denture for one jaw (composite)", "price": "110,000 HUF", "slug": "fogsor", "feeId": "composite-denture" },
           { "name": "Metal-frame denture for one jaw", "price": "150,000 HUF", "slug": "fogsor" },
           { "name": "Old bridge removal (per abutment tooth)", "price": "12,000 HUF", "slug": "koronak-hidak" },
-          { "name": "Denture relining", "price": "25,000 HUF", "slug": "fogsor" }
+          { "name": "Denture relining", "price": "25,000 HUF", "slug": "fogsor", "feeId": "denture-reline" }
         ]
       },
       {
@@ -548,8 +548,8 @@
           { "name": "Fissure sealing", "price": "15,000 HUF", "slug": "gyerekfogaszat" },
           { "name": "Fixed braces", "price": "190,000 – 285,000 HUF", "highlight": true, "slug": "fogszabalyozas" },
           { "name": "Removable braces", "price": "65,000 – 155,000 HUF", "slug": "fogszabalyozas" },
-          { "name": "Fixed brace activation", "price": "10,000 – 15,000 HUF", "slug": "fogszabalyozas" },
-          { "name": "Removable brace activation", "price": "5,000 – 8,000 HUF", "slug": "fogszabalyozas" }
+          { "name": "Fixed brace activation", "price": "10,000 – 15,000 HUF", "slug": "fogszabalyozas", "bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles" },
+          { "name": "Removable brace activation", "price": "5,000 – 8,000 HUF", "slug": "fogszabalyozas", "bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles" }
         ]
       }
     ]
@@ -645,8 +645,8 @@
     },
     "implantatum": {
       "heroBadge": "Premium Service",
-      "heroTitle": "Dental Implants",
-      "heroDesc": "A durable option for missing teeth using Alpha Bio and DIO implant systems, based on an individual treatment plan.",
+      "heroTitle": "Dental implants",
+      "heroDesc": "Compare Alpha Bio and DIO implant prices in Esztergom, Hungary. See the separate fee for the abutment and request a personal treatment plan.",
       "heroPriceLabel": "Prices from",
       "heroPriceValue": "180,000 HUF",
       "quoteAnalyzerBadge": "AI Price Calculator",
@@ -765,8 +765,8 @@
     },
     "gyokerkezeles": {
       "heroBadge": "Tooth-Saving Procedures",
-      "heroTitle": "Painless Root Canal Treatment",
-      "heroDesc": "Save your own teeth with gentle, modern techniques — avoid extraction. Fast and safe solution for dental infection.",
+      "heroTitle": "Root canal treatment",
+      "heroDesc": "How much does root canal treatment cost in Esztergom? Check the fee per visit and see how the root filling price varies with the number of roots.",
       "heroPriceLabel": "Root filling",
       "heroPriceValue": "from 25,000 HUF",
       "problemTitle": "The Problem: Severe Toothache, Infection",
@@ -805,8 +805,8 @@
     },
     "fogfeherites": {
       "heroBadge": "Snow-White, Healthy Teeth",
-      "heroTitle": "Professional Teeth Whitening",
-      "heroDesc": "Achieve up to 8 shades lighter teeth with our safe, clinical whitening procedures. We restore the natural radiance of your smile!",
+      "heroTitle": "Teeth whitening",
+      "heroDesc": "Compare home whitening trays with in-clinic whitening at Crown Dental in Esztergom, Hungary. See prices per arch and request an appointment.",
       "heroPriceLabel": "Home System",
       "heroPriceValue": "from 30,000 HUF",
       "problemTitle": "The Problem: Stained Teeth",
@@ -850,10 +850,10 @@
     },
     "esztetikai-fogaszat": {
       "heroBadge": "Radiant Smile",
-      "heroTitle": "Cosmetic Dentistry the Crown Dental Way",
-      "heroDesc": "Whitening, veneers, scale & polish — we create your dream smile with modern technology. Because you deserve the best.",
-      "heroPriceLabel": "Whitening",
-      "heroPriceValue": "from 35,000 HUF",
+      "heroTitle": "Cosmetic dentistry",
+      "heroDesc": "Compare teeth whitening, tooth-coloured fillings and porcelain veneers at Crown Dental in Esztergom. Check treatment fees and request a consultation.",
+      "heroPriceLabel": "Home whitening",
+      "heroPriceValue": "30,000 HUF / arch",
       "problemTitle": "The Problem: Aesthetic Imperfections",
       "problemDesc": "Stained, yellow teeth, visible tartar, minor cracks, or an irregular dentition — these all reduce self-confidence. Many people hide their smile.",
       "solutionTitle": "The Solution: Cosmetic Dentistry",
@@ -861,11 +861,11 @@
       "servicesBadge": "Our Services",
       "servicesTitle": "Aesthetic Solutions",
       "services": [
-        {"title": "Professional Teeth Whitening", "desc": "Up to 8 shades lighter teeth after a single treatment.", "price": "from 35,000 HUF"},
-        {"title": "Porcelain Veneers", "desc": "Ultra-thin porcelain veneers — perfect shape and colour.", "price": "75,000 HUF / tooth (was 120,000 HUF)"},
-        {"title": "Ultrasonic scaling", "desc": "Ultrasonic descaling and polishing for healthy gums.", "price": "15,000 HUF (per arch)"},
-        {"title": "Tooth-Coloured Fillings", "desc": "Composite fillings matching the tooth colour — virtually invisible.", "price": "from 25,000 HUF"},
-        {"title": "Smile Makeover", "desc": "Comprehensive smile transformation: whitening, veneers, tooth reshaping.", "price": "Individual quote"},
+        {"title": "Professional Teeth Whitening", "desc": "Compare custom whitening trays for home use with in-clinic lamp whitening. Fees are per arch.", "price": "from 30,000 HUF / arch", "href": "/en/kezelesek/fogfeherites"},
+        {"title": "Porcelain Veneers", "desc": "Ultra-thin porcelain veneers — perfect shape and colour.", "price": "75,000 HUF / tooth (was 120,000 HUF)", "href": "/en/kezelesek/indirekt-hej"},
+        {"title": "Ultrasonic scaling", "desc": "Ultrasonic descaling and polishing for healthy gums.", "price": "15,000 HUF (per arch)", "href": "/en/kezelesek/air-polishing#fogko"},
+        {"title": "Tooth-Coloured Fillings", "desc": "Composite fillings matching the tooth colour — virtually invisible.", "price": "30,000 – 35,000 HUF", "href": "/en/kezelesek/fogtomes"},
+        {"title": "Smile Makeover", "desc": "Comprehensive smile transformation: whitening, veneers, tooth reshaping.", "price": "Individual quote", "href": "/en/hollywood-mosoly"},
         {"title": "Gum Contouring", "desc": "Aesthetic correction of the gum line for a harmonious smile.", "price": "from 45,000 HUF"}
       ],
       "benefitsTitle": "Beauty Is in the Details",
@@ -897,8 +897,8 @@
     },
     "foghuzas": {
       "heroBadge": "Gentle Care",
-      "heroTitle": "Painless Tooth Extraction",
-      "heroDesc": "Fast and safe tooth removal using the latest anaesthetic techniques in a stress-free environment.",
+      "heroTitle": "Tooth extraction",
+      "heroDesc": "Simple and surgical tooth extraction in Esztergom, Hungary. Find out what to expect at your visit, compare fees and request an appointment.",
       "heroPriceLabel": "Procedure",
       "heroPriceValue": "from 25,000 HUF",
       "problemTitle": "The Problem: Teeth Beyond Saving",
@@ -982,8 +982,8 @@
       "planTitle": "How does a crown fit alongside the other teeth?",
       "planIntro": "The digital model of the upper teeth highlights a planned molar crown. Look from above to see the grooves in its chewing surface, then turn to the side to compare its height with the neighbouring teeth.",
       "heroBadge": "The Engine Behind the Smiles",
-      "heroTitle": "Our Own Dental Laboratory",
-      "heroDesc": "In the same building as our dentists since 1994. Premium restorations without compromise — express denture repair in as little as 1 day!",
+      "heroTitle": "Dental laboratory and denture repairs",
+      "heroDesc": "Crowns, bridges, removable dentures and denture repairs from our own dental laboratory in Esztergom. Ask about repair times and fees.",
       "heroPriceLabel": "Denture Repair",
       "heroPriceValue": "In 1 Day",
       "teamBadge": "30 years of expertise",
@@ -1024,8 +1024,8 @@
     },
     "gockutatas": {
       "heroBadge": "Precision Diagnostics",
-      "heroTitle": "Dental Focal Infection Testing",
-      "heroDesc": "Uncover hidden inflammations with modern 3D CT, panoramic X-ray and cephalometric X-ray diagnostics, so you can be healthy again.",
+      "heroTitle": "Dental infection screening",
+      "heroDesc": "Dental screening for possible sources of infection in Esztergom. See fees for the examination, written report and any additional X-rays.",
       "heroPriceLabel": "Examination & Plan",
       "heroPriceValue": "10,000 HUF",
       "problemTitle": "The Problem: Invisible Diseases",
@@ -1065,8 +1065,8 @@
     },
     "gyerekfogaszat": {
       "heroBadge": "Child-Centred Care",
-      "heroTitle": "Fun Dentistry the Crown Dental Way",
-      "heroDesc": "Where the dental chair is a magic throne and treatment is a smiling adventure. Let's build your child's confidence together!",
+      "heroTitle": "Paediatric dentistry",
+      "heroDesc": "Planning your child’s first dental visit in Esztergom? Find out what to expect, check prices for fillings and fissure sealants and request a visit.",
       "heroPriceLabel": "Children's Treatments",
       "heroPriceValue": "from 15,000 HUF",
       "parentsBadge": "For Parents",
@@ -1101,8 +1101,8 @@
     },
     "szajsebeszet": {
       "heroBadge": "Safety and Expertise",
-      "heroTitle": "Oral Surgery Painlessly",
-      "heroDesc": "Wisdom tooth removal, complex extractions, and apical resection — in complete safety, with modern anaesthetic techniques.",
+      "heroTitle": "Oral surgery",
+      "heroDesc": "Wisdom tooth removal, surgical extractions and root end surgery at Crown Dental in Esztergom, Hungary. See the fees and request an examination.",
       "heroPriceLabel": "Extraction",
       "heroPriceValue": "from 25,000 HUF",
       "problemTitle": "The Problem: Infections, Painful Teeth",

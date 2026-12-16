@@ -1,7 +1,7 @@
 'use client';
 
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { getSiteCopy } from '@/lib/siteCopy';
 import { ANALYTICS_READY_EVENT, rememberBookingSource, trackSiteEvent } from '@/lib/siteAnalytics';
@@ -18,7 +18,7 @@ import { diagnosticBookingLabels, diagnosticClinicId, diagnosticScans, isDiagnos
 import { isLaserTreatmentId, laserBookingLabels, laserBookingOptions } from '@/lib/laserBooking';
 import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
-import { isValidEmail, isValidPhone } from '@/lib/contactValidation';
+import { bookingContactErrors, bookingContactFields, invalidBookingContacts, type BookingContactField } from '@/lib/bookingContact';
 import { isSmileTreatment, onSmileConsultation, smileCountLabel, type SmileSelection } from '@/lib/smileConsultation';
 import VeneerOfferCard from '@/components/VeneerOffer';
 
@@ -28,6 +28,7 @@ type VeneerTreatmentSlug = 'direkt-hej' | 'indirekt-hej' | 'hollywood-mosoly';
 const BOOKING_SUCCESS_STORAGE_KEY = 'crown_booking_success';
 const BOOKING_SUCCESS_CONTACT_KEY = 'crown_booking_contact';
 const SUPPORTED_LOCALES = new Set(['hu', 'en', 'sk', 'de']);
+const subscribeToHydration = () => () => {};
 
 type SupportedLocale = 'hu' | 'en' | 'sk' | 'de';
 type BookingResponse = {
@@ -142,8 +143,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const p = safeLocale === 'hu' ? '' : `/${safeLocale}`;
   const [step, setStep] = useState<1 | 2>(startAtContact || isSmileTreatment(initialTreatmentSlug) ? 2 : 1);
   // A native submit before hydration would navigate away from the form.
-  const [interactive, setInteractive] = useState(false);
-  useEffect(() => { setInteractive(true); }, []);
+  const interactive = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const copy = getSiteCopy(safeLocale);
   const busyRef = useRef(false);
   const startedRef = useRef(false);
@@ -155,6 +155,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<BookingContactField[]>([]);
   const [formData, setFormData] = useState({ name: '', nickname: '', email: '', phone: '', treatment: initialTreatmentSlug ?? '' });
   const [smileSelection, setSmileSelection] = useState<SmileSelection | null>(null);
   const [otherNote, setOtherNote] = useState('');
@@ -235,6 +236,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
     idempotencyKeyRef.current = null;
     setSubmitError(null);
     const { name, value } = e.currentTarget;
+    if (invalidFields.length) setInvalidFields(previous => previous.filter(field => field !== name));
     if (name === 'treatment') {
       onTreatmentChange?.(value);
       setLaserArea('');
@@ -255,14 +257,25 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
 
   const editTreatment = () => {
     setSubmitError(null);
+    setInvalidFields([]);
     setStep(1);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (step !== 2 || !formData.treatment || busyRef.current) return;
-    if (!formData.name.trim() || !isValidEmail(formData.email.trim()) || !isValidPhone(formData.phone.trim())) {
-      setSubmitError(feedback.invalid);
+    markStarted();
+    const controls = e.currentTarget.elements;
+    const emailInput = controls.namedItem('email');
+    const invalid = invalidBookingContacts(formData, emailInput instanceof HTMLInputElement && emailInput.validity.typeMismatch);
+    setInvalidFields(invalid);
+    if (invalid.length) {
+      setSubmitError(null);
+      const firstInvalid = controls.namedItem(invalid[0]);
+      if (firstInvalid instanceof HTMLInputElement) {
+        firstInvalid.focus({ preventScroll: true });
+        firstInvalid.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
       trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
       return;
     }
@@ -332,7 +345,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       <h2 ref={headingRef} tabIndex={-1} style={{ scrollMarginTop: '7rem' }}>{t(step === 1 ? 'treatmentHeading' : 'contactHeading')}</h2>
       <p className="crown-booking-note mb-6">{copy.required}</p>
       <form key={step} onSubmit={step === 2 ? handleSubmit : handleNext} onChange={markStarted}
-        onInvalidCapture={() => trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' })}
+        noValidate={step === 2}
+        onInvalidCapture={() => {
+          if (step !== 1) return;
+          markStarted();
+          trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
+        }}
         aria-busy={isSubmitting}>
         <fieldset disabled={!interactive || isSubmitting} className="min-w-0 space-y-5">
           {step === 1 && <>
@@ -428,27 +446,30 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
             </div>
           </div>}
           {step === 2 && <>
-              {isSmileTreatment(selectedTreatment) && <p className="rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800" aria-live="polite">
-                <strong>{treatmentLabel}</strong>
-                {countLabel && <span className="mt-1 block">{countLabel}</span>}
-              </p>}
-              {upgradeRequested && upgrade && (
-                <p className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-slate-800">
-                  <strong>{treatmentLabel}</strong> · {upgradePrice}
-                </p>
+              {!diagnosticClinic && !laser && (
+                <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-[var(--crown-line)] bg-[var(--crown-surface)] px-4 py-2 text-sm [overflow-wrap:anywhere]">
+                  <p aria-live="polite">
+                    <strong>{treatmentLabel}</strong>
+                    {countLabel && <span className="mt-1 block">{countLabel}</span>}
+                    {upgradeRequested && upgrade && <span className="mt-1 block">{upgradePrice}</span>}
+                  </p>
+                  <button type="button" className="min-h-11 font-semibold text-[var(--crown-accent)] underline" onClick={editTreatment}>{t('laser.change')}</button>
+                </div>
               )}
-              <div>
-                <label htmlFor="booking-name" className="crown-field-label">{t('fullName')} *</label>
-                <input id="booking-name" required maxLength={120} autoComplete="name" name="name" value={formData.name} onChange={handleChange} className="crown-input" />
-              </div>
-              <div>
-                <label htmlFor="booking-phone" className="crown-field-label">{t('phone')} *</label>
-                <input id="booking-phone" required maxLength={40} autoComplete="tel" inputMode="tel" type="tel" name="phone" value={formData.phone} onChange={handleChange} className="crown-input" />
-              </div>
-              <div>
-                <label htmlFor="booking-email" className="crown-field-label">{t('email')} *</label>
-                <input id="booking-email" required maxLength={254} autoComplete="email" name="email" type="email" value={formData.email} onChange={handleChange} className="crown-input" />
-              </div>
+              {bookingContactFields.map(({ name, label, type, autoComplete, maxLength }) => {
+                const id = 'booking-' + name;
+                const invalid = invalidFields.includes(name);
+                return (
+                  <div key={name}>
+                    <label htmlFor={id} className="crown-field-label">{t(label)} *</label>
+                    <input id={id} required maxLength={maxLength} autoComplete={autoComplete} name={name} type={type}
+                      inputMode={type === 'tel' ? 'tel' : undefined} value={formData[name]} onChange={handleChange}
+                      aria-invalid={invalid || undefined} aria-describedby={invalid ? id + '-error' : undefined}
+                      className="crown-input aria-[invalid=true]:border-red-700" />
+                    {invalid && <p role="alert" id={id + '-error'} className="mt-2 text-sm text-red-800">{bookingContactErrors[safeLocale][name]}</p>}
+                  </div>
+                );
+              })}
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <input type="checkbox" checked={marketingConsent} className="mt-1 h-5 w-5 shrink-0 accent-sky-700"
                   onChange={event => { idempotencyKeyRef.current = null; setSubmitError(null); setMarketingConsent(event.target.checked); }} />

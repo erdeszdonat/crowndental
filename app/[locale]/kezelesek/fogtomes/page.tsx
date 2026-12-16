@@ -41,7 +41,7 @@ export default async function FillingPage({ params }: Props) {
                 <dd className="mt-1 text-3xl font-semibold">{t('heroPriceValue')}</dd>
               </dl>
               <p className="mt-3 text-sm leading-relaxed">{t('priceDetail')}</p>
-              <Link className="mt-2 inline-block text-sm font-semibold text-sky-800 underline" href={prefix + '/kezelesek#arlista'}>
+              <Link className="mt-2 inline-block text-sm font-semibold text-sky-800 underline" href={prefix + '/kezelesek#diagnosztika'}>
                 {t('pricesLink')}
               </Link>
               <div className="crown-actions">

@@ -33,7 +33,7 @@ function HeroSection() {
         <p className="crown-lead">{t('heroSubtitleStart')} <strong>{t('heroSavings')}</strong> {t('heroSubtitleEnd')}</p>
         <div className="crown-actions justify-center">
           <Link href={`${p}/idopont`} className="crown-button">{copy.book}<ArrowRight size={18} aria-hidden="true" /></Link>
-          <a href="#arlista" className="crown-button crown-button-secondary">{copy.treatments}</a>
+          <a href="#arlista" className="crown-button crown-button-secondary">{t('priceListTitle')}</a>
         </div>
       </div>
     </section>
@@ -72,11 +72,25 @@ function TreatmentCardsSection({ sanityImages }: { sanityImages: Record<string, 
   );
 }
 
+// Preserve bookmarks created before the price sections used shared IDs.
+const oldGermanAnchors: Record<string, string> = {
+  diagnosztika: 'Diagnose', gyokerkezeles: 'Gyokerkezeles', fogpotlas: 'Nebelpotlas',
+};
+
 const EUR_RATE = 350;
 
 const priceBookingTreatments: Partial<Record<string, BookingTreatmentId>> = {
   allapotfelmeres: 'allapotfelmeres',
   fogtomes: 'fogtomes',
+  foghuzas: 'szajsebeszet',
+  szajsebeszet: 'szajsebeszet',
+  gyokerkezeles: 'gyokerkezeles',
+  gyerekfogaszat: 'gyerekfogaszat',
+  fogszabalyozas: 'fogszabalyozas',
+  fogfeherites: 'fogfeherites',
+  itop: 'itop',
+  'itop#itop-kontroll': 'itop-kontroll',
+  'premium-biofilm-terapia': 'premium-biofilm-terapia',
   'air-polishing#fogko': 'fogko',
   'air-polishing': 'air-polishing',
   'koronak-hidak': 'koronak-hidak',
@@ -124,7 +138,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
     { slug: 'indirekt-hej' as const, title: labels.indirectName, offer: getVeneerOffer('indirekt-hej') },
   ].map((item) => ({ ...item, copy: getVeneerOfferCopy(locale, item.slug, item.offer) }));
   return (
-    <section id="arlista" className="py-16 sm:py-24 bg-gray-50 relative overflow-hidden">
+    <section id="arlista" className="scroll-mt-24 py-16 sm:py-24 bg-gray-50 relative overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-100/50 rounded-full blur-[100px]" />
       <div className="relative z-10 container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
@@ -140,6 +154,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
             {priceCategories.map(({ id, title }) => <a key={id} href={'#' + id} className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4">
               {title}
             </a>)}
+            <a href="#hejak" className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4">{t('veneerPricesTitle')}</a>
           </div>
         </div>
 
@@ -147,7 +162,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
           {priceCategories.map(category => (
             <div id={category.id} key={category.id} className="scroll-mt-28 bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
               <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
-                <h3 className="text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
+                <h3 id={locale === 'de' ? oldGermanAnchors[category.id] : undefined} className="scroll-mt-28 text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
               </div>
               {category.id === 'lagylezer-terapia' && <p className="border-b border-[var(--crown-line)] bg-[var(--crown-surface)] px-6 py-4 text-sm leading-relaxed sm:px-8">
                 {laser.lead}
@@ -183,7 +198,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
               </div>
             </div>
           ))}
-          <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
+          <div id="hejak" className="scroll-mt-28 bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-gray-200/50 border border-gray-100">
             <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
               <h3 className="text-xl sm:text-2xl font-bold text-white">{t('veneerPricesTitle')}</h3>
             </div>

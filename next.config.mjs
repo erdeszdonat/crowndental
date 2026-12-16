@@ -146,12 +146,14 @@ const nextConfig = {
       { source: '/:locale(en|sk|de)/idopontfoglalas', destination: '/:locale/idopont', permanent: true },
 
       // Former patient-facing URLs with a verified equivalent.
+      { source: '/szajsebesz-esztergom', destination: '/kezelesek/szajsebeszet', permanent: true },
+      { source: '/blog/majus-', destination: '/blog/majus-vegi-kezdetek-masodik-rendelo-esztergom-primas-sziget', permanent: true },
       { source: '/idopont-foglalas', destination: '/idopont', permanent: true },
       { source: '/rendelesi-idok', destination: '/kapcsolat', permanent: true },
       { source: '/arlista', destination: '/kezelesek#arlista', permanent: true },
       { source: '/sk/cennik', destination: '/sk/kezelesek#arlista', permanent: true },
       { source: '/fogpotlas', destination: '/kezelesek#fogpotlas', permanent: true },
-      { source: '/kezelesek/diagnosztika', destination: '/kezelesek/allapotfelmeres', permanent: true },
+      { source: '/kezelesek/diagnosztika', destination: '/diagnosztika', permanent: true },
       { source: '/kezelesek/tomes', destination: '/kezelesek/fogtomes', permanent: true },
       { source: '/cpg/138879/Esztetikai-fogaszat', destination: '/kezelesek/esztetikai-fogaszat', permanent: true },
       { source: '/fogko-es-szajhigienia', destination: '/kezelesek/air-polishing', permanent: true },

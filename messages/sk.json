@@ -261,7 +261,7 @@
         "choice": "Prosím si prémiovú terapiu biofilmu s farbením povlaku"
       }
     },
-    "title": "Objednať sa",
+    "title": "Žiadosť o termín u zubára",
     "subtitle": "Vyplňte svoje údaje a náš kolega vás čoskoro kontaktuje.",
     "contactHeading": "Vaše údaje",
     "treatmentHeading": "Výber ošetrenia",
@@ -431,15 +431,15 @@
     "bookConsultation": "Rezervovať konzultáciu",
     "from": "Od:",
     "allTreatments": "Všetky ošetrenia",
-    "heroBadge": "Vlastné laboratórium = Nižšie ceny",
-    "heroTitle1": "Stomatologické",
-    "heroTitle2": "ošetrenia",
-    "heroSubtitleStart": "Vyberte si ošetrenie z kariet nižšie, alebo sa posuňte nadol pre celý cenník. Vďaka vlastnému zubnotechnickému laboratóriu ponúkame ceny",
-    "heroSavings": "transparentné a priamo koordinované",
-    "heroSubtitleEnd": "ceny.",
+    "heroBadge": "Crown Dental · Ostrihom",
+    "heroTitle1": "Zubné ošetrenia",
+    "heroTitle2": "a ceny",
+    "heroSubtitleStart": "Vyberte si ošetrenie alebo prejdite priamo na cenník.",
+    "heroSavings": "Presnú cenu",
+    "heroSubtitleEnd": "s vami dohodneme po vyšetrení podľa liečebného plánu.",
     "cardDetails": "Podrobnosti",
-    "priceListTitle": "Náš kompletný cenník",
-    "priceListSubtitle": "Transparentné ceny, bez skrytých poplatkov.",
+    "priceListTitle": "Cenník zubných ošetrení",
+    "priceListSubtitle": "Pri jednotlivých výkonoch uvádzame, či sa cena vzťahuje na zub, zubný oblúk alebo návštevu.",
     "disclaimerTitle": "Dôležitá poznámka",
     "disclaimerText": "Ceny sú orientačné. Keďže každý chrup je jedinečný, konečná cena sa stanoví po osobnom vyšetrení a podrobnom liečebnom pláne.",
     "ctaTitle": "Máte otázky ohľadom cien?",
@@ -513,13 +513,13 @@
         "items": [
           { "name": "Dočasná korunka (krátkodobá, 1–2 týždne)", "price": "6 000 Ft", "slug": "koronak-hidak" },
           { "name": "Dočasná korunka (dlhodobá, max. 1 rok)", "price": "15 000 Ft", "slug": "koronak-hidak" },
-          { "name": "Kovo-keramická korunka", "price": "55 000 Ft", "slug": "koronak-hidak" },
-          { "name": "Zirkónová korunka (bez kovu)", "price": "65 000 Ft", "highlight": true, "slug": "koronak-hidak" },
+          { "name": "Kovo-keramická korunka", "price": "55 000 Ft", "slug": "koronak-hidak", "feeId": "metal-ceramic-crown" },
+          { "name": "Zirkónová korunka (bez kovu)", "price": "65 000 Ft", "highlight": true, "slug": "koronak-hidak", "feeId": "zirconia-crown" },
           { "name": "Individuálne tieňovanie (za zub)", "price": "15 000 Ft", "slug": "fogtechnikai-megoldasok" },
-          { "name": "Snímateľná protéza na jednu čeľusť (kompozitná)", "price": "110 000 Ft", "slug": "fogsor" },
-          { "name": "Kovovová platničková protéza na jednu čeľusť", "price": "150 000 Ft", "slug": "fogsor" },
+          { "name": "Snímateľná protéza na jednu čeľusť (kompozitná)", "price": "110 000 Ft", "slug": "fogsor", "feeId": "composite-denture" },
+          { "name": "Protéza s kovovou platničkou na jednu čeľusť", "price": "150 000 Ft", "slug": "fogsor" },
           { "name": "Odstránenie starého mosta (za pilierový zub)", "price": "12 000 Ft", "slug": "koronak-hidak" },
-          { "name": "Podbitie protézy", "price": "25 000 Ft", "slug": "fogsor" }
+          { "name": "Podbitie protézy", "price": "25 000 Ft", "slug": "fogsor", "feeId": "denture-reline" }
         ]
       },
       {
@@ -548,8 +548,8 @@
           { "name": "Zapečatenie fisúr", "price": "15 000 Ft", "slug": "gyerekfogaszat" },
           { "name": "Fixný aparát", "price": "190 000 – 285 000 Ft", "highlight": true, "slug": "fogszabalyozas" },
           { "name": "Snímateľný aparát", "price": "65 000 – 155 000 Ft", "slug": "fogszabalyozas" },
-          { "name": "Aktivácia fixného aparátu", "price": "10 000 – 15 000 Ft", "slug": "fogszabalyozas" },
-          { "name": "Aktivácia snímateľného aparátu", "price": "5 000 – 8 000 Ft", "slug": "fogszabalyozas" }
+          { "name": "Aktivácia fixného aparátu", "price": "10 000 – 15 000 Ft", "slug": "fogszabalyozas", "bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles" },
+          { "name": "Aktivácia snímateľného aparátu", "price": "5 000 – 8 000 Ft", "slug": "fogszabalyozas", "bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles" }
         ]
       }
     ]
@@ -646,7 +646,7 @@
     "implantatum": {
       "heroBadge": "Prémiová služba",
       "heroTitle": "Zubné implantáty",
-      "heroDesc": "Trvalé riešenie chýbajúcich zubov so systémami Alpha Bio a DIO podľa individuálneho liečebného plánu.",
+      "heroDesc": "Porovnajte ceny implantátov Alpha Bio a DIO v Ostrihome. V cenníku nájdete aj samostatnú cenu nadstavby a možnosť objednať sa na konzultáciu.",
       "heroPriceLabel": "Ceny od",
       "heroPriceValue": "180 000 Ft",
       "quoteAnalyzerBadge": "AI kalkulačka cien",
@@ -765,8 +765,8 @@
     },
     "gyokerkezeles": {
       "heroBadge": "Zubozáchranné postupy",
-      "heroTitle": "Bezbolestné endodontické ošetrenie",
-      "heroDesc": "Zachráňte si vlastné zuby šetrnými, modernými metódami – vyhnite sa extrakcii. Rýchle a bezpečné riešenie zubného zápalu.",
+      "heroTitle": "Ošetrenie koreňových kanálikov",
+      "heroDesc": "Ako prebieha ošetrenie koreňových kanálikov v Ostrihome? Pozrite si cenu za návštevu aj cenu koreňovej výplne podľa počtu koreňov.",
       "heroPriceLabel": "Koreňová výplň",
       "heroPriceValue": "od 25 000 Ft",
       "problemTitle": "Problém: Silná bolesť zubov, zápal",
@@ -805,8 +805,8 @@
     },
     "fogfeherites": {
       "heroBadge": "Snehobiele, zdravé zuby",
-      "heroTitle": "Profesionálne bielenie zubov",
-      "heroDesc": "Dosiahните až o 8 odtieňov svetlejšie zuby s našimi bezpečnými klinickými procedúrami bielenia. Vraciame prirodzenú žiarivosť vášho úsmevu!",
+      "heroTitle": "Bielenie zubov",
+      "heroDesc": "Domáce bielenie s dlahou alebo bielenie lampou v ambulancii v Ostrihome? Porovnajte postupy a ceny za jeden zubný oblúk.",
       "heroPriceLabel": "Domáci systém",
       "heroPriceValue": "od 30 000 Ft",
       "problemTitle": "Problém: Sfarbené zuby",
@@ -850,10 +850,10 @@
     },
     "esztetikai-fogaszat": {
       "heroBadge": "Žiarivý úsmev",
-      "heroTitle": "Estetická stomatológia podľa Crown Dental",
-      "heroDesc": "Bielenie, fazety, odstránenie zubného kameňa – modernou technológiou vytvárame úsmev vašich snov. Pretože si zaslúžite to najlepšie.",
-      "heroPriceLabel": "Bielenie",
-      "heroPriceValue": "od 35 000 Ft",
+      "heroTitle": "Estetická stomatológia",
+      "heroDesc": "Bielenie zubov, estetické výplne a keramické fazety v Ostrihome. Porovnajte možnosti a ceny a objednajte sa na konzultáciu.",
+      "heroPriceLabel": "Domáce bielenie",
+      "heroPriceValue": "30 000 Ft / oblúk",
       "problemTitle": "Problém: Estetické nedostatky",
       "problemDesc": "Sfarbené, žlté zuby, viditeľný zubný kameň, drobné praskliny alebo nepravidelný chrup – to všetko znižuje sebavedomie. Mnohí ľudia si zakrývajú úsmev.",
       "solutionTitle": "Riešenie: Estetická stomatológia",
@@ -861,11 +861,11 @@
       "servicesBadge": "Naše služby",
       "servicesTitle": "Estetické riešenia",
       "services": [
-        {"title": "Profesionálne bielenie zubov", "desc": "Zuby až o 8 odtieňov svetlejšie po jednom ošetrení.", "price": "od 35 000 Ft"},
-        {"title": "Porcelánové fazety (Veneer)", "desc": "Ultratenkí porcelánové fazety – dokonalý tvar a farba.", "price": "75 000 Ft / zub (pôvodne 120 000 Ft)"},
-        {"title": "Ultrazvukové odstránenie zubného kameňa", "desc": "Ultrazvukový scaling a leštenie pre zdravé ďasná.", "price": "15 000 HUF (za jeden zubný oblúk)"},
-        {"title": "Farebne zhodné výplne", "desc": "Kompozitné výplne zodpovedajúce farbe zuba – prakticky neviditeľné.", "price": "od 25 000 Ft"},
-        {"title": "Kompletná premena úsmevu", "desc": "Komplexná premena úsmevu: bielenie, fazety, tvarovanie zubov.", "price": "Individuálna ponuka"},
+        {"title": "Profesionálne bielenie zubov", "desc": "Vyberte si domáce bielenie s dlahou na mieru alebo bielenie lampou v ambulancii. Cena platí pre jeden zubný oblúk.", "price": "od 30 000 Ft / oblúk", "href": "/sk/kezelesek/fogfeherites"},
+        {"title": "Porcelánové fazety (Veneer)", "desc": "Tenké keramické fazety vyrobené na mieru vo vlastnom laboratóriu.", "price": "75 000 Ft / zub (pôvodne 120 000 Ft)", "href": "/sk/kezelesek/indirekt-hej"},
+        {"title": "Ultrazvukové odstránenie zubného kameňa", "desc": "Ultrazvukový scaling a leštenie pre zdravé ďasná.", "price": "15 000 HUF (za jeden zubný oblúk)", "href": "/sk/kezelesek/air-polishing#fogko"},
+        {"title": "Farebne zhodné výplne", "desc": "Kompozitné výplne zodpovedajúce farbe zuba – prakticky neviditeľné.", "price": "30 000 – 35 000 Ft", "href": "/sk/kezelesek/fogtomes"},
+        {"title": "Kompletná premena úsmevu", "desc": "Komplexná premena úsmevu: bielenie, fazety, tvarovanie zubov.", "price": "Individuálna ponuka", "href": "/sk/hollywood-mosoly"},
         {"title": "Korekcia ďasien", "desc": "Estetická korekcia línie ďasien pre harmonický úsmev.", "price": "od 45 000 Ft"}
       ],
       "benefitsTitle": "Krása je v detailoch",
@@ -897,8 +897,8 @@
     },
     "foghuzas": {
       "heroBadge": "Šetrná starostlivosť",
-      "heroTitle": "Bezbolestná extrakcia zuba",
-      "heroDesc": "Rýchle a bezpečné odstránenie zuba s najmodernejšími anestetikami v bezstresovom prostredí.",
+      "heroTitle": "Trhanie zuba",
+      "heroDesc": "Jednoduchá a chirurgická extrakcia zuba v Ostrihome. Zistite, ako prebieha návšteva, koľko stojí zákrok a ako si dohodnúť termín.",
       "heroPriceLabel": "Zákrok",
       "heroPriceValue": "od 25 000 Ft",
       "problemTitle": "Problém: Zuby, ktoré sa nedajú zachrániť",
@@ -982,8 +982,8 @@
       "planTitle": "Ako korunka zapadá medzi ostatné zuby?",
       "planIntro": "Na digitálnom modeli horného zubného oblúka sme zvýraznili navrhovanú korunku stoličky. Pri pohľade zhora si všimnite ryhy na žuvacej ploche. Zboku môžete porovnať výšku korunky so susednými zubami.",
       "heroBadge": "Motor za úsmevmi",
-      "heroTitle": "Vlastné zubnotechnické laboratórium",
-      "heroDesc": "V rovnakom budove ako naši lekári od roku 1994. Prémiové náhrady bez kompromisov – expresná oprava protézy za 1 deň!",
+      "heroTitle": "Zubné laboratórium a oprava protéz",
+      "heroDesc": "Korunky, mostíky, snímateľné náhrady a opravy protéz vo vlastnom zubnom laboratóriu v Ostrihome. Informujte sa o cene a termíne opravy.",
       "heroPriceLabel": "Oprava protézy",
       "heroPriceValue": "Za 1 deň",
       "teamBadge": "30 rokov odbornosti",
@@ -1024,8 +1024,8 @@
     },
     "gockutatas": {
       "heroBadge": "Presná diagnostika",
-      "heroTitle": "Vyšetrenie dentálnych fokusov",
-      "heroDesc": "Odhaľte skryté zápaly modernou diagnostikou 3D CT, panoramatickým röntgenom a teleröntgenom, aby ste mohli byť opäť zdraví.",
+      "heroTitle": "Vyšetrenie zubných ložísk",
+      "heroDesc": "Vyšetrenie zubných ložísk s písomným stanoviskom a liečebným plánom v Ostrihome. Pozrite si cenu vyšetrenia a samostatné ceny RTG snímok.",
       "heroPriceLabel": "Vyšetrenie a plán",
       "heroPriceValue": "10 000 Ft",
       "problemTitle": "Problém: Neviditeľné choroby",
@@ -1065,8 +1065,8 @@
     },
     "gyerekfogaszat": {
       "heroBadge": "Starostlivosť zameraná na deti",
-      "heroTitle": "Zábavná stomatológia podľa Crown Dental",
-      "heroDesc": "Kde zubárske kreslo je magický trón a ošetrenie je usmiaty dobrodružstvo. Budujme spolu sebavedomie vášho dieťaťa!",
+      "heroTitle": "Detská stomatológia",
+      "heroDesc": "Prvá návšteva u detského zubára v Ostrihome, výplne mliečnych zubov a pečatenie fisúr. Pozrite si ceny a dohodnite termín pre svoje dieťa.",
       "heroPriceLabel": "Detské ošetrenia",
       "heroPriceValue": "od 15 000 Ft",
       "parentsBadge": "Pre rodičov",
@@ -1101,8 +1101,8 @@
     },
     "szajsebeszet": {
       "heroBadge": "Bezpečnosť a odbornosť",
-      "heroTitle": "Orálna chirurgia bezbolestne",
-      "heroDesc": "Odstránenie zuba múdrosti, komplikované extrakcie a resekcia koreňového hrotu – v plnej bezpečnosti, s modernými anestetikami.",
+      "heroTitle": "Stomatochirurgia",
+      "heroDesc": "Vyberanie zubov múdrosti, chirurgické extrakcie a resekcie koreňového hrotu v Ostrihome. Pozrite si ceny výkonov a dohodnite si vyšetrenie.",
       "heroPriceLabel": "Extrakcia",
       "heroPriceValue": "od 25 000 Ft",
       "problemTitle": "Problém: Zápaly, bolestivé zuby",

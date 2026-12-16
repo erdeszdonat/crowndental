@@ -18,26 +18,26 @@ const metadataByLocale: Record<
   { title: string; description: string; keywords: string[] }
 > = {
   hu: {
-    title: 'Hamarosan nyíló fogorvosi rendelő Budapesten | Crown Dental',
+    title: 'Crown Dental Budapest – a Római-parti rendelő nyitása',
     description:
-      'A Crown Dental budapesti fogorvosi rendelője előkészítés alatt áll. A nyitásig teljes körű fogászati ellátással esztergomi rendelőnkben várjuk pácienseinket.',
+      'A budapesti rendelő még nem fogad pácienseket. A nyitásig két esztergomi fogászatunkon kérhet időpontot, hétvégére is. Címek, telefonszámok és útvonalterv.',
     keywords: ['fogorvos Budapest', 'fogászat Budapest', 'Crown Dental Budapest', 'fogorvos Római-part'],
   },
   en: {
-    title: 'Crown Dental Budapest opening soon | Dental clinic',
+    title: 'Crown Dental Budapest | Római-part dental clinic opening',
     description:
-      'The Crown Dental Budapest clinic is currently in preparation. Until it opens, patients are welcome at our fully operational clinic in Esztergom.',
+      'Our Budapest dental clinic is not yet open. Find directions, phone numbers and weekend appointments at our two Esztergom clinics.',
     keywords: ['dentist Budapest', 'dental clinic Budapest', 'Crown Dental Budapest'],
   },
   sk: {
-    title: 'Crown Dental Budapešť – otvorenie čoskoro | Zubná klinika',
+    title: 'Crown Dental Budapešť | Otvorenie ambulancie na Római-part',
     description:
-      'Budapeštianska klinika Crown Dental sa pripravuje. Do otvorenia poskytujeme kompletnú zubnú starostlivosť v našej fungujúcej klinike v Ostrihome.',
+      'Ambulancia v Budapešti ešte nie je otvorená. V našich dvoch ambulanciách v Ostrihome si môžete dohodnúť termín aj cez víkend. Kontakty a navigácia.',
     keywords: ['zubár Budapešť', 'zubná klinika Budapešť', 'Crown Dental Budapešť'],
   },
   de: {
-    title: 'Crown Dental Budapest – Eröffnung demnächst | Zahnklinik',
-    description: 'Die Crown Dental Praxis in Budapest befindet sich in Vorbereitung. Bis zur Eröffnung begrüßen wir Patienten in unserer vollständig geöffneten Praxis in Esztergom.',
+    title: 'Crown Dental Budapest | Eröffnung der Praxis am Római-part',
+    description: 'Unsere Praxis in Budapest ist noch nicht geöffnet. Hier finden Sie die Anfahrt und Telefonnummern unserer beiden Praxen in Esztergom mit Wochenendterminen.',
     keywords: ['Zahnarzt Budapest', 'Zahnklinik Budapest', 'Crown Dental Budapest'],
   },
 };
@@ -73,7 +73,7 @@ export default async function BudapestLayout(props: BudapestLayoutProps) {
     isPartOf: { '@id': 'https://www.crowndental.hu/#website' },
     about: {
       '@type': 'Place',
-      name: 'Crown Dental Budapest – hamarosan',
+      name: 'Crown Dental Budapest',
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Királyok útja 55.',

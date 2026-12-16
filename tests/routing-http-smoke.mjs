@@ -57,6 +57,9 @@ for (const pathname of ['/not-a-real-page-crown-test', '/cpg/000000/Unknown', '/
   await assertStatus(pathname, 404);
 }
 for (const [source, target] of [
+  ['/szajsebesz-esztergom', '/kezelesek/szajsebeszet'],
+  ['/blog/majus-', '/blog/majus-vegi-kezdetek-masodik-rendelo-esztergom-primas-sziget'],
+  ['/kezelesek/diagnosztika', '/diagnosztika'],
   ['/hu', '/'],
   ['/hu/kezelesek', '/kezelesek'],
   ['/idopontfoglalas', '/idopont'],
