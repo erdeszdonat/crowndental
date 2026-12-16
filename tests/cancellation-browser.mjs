@@ -61,9 +61,11 @@ try {
       assert.equal(await submit.getAttribute('value'), CANCELLATION_POLICY_VERSION);
       assert.equal(await submit.getAttribute('aria-describedby'), await notice.getAttribute('id'));
       assert.equal((await submit.textContent()).trim(), copy.submit);
-      assert.equal((await notice.textContent()).trim(), copy.shortRule + ' ' + copy.shortLink);
-      assert.match(copy.shortRule.replace(/[.,\s]/g, ''), /15000/);
-      assert.match(copy.shortRule, /24/);
+      const noticeText = (await notice.textContent()).trim();
+      assert.equal(noticeText, copy.beforeLink + copy.shortLink + copy.afterLink);
+      assert.equal((await notice.locator('a').textContent()).trim(), copy.shortLink);
+      assert.doesNotMatch(noticeText, /[0-9]|HUF|\bFt\b/i);
+      if (locale === 'hu') assert.equal(noticeText, 'A lemondási feltételek érvényesek.');
       for (const width of [320, 390, 1280]) {
         await page.setViewportSize({ width, height: 860 });
         for (const element of [notice, submit]) {
