@@ -1,3 +1,4 @@
+import { cancellationFeeHuf, cancellationNotice, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
 import { withCrownSignature } from '@/lib/emailBrand.mjs';
 import { NextResponse } from 'next/server';
 import { createHash, randomUUID } from 'node:crypto';
@@ -42,7 +43,7 @@ type AppointmentDateTimeMeta = {
   location: string;
   clinic: NonNullable<ReturnType<typeof getAppointmentClinic>>;
   imagingNotice: ReturnType<typeof getConsultationImagingNotice>;
-  isConsultationPolicyApplicable: boolean;
+  acceptedMinutes: number | null;
 };
 
 function escapeHtml(value: unknown) {
@@ -163,14 +164,9 @@ function parseAppointmentDateTime(value: unknown, durationMinutes: number) {
 
   return {
     displayDateTime: `${year}.${month}.${day}. ${hour}:${minute}`,
-    dateKey: `${year}-${month}-${day}`,
     startCompact: `${year}${month}${day}T${hour}${minute}00`,
     endCompact: `${end.getUTCFullYear()}${pad(end.getUTCMonth() + 1)}${pad(end.getUTCDate())}T${pad(end.getUTCHours())}${pad(end.getUTCMinutes())}00`,
   };
-}
-
-function isConsultationTreatment(treatment?: string | null) {
-  return /(konzult|consult|beratung)/i.test(String(treatment || ''));
 }
 
 function getAppointmentLocale(appointment: AppointmentForNoAnswerEmail): SupportedLocale {
@@ -183,10 +179,11 @@ function buildAppointmentDateTimeMeta(
   clinic: NonNullable<ReturnType<typeof getAppointmentClinic>>,
   includeImagingNotice = true,
   explicitlyRequested = false,
+  acceptedMinutes: number | null = null,
 ): AppointmentDateTimeMeta | null {
   const locale = getAppointmentLocale(appointment);
-  const durationMinutes = appointment.hygiene_treatment_id === 'itop-kontroll' ? 30
-    : laserDuration(locale, appointment.treatment) ?? APPOINTMENT_DURATION_MINUTES;
+  const durationMinutes = acceptedMinutes ?? (appointment.hygiene_treatment_id === 'itop-kontroll' ? 30
+    : laserDuration(locale, appointment.treatment) ?? APPOINTMENT_DURATION_MINUTES);
   const parsed = parseAppointmentDateTime(appointmentDateTime, durationMinutes);
   if (!parsed) return null;
 
@@ -214,7 +211,7 @@ function buildAppointmentDateTimeMeta(
     location,
     clinic,
     imagingNotice,
-    isConsultationPolicyApplicable: isConsultationTreatment(appointment.treatment) && parsed.dateKey >= '2026-07-01',
+    acceptedMinutes,
     googleCalendarUrl: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodedTitle}&dates=${parsed.startCompact}/${parsed.endCompact}&ctz=Europe%2FBudapest&details=${encodedDetails}&location=${encodedLocation}`,
     appleCalendarUrl: `${SITE_URL}/api/calendar/appointment.ics?start=${parsed.startCompact}&end=${parsed.endCompact}&title=${encodedTitle}&location=${encodedLocation}&details=${encodedDetails}`,
   };
@@ -513,38 +510,28 @@ async function sendAppointmentConfirmationEmail(
   const imagingNotice = appointmentMeta.imagingNotice
     ? `<div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:20px;margin:24px 0;color:#78350f"><p style="font-size:18px;font-weight:800;line-height:1.4;margin:0 0 10px">${escapeHtml(appointmentMeta.imagingNotice.title)}</p><p style="font-size:16px;line-height:1.65;margin:0">${escapeHtml(appointmentMeta.imagingNotice.body)}</p></div>`
     : '';
-  const consultationPolicyNotice = appointmentMeta.isConsultationPolicyApplicable
-    ? isGerman
-      ? `
-            <p style="font-size:11px; color:#64748b; line-height:1.55; margin:18px 0 0 0;">
-              <strong>Wichtiger Hinweis für Beratungstermine:</strong> Bei Beratungsterminen ab dem 01.07.2026 kann Crown Dental eine Bereitstellungsgebühr in Höhe des jeweils gültigen Beratungshonorars berechnen, wenn der Termin nicht spätestens 24 Stunden vor der Behandlung abgesagt wird oder der Patient zum vereinbarten Termin nicht erscheint.
-            </p>
-        `
-      : `
-            <p style="font-size:11px; color:#64748b; line-height:1.55; margin:18px 0 0 0;">
-              <strong>Fontos tájékoztatás konzultációs időpont esetén:</strong> A 2026.07.01. utáni konzultációs időpontokra vonatkozóan, amennyiben az időpont lemondása nem történik meg legkésőbb 24 órával a kezelés előtt, vagy a páciens nem jelenik meg az egyeztetett időpontban, a Crown Dental jogosult a konzultáció mindenkori díjával megegyező rendelkezésre állási díjat felszámítani.
-            </p>
-        `
-    : '';
+  const policyNotice = appointmentMeta.acceptedMinutes === null
+    ? ''
+    : cancellationNotice(appointmentLocale, appointmentMeta.acceptedMinutes, appointmentMeta.displayDateTime).html;
 
   if (appointmentLocale === 'en' || appointmentLocale === 'sk') {
     const copy = appointmentLocale === 'sk'
       ? {
           subject: `Váš termín je potvrdený – ${appointmentMeta.displayDateTime} | Crown Dental`, greeting: `Dobrý deň, ${greetingName}!`,
           eyebrow: 'Potvrdenie termínu Crown Dental', intro: 'Váš presný termín zubného ošetrenia bol potvrdený.', appointment: 'Váš termín', treatment: 'Ošetrenie', location: 'Miesto',
-          arrive: 'Prosíme, príďte približne 5 minút vopred. Ak sa nemôžete dostaviť, oznámte nám to telefonicky aspoň 24 hodín pred ošetrením.',
+          arrive: 'Prosíme, príďte približne 5 minút vopred. ',
           google: 'Pridať do Kalendára Google', apple: 'Pridať do Apple Kalendára / Outlooku', fallback: 'Ak sa kalendár neotvorí automaticky, termín si môžete uložiť manuálne:', signoff: 'S pozdravom',
         }
       : {
           subject: `Your appointment is confirmed – ${appointmentMeta.displayDateTime} | Crown Dental`, greeting: `Hello ${greetingName}!`,
           eyebrow: 'Crown Dental appointment confirmation', intro: 'Your exact dental appointment has been confirmed.', appointment: 'Your appointment', treatment: 'Treatment', location: 'Location',
-          arrive: 'Please arrive about 5 minutes early. If you cannot attend, please let us know by phone at least 24 hours before treatment.',
+          arrive: 'Please arrive about 5 minutes early.',
           google: 'Add to Google Calendar', apple: 'Add to Apple Calendar / Outlook', fallback: 'If the calendar does not open automatically, you can add the appointment manually:', signoff: 'Kind regards',
         };
     try {
       await resend.emails.send({
         from: 'Crown Dental <info@crowndental.hu>', to: email, subject: copy.subject,
-        html: `<div style="font-family:'Segoe UI',sans-serif;max-width:640px;margin:auto;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden"><div style="background:linear-gradient(135deg,#0284c7,#0f172a);padding:36px 30px;text-align:center;color:white"><p>${copy.eyebrow}</p><h1>${copy.greeting}</h1><p>${copy.intro}</p></div><div style="padding:34px 30px"><div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:24px"><p>${copy.appointment}</p><p style="font-size:30px;font-weight:900">${displayDateTime}</p><p><strong>${copy.treatment}:</strong> ${treatment}<br><strong>${copy.location}:</strong> ${location}</p></div>${contactsHtml}${imagingNotice}<p style="font-size:16px;line-height:1.65;color:#334155">${copy.arrive}</p><a href="${googleCalendarUrl}" style="display:block;text-align:center;background:#0284c7;color:white;text-decoration:none;font-weight:900;padding:16px;border-radius:14px;margin:12px 0">${copy.google}</a><a href="${appleCalendarUrl}" style="display:block;text-align:center;background:#0f172a;color:white;text-decoration:none;font-weight:900;padding:16px;border-radius:14px">${copy.apple}</a><p style="color:#64748b">${copy.fallback} <strong>${displayDateTime}</strong></p></div><div style="background:#f8fafc;padding:20px;text-align:center;color:#64748b">${copy.signoff},<br><strong>Crown Dental</strong></div></div>`,
+        html: `<div style="font-family:'Segoe UI',sans-serif;max-width:640px;margin:auto;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden"><div style="background:linear-gradient(135deg,#0284c7,#0f172a);padding:36px 30px;text-align:center;color:white"><p>${copy.eyebrow}</p><h1>${copy.greeting}</h1><p>${copy.intro}</p></div><div style="padding:34px 30px"><div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:16px;padding:24px"><p>${copy.appointment}</p><p style="font-size:30px;font-weight:900">${displayDateTime}</p><p><strong>${copy.treatment}:</strong> ${treatment}<br><strong>${copy.location}:</strong> ${location}</p></div>${contactsHtml}${imagingNotice}${policyNotice}<p style="font-size:16px;line-height:1.65;color:#334155">${copy.arrive}</p><a href="${googleCalendarUrl}" style="display:block;text-align:center;background:#0284c7;color:white;text-decoration:none;font-weight:900;padding:16px;border-radius:14px;margin:12px 0">${copy.google}</a><a href="${appleCalendarUrl}" style="display:block;text-align:center;background:#0f172a;color:white;text-decoration:none;font-weight:900;padding:16px;border-radius:14px">${copy.apple}</a><p style="color:#64748b">${copy.fallback} <strong>${displayDateTime}</strong></p></div><div style="background:#f8fafc;padding:20px;text-align:center;color:#64748b">${copy.signoff},<br><strong>Crown Dental</strong></div></div>`,
       });
       return { sent: true };
     } catch (mailErr) {
@@ -574,14 +561,13 @@ async function sendAppointmentConfirmationEmail(
                 <p style="margin:18px 0 0; color:#334155; font-size:15px; line-height:1.6;"><strong>Behandlung:</strong> ${treatment}<br><strong>Ort:</strong> ${location}</p>
                 ${customerPhone ? `<p style="margin:14px 0 0; color:#64748b; font-size:14px; line-height:1.6;">Ihre Telefonnummer: <strong style="color:#0f172a;">${customerPhone}</strong></p>` : ''}
               </div>
-              ${contactsHtml}${imagingNotice}
-              <p style="font-size:16px; color:#334155; line-height:1.65; margin:0 0 18px;">Bitte kommen Sie nach Möglichkeit 5 Minuten vor Ihrem Termin. So können Sie die kurze Wartezeit entspannt in unserem komfortablen Praxiswartebereich verbringen. Falls Sie den Termin nicht wahrnehmen können, bitten wir Sie, uns spätestens 24 Stunden vor der Behandlung telefonisch zu informieren, damit wir den frei gewordenen Termin einem anderen Patienten anbieten können.</p>
+              ${contactsHtml}${imagingNotice}${policyNotice}
+              <p style="font-size:16px; color:#334155; line-height:1.65; margin:0 0 18px;">Bitte kommen Sie nach Möglichkeit 5 Minuten vor Ihrem Termin. So können Sie die kurze Wartezeit entspannt in unserem komfortablen Praxiswartebereich verbringen.</p>
               <div style="display:block; margin:26px 0;">
                 <a href="${googleCalendarUrl}" style="display:block; text-align:center; background:#0284c7; color:#ffffff; text-decoration:none; font-size:17px; font-weight:900; padding:16px 22px; border-radius:14px; margin-bottom:12px;">Zu Google Kalender hinzufügen</a>
                 <a href="${appleCalendarUrl}" style="display:block; text-align:center; background:#0f172a; color:#ffffff; text-decoration:none; font-size:17px; font-weight:900; padding:16px 22px; border-radius:14px;">Zu Apple Kalender / Outlook hinzufügen</a>
               </div>
               <p style="font-size:14px; color:#64748b; line-height:1.6; margin:0;">Falls sich der Kalender nicht automatisch öffnet, können Sie den Termin auch manuell eintragen: <strong style="color:#0f172a;">${displayDateTime}</strong>.</p>
-              ${consultationPolicyNotice}
             </div>
             <div style="background:#f8fafc; padding:22px 30px; border-top:1px solid #e2e8f0; text-align:center;">
               <p style="font-size:14px; color:#64748b; margin:0; line-height:1.5;">Mit freundlichen Grüßen<br><strong style="color:#0f172a;">Ihr Crown Dental Team</strong></p>
@@ -623,9 +609,9 @@ async function sendAppointmentConfirmationEmail(
               ${customerPhone ? `<p style="margin:14px 0 0 0; color:#64748b; font-size:14px; line-height:1.6;">Megadott telefonszám: <strong style="color:#0f172a;">${customerPhone}</strong></p>` : ''}
             </div>
 
-            ${contactsHtml}${imagingNotice}
+            ${contactsHtml}${imagingNotice}${policyNotice}
             <p style="font-size:16px; color:#334155; line-height:1.65; margin:0 0 18px 0;">
-              Kérjük, lehetőség szerint érkezzen 5 perccel korábban az időpontjához képest, így kényelmesen, nyugodt környezetben töltheti a várakozási időt a prémium rendelői várónkban. Amennyiben az időpont mégsem alkalmas, kérjük, legkésőbb 24 órával a kezelés előtt jelezze nekünk telefonon, hogy más páciensnek is fel tudjuk ajánlani a felszabaduló időpontot.
+              Kérjük, lehetőség szerint érkezzen 5 perccel korábban az időpontjához képest, így kényelmesen, nyugodt környezetben töltheti a várakozási időt a prémium rendelői várónkban.
             </p>
 
             <div style="display:block; margin:26px 0;">
@@ -640,7 +626,6 @@ async function sendAppointmentConfirmationEmail(
             <p style="font-size:14px; color:#64748b; line-height:1.6; margin:0;">
               Ha a naptárgomb nem nyílik meg automatikusan, a levélben szereplő pontos időpont alapján kézzel is rögzítheti: <strong style="color:#0f172a;">${displayDateTime}</strong>.
             </p>
-            ${consultationPolicyNotice}
           </div>
 
           <div style="background:#f8fafc; padding:22px 30px; border-top:1px solid #e2e8f0; text-align:center;">
@@ -667,7 +652,7 @@ export async function POST(req: Request) {
   let statusMutationLock: { token: string; release: () => PromiseLike<{ error: unknown }> } | null = null;
 
   try {
-    const { action, table, id, value, appointmentDateTime, appointmentClinicId, statusNote, includeImagingNotice } = await req.json();
+    const { action, table, id, value, appointmentDateTime, appointmentClinicId, statusNote, includeImagingNotice, appointmentDurationMinutes, cancellationTermsConfirmed } = await req.json();
 
     const safeTable = String(table || '');
     if (access.context.role === 'assistant' && safeTable !== 'appointments') {
@@ -688,6 +673,9 @@ export async function POST(req: Request) {
     let cancellationEmailResult: Awaited<ReturnType<typeof sendAppointmentCancellationEmail>> | null = null;
     let cancellationEmailIdempotencyKey: string | undefined;
     let cancellationEmailSentAt: string | undefined;
+    let agreedMinutes: number | null = null;
+    let agreedFee: number | null = null;
+    let cancellationTermsConfirmedAt: string | undefined;
     let appointmentConfirmationEmailSent = false;
     let appointmentConfirmationImagingNotice = false;
     let appointmentConfirmationDateTime: string | undefined;
@@ -823,7 +811,7 @@ export async function POST(req: Request) {
 
         const { data, error } = await supabase
           .from('appointments')
-          .select('name,nickname,email,phone,city,treatment,hygiene_treatment_id,status,locale,confirmation_email_idempotency_key')
+          .select('name,nickname,email,phone,city,treatment,hygiene_treatment_id,status,locale,confirmation_email_idempotency_key,cancellation_policy_version,cancellation_accepted_at')
           .eq('id', id)
           .maybeSingle();
 
@@ -839,7 +827,16 @@ export async function POST(req: Request) {
         }
 
         {
-          const appointmentMeta = buildAppointmentDateTimeMeta(data, appointmentDateTime, clinic, includeImagingNotice !== false, includeImagingNotice === true);
+          // The request's stored opt-in, never a value supplied by staff, determines eligibility.
+          if (hasCancellationAcceptance(data)) {
+            agreedFee = cancellationFeeHuf(appointmentDurationMinutes);
+            if (agreedFee === null || cancellationTermsConfirmed !== true) {
+              return noStoreJson({ error: 'Add meg a lefoglalt perceket, és erősítsd meg, hogy a páciens előzetesen elfogadta az időtartamot és a pontos lemondási díjat.' }, { status: 400 });
+            }
+            agreedMinutes = appointmentDurationMinutes;
+            cancellationTermsConfirmedAt = new Date().toISOString();
+          }
+          const appointmentMeta = buildAppointmentDateTimeMeta(data, appointmentDateTime, clinic, includeImagingNotice !== false, includeImagingNotice === true, agreedMinutes);
 
           if (!appointmentMeta) {
             return NextResponse.json({ error: 'Kérjük, adja meg a pontos időpontot év-hónap-nap óra:perc formátumban.' }, { status: 400 });
@@ -868,7 +865,8 @@ export async function POST(req: Request) {
             'processed',
             id,
             data.confirmation_email_idempotency_key,
-            JSON.stringify([appointmentMeta.displayDateTime, clinic.id, data.treatment, data.locale, appointmentMeta.imagingNotice]),
+            JSON.stringify([appointmentMeta.displayDateTime, clinic.id, data.treatment, data.locale, appointmentMeta.imagingNotice,
+              ...(agreedMinutes === null ? [] : [data.cancellation_policy_version, agreedMinutes, agreedFee])]),
           );
           const appointmentConfirmationResult = await sendAppointmentConfirmationEmail(
             data,
@@ -921,6 +919,11 @@ export async function POST(req: Request) {
         appointmentConfirmationClinicId &&
         appointmentConfirmationSentAt
       ) {
+        if (cancellationTermsConfirmedAt) {
+          updatePayload.confirmed_duration_minutes = agreedMinutes;
+          updatePayload.cancellation_fee_huf = agreedFee;
+          updatePayload.cancellation_terms_confirmed_at = cancellationTermsConfirmedAt;
+        }
         updatePayload.imaging_notice_enabled = appointmentConfirmationImagingNotice;
         updatePayload.confirmed_clinic_id = appointmentConfirmationClinicId;
         updatePayload.confirmed_appointment_local = appointmentConfirmationDateTime;
@@ -969,6 +972,9 @@ export async function POST(req: Request) {
       appointmentConfirmationDateTime,
       appointmentConfirmationClinicId,
       appointmentConfirmationSentAt,
+      ...(cancellationTermsConfirmedAt ? {
+        appointmentDurationMinutes: agreedMinutes, cancellationFeeHuf: agreedFee, cancellationTermsConfirmedAt,
+      } : {}),
     });
   } catch (error: unknown) {
     console.error('Action API Hiba:', error);

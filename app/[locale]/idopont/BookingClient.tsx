@@ -1,6 +1,7 @@
 'use client';
 
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
+import CancellationPolicyAcceptance, { readCancellationAcceptance } from '@/components/CancellationPolicyAcceptance';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { getSiteCopy } from '@/lib/siteCopy';
@@ -297,7 +298,8 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
     e.preventDefault();
     if (step !== 2 || !formData.treatment || busyRef.current) return;
     markStarted();
-    const controls = e.currentTarget.elements;
+    const form = e.currentTarget;
+    const controls = form.elements;
     const emailInput = controls.namedItem('email');
     const invalid = invalidBookingContacts(formData, emailInput instanceof HTMLInputElement && emailInput.validity.typeMismatch);
     setInvalidFields(invalid);
@@ -308,6 +310,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
         firstInvalid.focus({ preventScroll: true });
         firstInvalid.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
+      trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
+      return;
+    }
+    const cancellationPolicyVersion = readCancellationAcceptance(form);
+    if (!cancellationPolicyVersion) {
+      setSubmitError(null);
       trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
       return;
     }
@@ -324,6 +332,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
         name, nickname, email, phone,
         city: 'Esztergom',
         treatmentId: selectedTreatment,
+        cancellationPolicyVersion,
         callbackWindow,
         prostheticEstimate: attachedEstimate,
         reviewOptIn,
@@ -367,6 +376,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       setEstimate(null);
       setCallbackWindow(null);
       setReviewOptIn(false);
+      form.reset();
       router.push(`${p}/idopont/sikeres`);
     } catch {
       trackSiteEvent('booking_error', safeLocale, { step, error: 'network' });
@@ -547,6 +557,11 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                 </span>
               </label>
               {!diagnosticClinic && <p className="crown-booking-note">{copy.location}</p>}
+              <CancellationPolicyAcceptance
+                key={JSON.stringify([safeLocale, selectedTreatment, laserVisit?.id, countLabel])}
+                locale={safeLocale}
+                onChange={() => { idempotencyKeyRef.current = null; setSubmitError(null); }}
+              />
           </>}
           {submitError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <p>{submitError}</p>

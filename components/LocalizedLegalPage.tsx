@@ -32,7 +32,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Legal information',
       title: 'Terms and Conditions',
       lead: 'The main conditions for appointment requests, dental care and use of Crown Dental’s online services.',
-      updated: 'Last updated: 20 July 2026',
+      updated: 'Effective from 16 December 2026',
       sections: [
         {
           title: '1. Service provider and scope',
@@ -58,8 +58,15 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
           paragraphs: ['Website prices are indicative unless Crown Dental issues a written, binding quotation. The final treatment plan may change after examination or if previously unknown clinical circumstances arise. Prices are settled in Hungarian forints; the available payment methods are confirmed by the clinic. Any euro conversion shown online is an estimate and may vary with the exchange rate.'],
         },
         {
+          id: 'idopont',
           title: '5. Cancellation and non-attendance',
-          paragraphs: ['If a confirmed appointment cannot be attended, please notify the clinic as early as possible and, where practicable, at least 24 hours before treatment. Repeated non-attendance without notice may result in future appointments being offered only after individual agreement. This does not limit rights that cannot lawfully be restricted.'],
+          paragraphs: [
+            'To cancel a confirmed appointment, call the clinic or email info@crowndental.hu. Cancellation is free if you notify us at least 24 hours before the start time, including exactly 24 hours before.',
+            'If you cancel less than 24 hours before the start time or miss your appointment, we charge HUF 15,000 per half hour of the booked time. We count any partial half hour as a full one. The fee is HUF 30,000 for a 45-minute appointment and HUF 60,000 for a two-hour appointment. We charge the fee only once per appointment.',
+            'This policy covers all newly confirmed appointments, including consultations. The fee applies only if, before confirmation, we separately informed you of the duration, cancellation terms and exact fee, and you expressly agreed to them.',
+            'Previously confirmed appointments remain subject to the terms agreed at the time of booking. There is no charge for an appointment request alone or if the clinic initiates a change or cancellation.',
+            'If you repeatedly miss appointments without notice, we may require an individual agreement for future bookings. Your statutory rights remain unaffected.',
+          ],
         },
         {
           title: '6. Patient cooperation and urgent symptoms',
@@ -242,7 +249,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Právne informácie',
       title: 'Všeobecné obchodné podmienky',
       lead: 'Hlavné podmienky žiadostí o termín, poskytovania zubnej starostlivosti a používania online služieb Crown Dental.',
-      updated: 'Aktualizované: 22. novembra 2026',
+      updated: 'Platné od 16. decembra 2026',
       sections: [
         {
           title: '1. Poskytovateľ a rozsah podmienok',
@@ -276,8 +283,15 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
           ],
         },
         {
+          id: 'idopont',
           title: '5. Zrušenie termínu a nedostavenie sa',
-          paragraphs: ['Ak sa nemôžete dostaviť na potvrdený termín, informujte ambulanciu čo najskôr, podľa možnosti aspoň 24 hodín pred ošetrením. Pri opakovanom nedostavení sa bez oznámenia môžu byť ďalšie termíny ponúknuté iba po individuálnej dohode. Tým nie sú obmedzené práva, ktoré podľa zákona nemožno obmedziť.'],
+          paragraphs: [
+            'Potvrdený termín môžete zrušiť telefonicky alebo e-mailom na adrese info@crowndental.hu. Zrušenie je bezplatné, ak nám ho oznámite aspoň 24 hodín pred začiatkom návštevy. Platí to aj presne 24 hodín vopred.',
+            'Ak termín zrušíte menej ako 24 hodín pred začiatkom návštevy alebo sa nedostavíte, účtujeme poplatok 15 000 HUF za každú začatú polhodinu rezervovaného času. Pri 45-minútovom termíne je poplatok 30 000 HUF a pri dvojhodinovom termíne 60 000 HUF. Za ten istý termín účtujeme poplatok iba raz.',
+            'Pravidlo platí pre všetky novo potvrdené termíny vrátane konzultácií. Poplatok účtujeme iba vtedy, ak sme vás pred potvrdením termínu osobitne informovali o dĺžke rezervácie, podmienkach zrušenia a presnej výške poplatku a vy ste s nimi výslovne súhlasili.',
+            'Na skôr potvrdené termíny sa vzťahujú podmienky dohodnuté pri rezervácii. Za samotnú žiadosť o termín neplatíte. Poplatok neúčtujeme ani vtedy, ak zmenu alebo zrušenie termínu iniciuje ambulancia.',
+            'Ak sa opakovane nedostavíte bez predchádzajúceho oznámenia, ďalší termín môžeme ponúknuť len po individuálnej dohode. Vaše zákonné práva zostávajú zachované.',
+          ],
         },
         {
           title: '6. Súčinnosť pacienta a naliehavé príznaky',
@@ -510,7 +524,7 @@ export default function LocalizedLegalPage({
             </div>
 
             {content.sections.map((section) => (
-              <section key={section.title} id={section.id} className="border-b border-slate-100 pb-9 last:border-0 last:pb-0">
+              <section key={section.title} id={section.id} className="scroll-mt-32 border-b border-slate-100 pb-9 last:border-0 last:pb-0">
                 <h2 className="text-2xl font-black tracking-tight text-slate-950">{section.title}</h2>
                 {section.paragraphs?.map((paragraph) => (
                   <p key={paragraph} className="mt-4 leading-8 text-slate-600">{paragraph}</p>

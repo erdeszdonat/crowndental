@@ -1,3 +1,4 @@
+import { CANCELLATION_POLICY_VERSION, cancellationCopy, cancellationNotice, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
 import { isItopVisit, itopPractitioner } from "@/lib/itop";
 import { resolveNfcBooking, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
@@ -54,6 +55,8 @@ function escapeHtml(value: unknown) {
 }
 
 type BookingReceipt = {
+  cancellation_policy_version?: string | null;
+  cancellation_accepted_at?: string | null;
   id: string;
   name: string;
   nickname?: string | null;
@@ -72,6 +75,7 @@ type BookingReceipt = {
 async function sendBookingReceipt(booking: BookingReceipt, providerKey: string) {
   const locale = normalizeLocale(booking.locale);
   const copy = EMAIL_COPY[locale];
+  const policyNotice = hasCancellationAcceptance(booking) ? cancellationNotice(locale).html : '';
   const diagnostic = Boolean(diagnosticIdFromLabel(booking.treatment));
   const clinic = diagnostic ? getAppointmentClinic(diagnosticClinicId) : getRequestedBookingClinic(booking);
   const hygienist = getHygienist(booking.requested_hygienist_id);
@@ -81,7 +85,7 @@ async function sendBookingReceipt(booking: BookingReceipt, providerKey: string) 
     from: 'Crown Dental <info@crowndental.hu>',
     to: booking.email,
     subject: copy.subject,
-    html: `<div style="font-family:'Segoe UI',sans-serif;max-width:600px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#0284c7;padding:35px 30px;text-align:center"><h1 style="color:white">${greeting}</h1></div><div style="padding:35px 30px"><p style="font-size:16px;line-height:1.6">${copy.intro}</p><div style="background:#f0f9ff;padding:20px 25px;border-radius:12px"><h3>${copy.details}</h3><p><strong>${copy.clinic}:</strong> ${escapeHtml(clinic?.location || booking.city)}</p>${hygienist ? `<p><strong>${nfcCopy[locale].selected}:</strong> ${escapeHtml(hygienist.name)}</p>` : ''}<p><strong>${copy.treatment}:</strong> ${escapeHtml(booking.treatment)}</p><p><strong>${copy.phone}:</strong> ${escapeHtml(booking.phone)}</p></div><p style="font-size:16px;line-height:1.6">${copy.next}</p></div><div style="background:#f8fafc;padding:20px;text-align:center;color:#64748b">${copy.signoff},<br><strong>${copy.team}</strong><br>${contacts.map(contact => `<a href="tel:${contact.phone}">${escapeHtml(contact.name)}: ${contact.phoneLabel}</a>`).join('<br>')}<br>info@crowndental.hu</div></div>`,
+    html: `<div style="font-family:'Segoe UI',sans-serif;max-width:600px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#0284c7;padding:35px 30px;text-align:center"><h1 style="color:white">${greeting}</h1></div><div style="padding:35px 30px"><p style="font-size:16px;line-height:1.6">${copy.intro}</p><div style="background:#f0f9ff;padding:20px 25px;border-radius:12px"><h3>${copy.details}</h3><p><strong>${copy.clinic}:</strong> ${escapeHtml(clinic?.location || booking.city)}</p>${hygienist ? `<p><strong>${nfcCopy[locale].selected}:</strong> ${escapeHtml(hygienist.name)}</p>` : ''}<p><strong>${copy.treatment}:</strong> ${escapeHtml(booking.treatment)}</p><p><strong>${copy.phone}:</strong> ${escapeHtml(booking.phone)}</p></div><p style="font-size:16px;line-height:1.6">${copy.next}</p>${policyNotice}</div><div style="background:#f8fafc;padding:20px;text-align:center;color:#64748b">${copy.signoff},<br><strong>${copy.team}</strong><br>${contacts.map(contact => `<a href="tel:${contact.phone}">${escapeHtml(contact.name)}: ${contact.phoneLabel}</a>`).join('<br>')}<br>info@crowndental.hu</div></div>`,
   }, providerKey);
 }
 
@@ -153,6 +157,14 @@ export async function POST(request: Request) {
       return noStoreJson({ error: 'A budapesti rendelő jelenleg még nem foglalható.' }, { status: 400 });
     }
 
+    if (body.cancellationPolicyVersion !== CANCELLATION_POLICY_VERSION) {
+      releaseIdempotency('booking', idempotencyKey);
+      return noStoreJson({ error: cancellationCopy(locale).required }, { status: 400 });
+    }
+    const acceptance = {
+      cancellation_policy_version: CANCELLATION_POLICY_VERSION,
+      cancellation_accepted_at: new Date().toISOString(),
+    };
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!supabaseUrl || !supabaseKey) {
@@ -174,6 +186,7 @@ export async function POST(request: Request) {
         callback_window: callbackWindow,
         prosthetic_estimate: selection ? { selection, summaryHu: estimateSummary(selection, 'hu') } : null,
         review_opt_in_at: body.reviewOptIn === true ? new Date().toISOString() : null,
+        ...acceptance,
         ...clinicFields,
       })
       .select('id')
@@ -183,7 +196,7 @@ export async function POST(request: Request) {
       if (error?.code === '23505') {
         const { data: existing, error: existingError } = await supabase
           .from('appointments')
-          .select('id,name,nickname,email,phone,city,treatment,locale,nfc_card_id,requested_hygienist_id,requested_clinic_id,request_receipt_email_sent_at,request_receipt_email_idempotency_key')
+          .select('id,name,nickname,email,phone,city,treatment,locale,nfc_card_id,requested_hygienist_id,requested_clinic_id,cancellation_policy_version,cancellation_accepted_at,request_receipt_email_sent_at,request_receipt_email_idempotency_key')
           .eq('idempotency_key', idempotencyKey)
           .maybeSingle();
         if (existing?.id) {
@@ -219,7 +232,7 @@ export async function POST(request: Request) {
     }
 
     const emailResult = await sendBookingReceipt({
-      id: String(appointment.id), name, nickname, email, phone, city, treatment, locale, ...clinicFields,
+      id: String(appointment.id), name, nickname, email, phone, city, treatment, locale, ...acceptance, ...clinicFields,
     }, receiptEmailIdempotencyKey);
     const emailSent = emailResult.ok;
     if (emailSent) {

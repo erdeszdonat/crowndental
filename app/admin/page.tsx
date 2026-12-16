@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import NfcDashboard from './NfcDashboard';
 import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
+import { cancellationDeadline, cancellationFeeHuf, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
 import { getRequestedBookingClinic, nfcBookingLabel, HYGIENISTS } from '@/lib/nfcCards';
 import AnalyticsDashboard from './AnalyticsDashboard';
 import StatsDashboard from './StatsDashboard';
@@ -216,6 +217,11 @@ function AdminWorkspace() {
               ...(data.appointmentConfirmationDateTime ? { confirmed_appointment_local: data.appointmentConfirmationDateTime } : {}),
               ...(data.appointmentConfirmationClinicId ? { confirmed_clinic_id: data.appointmentConfirmationClinicId } : {}),
               ...(data.appointmentConfirmationSentAt ? { confirmation_email_sent_at: data.appointmentConfirmationSentAt } : {}),
+              ...(data.cancellationTermsConfirmedAt ? {
+                confirmed_duration_minutes: data.appointmentDurationMinutes,
+                cancellation_fee_huf: data.cancellationFeeHuf,
+                cancellation_terms_confirmed_at: data.cancellationTermsConfirmedAt,
+              } : {}),
               ...(value === 'cancelled' ? { confirmed_appointment_local: null, confirmed_clinic_id: null, confirmation_email_sent_at: null } : {}),
               ...(data.specialNote ? { special_note: data.specialNote, special_note_updated_at: data.specialNoteUpdatedAt } : {}),
             } : i));
@@ -272,6 +278,8 @@ function AdminWorkspace() {
       setAppointmentConfirmModal({
         appointment,
         dateTime: '',
+        durationMinutes: '',
+        cancellationTermsConfirmed: false,
         clinicId: diagnosticIdFromLabel(appointment.treatment) ? diagnosticClinicId : appointment.nfc_card_id ? getRequestedBookingClinic(appointment)?.id || '' : '',
         includeImagingNotice: null,
         step: 'input',
@@ -290,7 +298,12 @@ function AdminWorkspace() {
     }
 
     if (value === 'cancelled' && appointment.status !== 'cancelled') {
-      const confirmed = window.confirm('Biztosan sztornózod ezt az időpontkérést? A páciens e-mailt kap arról, hogy az időpontkérését töröltük.');
+      const cutoff = hasCancellationAcceptance(appointment) && appointment.cancellation_terms_confirmed_at
+        ? cancellationDeadline(appointment.confirmed_appointment_local) : null;
+      const note = cutoff && appointment.cancellation_fee_huf
+        ? `\n\nDíjmentes lemondás határideje: ${cutoff}. A páciens jelzésének időpontja számít. Késői lemondás vagy távolmaradás díja: ${appointment.cancellation_fee_huf.toLocaleString('hu-HU')} Ft. Rendelői lemondásnál nincs díj. A sztornózás nem állít ki számlát.`
+        : '';
+      const confirmed = window.confirm('Biztosan sztornózod ezt az időpontkérést? A páciens e-mailt kap arról, hogy az időpontkérését töröltük.' + note);
       if (!confirmed) return;
     }
 
@@ -321,9 +334,15 @@ function AdminWorkspace() {
       return;
     }
 
+    if (hasCancellationAcceptance(appointmentConfirmModal.appointment) && cancellationFeeHuf(Number(appointmentConfirmModal.durationMinutes)) === null) {
+      setAppointmentConfirmModal({ ...appointmentConfirmModal, error: 'Add meg a lefoglalt időtartamot egész percben, 1 és 1440 között.' });
+      return;
+    }
+
     setAppointmentConfirmModal({
       ...appointmentConfirmModal,
       step: 'review',
+      cancellationTermsConfirmed: false,
       error: '',
     });
   };
@@ -334,6 +353,16 @@ function AdminWorkspace() {
       setAppointmentConfirmModal({ ...appointmentConfirmModal, step: 'input', error: 'Válassz rendelőt, és add meg a pontos dátumot és időpontot.' });
       return;
     }
+    const needsCancellationTerms = hasCancellationAcceptance(appointmentConfirmModal.appointment);
+    const appointmentDurationMinutes = Number(appointmentConfirmModal.durationMinutes);
+    if (needsCancellationTerms && cancellationFeeHuf(appointmentDurationMinutes) === null) {
+      setAppointmentConfirmModal({ ...appointmentConfirmModal, step: 'input', cancellationTermsConfirmed: false, error: 'Ellenőrizd a lefoglalt időtartamot.' });
+      return;
+    }
+    if (needsCancellationTerms && !appointmentConfirmModal.cancellationTermsConfirmed) {
+      setAppointmentConfirmModal({ ...appointmentConfirmModal, error: 'Csak akkor küldd el a visszaigazolást, ha a páciens elfogadta az időtartamot és a lemondási feltételeket.' });
+      return;
+    }
     confirmationSendingRef.current = true;
     try {
       const success = await handleAction(
@@ -341,7 +370,12 @@ function AdminWorkspace() {
         appointmentConfirmModal.appointment.id,
         'update_status',
         'processed',
-        { appointmentDateTime: appointmentConfirmModal.dateTime, appointmentClinicId: appointmentConfirmModal.clinicId, includeImagingNotice: appointmentConfirmModal.includeImagingNotice }
+        {
+          appointmentDateTime: appointmentConfirmModal.dateTime,
+          appointmentClinicId: appointmentConfirmModal.clinicId,
+          includeImagingNotice: appointmentConfirmModal.includeImagingNotice,
+          ...(needsCancellationTerms ? { appointmentDurationMinutes, cancellationTermsConfirmed: true } : {}),
+        }
       );
       if (success) setAppointmentConfirmModal(null);
     } finally {
@@ -717,6 +751,14 @@ function AdminWorkspace() {
                               <p className="font-black text-emerald-950 text-lg">{formatAppointmentDateTime(item.confirmed_appointment_local) || item.confirmed_appointment_local}</p>
                               {getAppointmentClinic(item.confirmed_clinic_id) && (
                                 <p className="mt-1 text-sm text-emerald-900">{getAppointmentClinic(item.confirmed_clinic_id)?.address}</p>
+                              )}
+                              {hasCancellationAcceptance(item) && item.cancellation_terms_confirmed_at && item.confirmed_duration_minutes && item.cancellation_fee_huf != null && (
+                                <div className="mt-2 border-t border-emerald-200 pt-2 text-sm text-emerald-950">
+                                  <p className="font-bold">Lefoglalt időtartam · {item.confirmed_duration_minutes} perc</p>
+                                  <p>Díjmentesen lemondható eddig: {cancellationDeadline(item.confirmed_appointment_local) || 'a kezdés előtt 24 órával'}</p>
+                                  <p>Későbbi lemondás vagy távolmaradás esetén a díj <strong>{item.cancellation_fee_huf.toLocaleString('hu-HU')} Ft</strong>. A rendszer nem számláz automatikusan.</p>
+                                  <p className="mt-1 text-xs">Az elfogadás rögzítése · {formatDate(item.cancellation_terms_confirmed_at)}</p>
+                                </div>
                               )}
                               {item.confirmation_email_sent_at && (
                                 <p className="text-emerald-700/70 text-xs mt-0.5">Visszaigazoló e-mail elküldve: {formatDate(item.confirmation_email_sent_at)}</p>

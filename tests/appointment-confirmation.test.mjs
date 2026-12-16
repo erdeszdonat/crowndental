@@ -1,3 +1,4 @@
+import * as policy from '../lib/cancellationPolicy.mjs';
 import { withCrownSignature } from '../lib/emailBrand.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,6 +59,7 @@ function environment({ role = 'admin', appointment = {}, readError = null, missi
   const json = (body, options) => Response.json(body, options);
   const clinics = load('lib/appointmentClinics.ts', { '@/lib/serverSecurity': { normalizeLocale } });
   const api = load('app/api/admin-action/route.ts', {
+    '@/lib/cancellationPolicy.mjs': policy,
     '@/lib/emailBrand.mjs': { withCrownSignature },
     testRole: role,
     'next/server': { NextResponse: { json } },
@@ -820,4 +822,79 @@ test('completed or hidden visits cannot trigger fresh status emails and active m
   const completed = environment({ appointment: { visit_completed_at: new Date().toISOString() } });
   assert.equal((await completed.submit({ action: 'hide' })).status, 200);
   assert.equal(completed.state.is_hidden, true);
+});
+
+const acceptedPolicy = {
+  cancellation_policy_version: policy.CANCELLATION_POLICY_VERSION,
+  cancellation_accepted_at: '2026-12-16T08:00:00Z',
+};
+
+test('a late cancellation or missed visit is priced by started half hours of reserved time', () => {
+  for (const [minutes, fee] of [[1,15000],[15,15000],[30,15000],[31,30000],[45,30000],[60,30000],[61,45000],[90,45000],[91,60000],[120,60000],[121,75000]]) {
+    assert.equal(policy.cancellationFeeHuf(minutes), fee);
+  }
+  for (const value of [0, -1, 0.1, null, NaN, Infinity, '60', 1441, undefined]) {
+    assert.equal(policy.cancellationFeeHuf(value), null);
+  }
+});
+
+test('confirmation of new terms requires minutes and staff confirmation of explicit agreement before email', async () => {
+  for (const [appointmentDurationMinutes, cancellationTermsConfirmed] of [[45,false],[45,'true'],[undefined,true],['120',true],[0,true],[1.5,true],[1441,true]]) {
+    const e = environment({ appointment: acceptedPolicy });
+    assert.equal((await e.submit({ appointmentDurationMinutes, cancellationTermsConfirmed })).status, 400);
+    assert.equal(e.emails.length + e.mutations.length, 0);
+  }
+});
+
+test('agreed duration, conditional fee, calendar and email match in every locale for ordinary and consultation visits', async () => {
+  for (const locale of ['hu','sk','de','en']) {
+    const keys = new Set();
+    for (const [minutes, fee, end] of [[45,30000,'151500'],[120,60000,'163000']]) {
+      const e = environment({ appointment: { ...acceptedPolicy, locale, treatment: minutes === 45 ? 'Konzultáció' : 'Műtéti fogeltávolítás' } });
+      const res = await e.submit({ appointmentDateTime: '2027-01-14T14:30', appointmentDurationMinutes: minutes, cancellationTermsConfirmed: true, cancellationFeeHuf: 123 });
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.cancellationFeeHuf, fee);
+      assert.equal(data.appointmentDurationMinutes, minutes);
+      assert.ok(Date.parse(data.cancellationTermsConfirmedAt));
+      assert.equal(e.state.confirmed_duration_minutes, minutes);
+      assert.equal(e.state.cancellation_fee_huf, fee);
+      assert.equal(e.state.cancellation_terms_confirmed_at, data.cancellationTermsConfirmedAt);
+      assert.equal(e.emails.length, 1);
+      const html = e.emails[0].payload.html;
+      assert.ok(html.includes(policy.cancellationCopy(locale).url));
+      assert.ok(html.includes(policy.cancellationCopy(locale).amount));
+      assert.ok(html.includes(minutes === 45 ? '30 000' : '60 000'));
+      assert.doesNotMatch(html, /mindenkori díjával|Beratungshonorars/);
+      const links = calendarLinks(html);
+      assert.equal(links.ics.searchParams.get('end'), '20270114T' + end);
+      assert.equal(links.google.searchParams.get('dates'), '20270114T143000/20270114T' + end);
+      keys.add(e.emails[0].idempotencyKey);
+    }
+    assert.equal(keys.size, 2);
+  }
+});
+
+test('legacy appointments cannot acquire the new fee from staff input or a later appointment date', async () => {
+  const e = environment();
+  const res = await e.submit({ appointmentDateTime: '2027-02-01T14:30', appointmentDurationMinutes: 45,
+    cancellationTermsConfirmed: true, cancellationPolicyVersion: policy.CANCELLATION_POLICY_VERSION });
+  assert.equal(res.status, 200);
+  assert.equal(e.state.cancellation_fee_huf, undefined);
+  assert.doesNotMatch(e.emails[0].payload.html, /15 000|30 000|aszf#idopont/);
+});
+
+test('the free cancellation deadline is 24 elapsed hours before the start, using Budapest local time', () => {
+  for (const [start, cutoff] of [
+    ['2027.01.01. 10:00', '2026.12.31. 10:00'],
+    ['2027.03.28. 10:00', '2027.03.27. 09:00'],
+    ['2027.10.31. 10:00', '2027.10.30. 11:00'],
+    ['2027.03.28. 02:30', null], ['invalid', null],
+  ]) {
+    assert.equal(policy.cancellationDeadline(start), cutoff);
+    if (cutoff) for (const locale of ['hu','sk','de','en']) {
+      const result = policy.cancellationNotice(locale, 45, start);
+      assert.ok(result.html.includes(cutoff) && result.text.includes(cutoff));
+    }
+  }
 });

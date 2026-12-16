@@ -39,7 +39,7 @@ function TermsHero() {
             A Crown Dental Praxis és Labor Fogászati Kft. szolgáltatásainak igénybevételére vonatkozó hivatalos szabályzat és garanciális feltételek.
           </p>
           <p className="mt-6 text-sm font-medium uppercase tracking-widest text-slate-400">
-            Hatályos: 2026. július 20-tól visszavonásig
+            Hatályos 2026. december 16-tól visszavonásig
           </p>
         </motion.div>
       </div>
@@ -47,20 +47,20 @@ function TermsHero() {
   );
 }
 
-function TermsContent() {
-  const [activeSection, setActiveSection] = useState('szolgaltato');
-
-  const sections = [
+const sections = [
     { id: 'szolgaltato', title: '1. A Szolgáltató adatai', icon: <Building2 className="w-4 h-4" /> },
     { id: 'altalanos', title: '2. Általános rendelkezések', icon: <FileSignature className="w-4 h-4" /> },
     { id: 'kezelesek', title: '3. Fogászati ellátás', icon: <Stethoscope className="w-4 h-4" /> },
     { id: 'dijazas', title: '4. Díjazás és fizetés', icon: <CreditCard className="w-4 h-4" /> },
     { id: 'ai-kalkulator', title: '5. AI Árajánlat Kalkulátor', icon: <BrainCircuit className="w-4 h-4" /> },
-    { id: 'idopont', title: '6. Időpontfoglalás', icon: <CalendarX className="w-4 h-4" /> },
+    { id: 'idopont', title: '6. Foglalás és lemondás', icon: <CalendarX className="w-4 h-4" /> },
     { id: 'garancia', title: '7. Garanciális feltételek', icon: <ShieldCheck className="w-4 h-4" /> },
     { id: 'felelosseg', title: '8. Felelősségkorlátozás', icon: <AlertTriangle className="w-4 h-4" /> },
     { id: 'panasz', title: '9. Panaszkezelés', icon: <Scale className="w-4 h-4" /> },
   ];
+
+function TermsContent() {
+  const [activeSection, setActiveSection] = useState('szolgaltato');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -180,8 +180,17 @@ function TermsContent() {
                 <ul>
                   <li>A weboldalon elküldött időpontkérés nem automatikusan visszaigazolt időpont. A foglalás akkor válik véglegessé, amikor a Szolgáltató a pontos dátumot és időpontot telefonon vagy e-mailben megerősíti.</li>
                   <li>A páciens köteles valós és elérhető kapcsolattartási adatokat megadni, valamint az időpontra pontosan, kezelésre alkalmas állapotban megjelenni.</li>
-                  <li>Akadályoztatás esetén az időpontot a lehető leghamarabb, lehetőleg legalább 24 órával korábban telefonon vagy e-mailben kell lemondani.</li>
-                  <li>A Szolgáltató szakmai vagy működési okból időpont-módosítást javasolhat; erről a pácienst a rendelkezésére álló elérhetőségen értesíti.</li>
+                </ul>
+                <h3>Lemondási határidő és rendelkezésre állási díj</h3>
+                <p>A visszaigazolt időpontot telefonon vagy az <a href="mailto:info@crowndental.hu">info@crowndental.hu</a> címen kell lemondani. A lemondás díjmentes, ha a páciens <strong>legalább 24 órával a kezdés előtt</strong> jelzi. A pontosan 24 órával korábbi lemondás is díjmentes.</p>
+                <div className="my-5 rounded-2xl border-l-4 border-sky-500 bg-sky-50 p-5">
+                  <p className="!m-0">Ha a páciens a kezdés előtt kevesebb mint 24 órával mondja le az időpontot, vagy nem jelenik meg, a rendelő a lefoglalt időtartam <strong>minden megkezdett félórája után 15 000 Ft</strong> rendelkezésre állási díjat számít fel.</p>
+                  <p>45 perces foglalásnál a díj <strong>30 000 Ft</strong>, kétórás foglalásnál <strong>60 000 Ft</strong>. Ugyanarra az időpontra a díjat csak egyszer számítjuk fel.</p>
+                </div>
+                <ul>
+                  <li>A szabály minden új, visszaigazolt időpontra vonatkozik, a konzultációkat is beleértve. A díj csak akkor számítható fel, ha a rendelő a visszaigazolás előtt külön tájékoztatta a pácienst a lefoglalt időtartamról, a lemondási feltételekről és a díj pontos összegéről, és a páciens ezeket kifejezetten elfogadta.</li>
+                  <li>A korábban visszaigazolt időpontokra a foglaláskor elfogadott feltételek érvényesek. Az időpontkérés önmagában díjmentes.</li>
+                  <li>A rendelő szakmai vagy működési okból kezdeményezheti az időpont módosítását vagy lemondását. Erről értesíti a pácienst, és ilyenkor nem számít fel díjat.</li>
                   <li>Ismételt, előzetes jelzés nélküli távolmaradás esetén a Szolgáltató a későbbi időpont biztosítását egyedi egyeztetéshez kötheti.</li>
                 </ul>
               </div>

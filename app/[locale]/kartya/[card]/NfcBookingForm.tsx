@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import CancellationPolicyAcceptance, { readCancellationAcceptance } from "@/components/CancellationPolicyAcceptance";
 import {
   getHygienist,
   getCardBookingClinic,
@@ -18,6 +19,7 @@ import { trackSiteEvent, rememberBookingSource } from "@/lib/siteAnalytics";
 import { ANALYTICS_READY_EVENT } from "@/lib/siteAnalytics";
 
 type Locale = keyof typeof nfcCopy;
+const subscribeToHydration = () => () => {};
 export default function NfcBookingForm({
   card,
   locale,
@@ -26,6 +28,8 @@ export default function NfcBookingForm({
   locale: Locale;
 }) {
   const copy = nfcCopy[locale];
+  // Prevent a native GET with contact details before consent validation is available.
+  const interactive = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const clinic = getCardBookingClinic(card);
   const [treatment, setTreatment] = useState<HygieneTreatmentId | "">("");
   const [person, setPerson] = useState<string>(card.hygienistId || "");
@@ -64,6 +68,8 @@ export default function NfcBookingForm({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current || done) return;
+    const cancellationPolicyVersion = readCancellationAcceptance(event.currentTarget);
+    if (!cancellationPolicyVersion) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -85,6 +91,7 @@ export default function NfcBookingForm({
           requestedHygienistId: person || null,
           hygieneTreatmentId: treatment,
           privacyAcknowledged: form.get("privacy") === "on",
+          cancellationPolicyVersion,
           treatment: treatment ? HYGIENE_TREATMENTS[treatment][locale] : "",
           idempotencyKey: key.current,
           analytics: bookingAnalyticsContext(),
@@ -152,7 +159,7 @@ export default function NfcBookingForm({
             }}
             className="mt-6 space-y-5"
           >
-            <fieldset disabled={busy} className="space-y-5 disabled:opacity-70">
+            <fieldset disabled={!interactive || busy} className="space-y-5 disabled:opacity-70">
               <div>
                 <label
                   htmlFor="nfc-treatment"
@@ -274,9 +281,11 @@ export default function NfcBookingForm({
                   </a>
                 </span>
               </label>
-              <p className="rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
-                {copy.notice}
-              </p>
+              <CancellationPolicyAcceptance
+                key={`${locale}-${treatment}-${person}`}
+                locale={locale}
+                onChange={() => setError("")}
+              />
               {error && (
                 <p role="alert" className="text-sm text-red-700">
                   {error}

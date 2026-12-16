@@ -1,3 +1,4 @@
+import * as policy from '../lib/cancellationPolicy.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -122,6 +123,7 @@ function fixture({ insertError, markerError } = {}) {
     };
   } };
   const api = load('app/api/book-appointment/route.ts', {
+    '@/lib/cancellationPolicy.mjs': policy,
     '@supabase/supabase-js': { createClient: () => db },
     '@/lib/analyticsServer': { captureAnalyticsSession: async (_, session) => { analytics.push(session); return null; } },
     '@/lib/addToAudience': { sendTransactionalEmail: async payload => { emails.push(payload); return { ok: true }; } },
@@ -145,7 +147,7 @@ function fixture({ insertError, markerError } = {}) {
     api.POST(new Request('https://example.invalid/api/book-appointment', {
       method: 'POST', body: JSON.stringify({
         name: 'Example', phone: '+36123456789', email: 'user@example.invalid', locale: 'hu',
-        treatment: 'Fogtömés', treatmentId: 'fogtomes', ...overrides,
+        treatment: 'Fogtömés', treatmentId: 'fogtomes', cancellationPolicyVersion: policy.CANCELLATION_POLICY_VERSION, ...overrides,
       }),
     })) };
 }
@@ -223,5 +225,27 @@ test('bad callback codes, partial or tampered estimates and treatment mismatches
     assert.equal((await e.send(input)).status, 400);
     assert.deepEqual(e.released, ['test-only']);
     assert.deepEqual([...e.rows, ...e.emails, ...e.marketing, ...e.analytics, ...e.logs], []);
+  }
+});
+
+test('only an explicit current cancellation policy acceptance gets recorded, separately from marketing', async () => {
+  for (const cancellationPolicyVersion of [null, undefined, true, 'old', 1]) {
+    const e = fixture();
+    const res = await e.send({ cancellationPolicyVersion, marketingConsent: true, reviewOptIn: true });
+    assert.equal(res.status, 400);
+    assert.equal(e.rows.length + e.emails.length + e.marketing.length, 0);
+  }
+  for (const locale of locales) {
+    const e = fixture();
+    const res = await e.send({ locale, cancellation_accepted_at: '2000-01-01', cancellation_fee_huf: 1 });
+    assert.equal(res.status, 200);
+    const [row] = e.rows;
+    assert.ok(policy.hasCancellationAcceptance(row));
+    assert.ok(Math.abs(Date.parse(row.cancellation_accepted_at) - Date.now()) < 60000);
+    assert.equal(row.cancellation_fee_huf, undefined);
+    assert.equal(row.confirmed_duration_minutes, undefined);
+    assert.ok(e.emails[0].html.includes(policy.cancellationCopy(locale).request));
+    assert.ok(e.emails[0].html.includes(policy.cancellationCopy(locale).url));
+    assert.equal(e.marketing.length, 0);
   }
 });
