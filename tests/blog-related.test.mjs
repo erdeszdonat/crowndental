@@ -164,3 +164,20 @@ test('legacy corrections are scoped to affected posts and preserve existing form
     seoDescription: 'Precizitás és minőség Esztergomban és Budapesten.',
   }).seoDescription, /Budapesten/);
 });
+
+test('Slovak implant prices follow the public fees and never shadow a newer CMS revision', () => {
+  const { slovakImplantGuide, implantGuideSlug } = load('./slovakImplantGuide');
+  const categories = JSON.parse(read('messages/sk.json')).treatments.priceCategories;
+  const post = { language: 'sk', slug: implantGuideSlug, _updatedAt: '2026-09-12T16:51:10Z', content: [] };
+  const rendered = slovakImplantGuide(post, categories);
+  const text = rendered.content.flatMap(block => block.children.map(span => span.text)).join('');
+  for (const price of ['180 000 Ft', '240 000 Ft', '15 000–30 000 Ft']) assert.ok(text.includes(price));
+  assert.match(text, /Nadstavba a korunka sa účtujú osobitne/);
+  const card = slovakImplantGuide({ ...post, content: undefined }, categories);
+  assert.equal(card.title, rendered.title);
+  assert.equal(card._updatedAt, rendered._updatedAt);
+  assert.equal(card.content, undefined);
+  const next = { ...post, _updatedAt: '2026-12-17T00:00:00Z' };
+  assert.equal(slovakImplantGuide(next, categories), next);
+  assert.doesNotMatch(JSON.stringify(slovakImplantGuide(post, [])), /000 Ft|undefined/);
+});
