@@ -162,9 +162,9 @@
       "featuresTitle": "Čo ponúka naše vlastné laboratórium?",
       "features": [
         "Digitálny dizajn a výroba CAD/CAM",
-        "Korunky, mosty, protézy do 3 dní",
-        "Okamžité opravy a úpravy priamo na mieste",
-        "Žiadne sprostredkovateľské prirážky – šetríte priamo",
+        "Termíny zhotovenia a skúšok podľa liečebného plánu",
+        "Kontrola nasadenia náhrady a dohoda o potrebných úpravách",
+        "Priama spolupráca zubného lekára so zubným technikom",
         "Prémiové materiály: zirkón, porcelán, PEEK"
       ],
       "learnMore": "Viac o digitálnom návrhu v laboratóriu"
@@ -200,40 +200,74 @@
     },
     "faq": {
       "label": "Vedomostná báza",
-      "title": "Často kladené otázky",
-      "subtitle": "Všetko, čo potrebujete vedieť o našich ošetreniach a ambulancii.",
+      "title": "Prvá návšteva a zubné náhrady",
+      "subtitle": "Čo je dobré vedieť pred návštevou jednej z našich dvoch ambulancií v Ostrihome?",
       "items": [
         {
-          "question": "Prečo sú zubné náhrady v Crown Dental lacnejšie?",
-          "answer": "Naša najväčšia výhoda je **vlastné špičkové zubné laboratórium**. Keďže neplatíme externému laboratóriu, nie sú žiadne sprostredkovateľské poplatky — pacientom ušetríme značné sumy bez toho, aby sme museli pristúpiť na kompromis v kvalite materiálov (napr. zirkón)."
+          "question": "Hľadám zubára v Ostrihome. Ako prebieha prvá návšteva?",
+          "answer": "V Crown Dental sa najskôr porozprávame o tom, čo vás trápi. Zubný lekár vám vyšetrí zuby a ďasná, vysvetlí možnosti ošetrenia, ich poradie a predpokladané náklady. Ak máte z ošetrenia obavy, už pri objednávaní môžete požiadať o vysvetlenie každého kroku vopred.",
+          "path": "/kezelesek/allapotfelmeres",
+          "link": "Priebeh a cena vstupného vyšetrenia"
         },
         {
-          "question": "Bude ošetrenie bolieť?",
-          "answer": "Bezbolestnosť u nás nie je len reklamný slogan, ale základný princíp. Používame najmodernejšie anestézne techniky a ultra-tenké ihly. Naši lekári dbajú na to, aby ste sa počas každého zákroku cítili úplne uvoľnene a pohodlne."
+          "question": "Kam mám ísť v Ostrihome na zubné RTG alebo 3D CBCT?",
+          "answer": "Zubné RTG a CBCT snímky zhotovujeme v ambulancii Crown Dental Belváros na adrese Petőfi Sándor utca 11, 2500 Esztergom (Ostrihom). Počas otváracích hodín môžete prísť aj bez objednania. Ak vás posiela váš zubný lekár, prineste si jeho žiadanku s označením oblasti snímkovania.",
+          "path": "/diagnosztika",
+          "link": "Druhy snímok, ceny a kontakt"
         },
         {
-          "question": "Ako dlho trvá výroba zubnej korunky alebo mosta?",
-          "answer": "Kým v iných ambulanciách môžete čakať na korunky týždne, vďaka nášmu vlastnému laboratóriu je zirkónová alebo keramokovová korunka hotová **do 3–5 pracovných dní** — od otisku po definitívne nasadenie patríme k najrýchlejším."
+          "question": "Kde môžem zaparkovať bezplatne v blízkosti ambulancie?",
+          "answer": "Crown Dental Prímás Sziget na adrese Helischer József út 6 v Ostrihome má vlastné bezplatné parkovisko. Obe ambulancie majú bezbariérový vstup aj toaletu. Na ulici Petőfi je parkovanie spoplatnené. Ak potrebujete parkovať blízko vchodu, povedzte nám to pri objednávaní.",
+          "path": "/primas-sziget",
+          "link": "Ako sa dostať do ambulancie Prímás Sziget"
         },
         {
-          "question": "Aké implantáty používate?",
-          "answer": "Pracujeme s implantačnými systémami Alpha Bio a DIO. Vhodný systém, očakávaný výsledok a prípadné záručné podmienky závisia od individuálneho vyšetrenia, liečebného plánu a písomných záručných pravidiel."
+          "question": "Kde sa vyrábajú korunky, mostíky a snímateľné náhrady?",
+          "answer": "Crown Dental má vlastné zubnotechnické laboratórium v budove ambulancie na ulici Petőfi v Ostrihome. Zubári z oboch ambulancií priamo s technikmi riešia tvar, odtieň a dosadnutie náhrady. Počet skúšok a termín odovzdania závisia od typu náhrady.",
+          "path": "/kezelesek/fogtechnikai-megoldasok",
+          "link": "Naše zubnotechnické laboratórium"
         },
         {
-          "question": "Kedy je vhodné navštíviť ortodontistu?",
-          "answer": "Pre deti sa odporúča prvá konzultácia vo veku 7–8 rokov, ale **nikdy nie je neskoro ani v dospelosti!** Dnes existujú vysoko estetické (dokonca neviditeľné) riešenia, ktorými možno dosiahnuť dokonalý, zdravý úsmev v každom veku."
+          "question": "Moja protéza sa kýve. Potrebujem novú?",
+          "answer": "Prineste si pôvodnú náhradu na vyšetrenie. Lekár skontroluje, ako sedí, a vysvetlí, či prichádza do úvahy úprava, podloženie alebo oprava. Ak potrebujete novú náhradu, môžete sa poradiť o snímateľnej protéze aj o náhrade na implantátoch.",
+          "path": "/kezelesek/fogsor",
+          "link": "Možnosti zubných náhrad a opráv"
         },
         {
-          "question": "Prijímate karty zdravotných poisťovní (EP)?",
-          "answer": "Samozrejme! Pred ošetrením prosím informujte našich kolegov, ak si prajete faktúru na kartu zdravotnej poisťovne."
+          "question": "Čo zahŕňa cena náhrady na implantátoch?",
+          "answer": "Zavedenie implantátu a zhotovenie korunky, mostíka alebo protézy sú samostatné položky. V Crown Dental pracujeme so systémami Alpha Bio a DIO. V individuálnom pláne uvedieme počet implantátov, spôsob upevnenia a prípadné ďalšie zákroky.",
+          "path": "/kezelesek/implantatum",
+          "link": "Implantáty a liečebný plán"
         },
         {
-          "question": "Ako funguje AI Analyzátor cenovej ponuky?",
-          "answer": "Ak už máte cenovú ponuku z inej ambulancie (na papieri alebo ako PDF), jednoducho ju odfotografujte a nahrajte do kalkulátora na našej domovskej stránke. Náš systém ju okamžite porovná s našimi cenami a ukáže, koľko ušetríte za rovnaké ošetrenia."
+          "question": "Je víkendové ošetrenie v Ostrihome bezplatné?",
+          "answer": "Víkendové ordinačné hodiny súkromných ambulancií neznamenajú automaticky nárok na bezplatné ošetrenie. Zubná pohotovosť sídli na adrese Petőfi Sándor utca 11. Podmienky a čas ošetrenia závisia aj od bydliska. Pred cestou si overte informácie mesta a zavolajte do ambulancie Belváros.",
+          "path": "https://www.esztergom.hu/intezmenyek/egeszsegugy/orvosiugyelet",
+          "link": "Oficiálne informácie mesta o pohotovosti v maďarčine"
         },
         {
-          "question": "Ako môžem požiadať o termín?",
-          "answer": "Zavolajte do ambulancie Prímás Sziget na +36 70 604 2500 alebo na Petőfiho ulicu na +36 30 589 2468. Po odoslaní online žiadosti vám zavoláme a dohodneme si čas aj miesto návštevy."
+          "question": "Prichádzam zo Štúrova. Môžem sa objednať po slovensky?",
+          "answer": "Áno, v Crown Dental v Ostrihome môžete požiadať o termín po slovensky. Do žiadosti uveďte, ak potrebujete komunikáciu v slovenčine aj počas ošetrenia. Pri spätnom telefonáte si podľa typu zákroku dohodneme termín a konkrétnu ambulanciu. Riaďte sa adresou v potvrdení.",
+          "path": "/idopont",
+          "link": "Požiadať o termín"
+        },
+        {
+          "question": "Ponúkate ortodonciu pre deti aj dospelých?",
+          "answer": "Áno. Na konzultácii vysvetlíme možnosti liečby podľa postavenia zubov a zhryzu.",
+          "path": "/kezelesek/fogszabalyozas",
+          "link": "Ortodontická liečba"
+        },
+        {
+          "question": "Môžem požiadať o faktúru pre maďarský zdravotný fond?",
+          "answer": "Áno, pred ošetrením oznámte na recepcii názov fondu a členské údaje. Podmienky úhrady zo slovenskej poisťovne si overte priamo u svojej poisťovne.",
+          "path": "/kapcsolat",
+          "link": "Kontakt na recepciu"
+        },
+        {
+          "question": "Na čo slúži porovnanie cenových ponúk?",
+          "answer": "Rozpoznané položky z existujúcej ponuky môžete porovnať s naším verejným cenníkom. Konečnú ponuku pre vás pripravíme po vyšetrení.",
+          "path": "#arajanlat-elemzo",
+          "link": "Porovnať ponuku"
         }
       ]
     }
@@ -599,14 +633,14 @@
       "heroBadge": "Komplexná diagnostika",
       "heroTitle": "Všeobecná stomatológia a vstupné vyšetrenie",
       "heroDesc": "Preberieme vaše ťažkosti, vyšetríme zuby aj existujúce výplne a pripravíme písomný liečebný plán s navrhovaným postupom a cenami.",
-      "heroPriceLabel": "Konzultácia",
-      "heroPriceValue": "Špecialistická",
+      "heroPriceLabel": "Vstupné vyšetrenie a liečebný plán",
+      "heroPriceValue": "10 000 Ft",
       "problemTitle": "Problém: Skryté zubné ťažkosti",
       "problemDesc": "Mnohé zubné problémy – kazivosť, zápal ďasien, úbytok kosti – sa rozvíjajú roky bez príznakov. Keď sa objaví bolesť, liečba je už zložitejšia a drahšia.",
       "solutionTitle": "Riešenie: Komplexné vstupné vyšetrenie",
-      "solutionDesc": "Moderným panoramatickým röntgenom, teleröntgenom a 3D CT odhalíme aj tie najmenšie zmeny. Dôkladné vyšetrenie umožňuje včasnú intervenciu.",
-      "includedBadge": "Čo je zahrnuté?",
-      "includedTitle": "Úplný diagnostický balík",
+      "solutionDesc": "Zubný lekár vyšetrí zuby a ďasná, prezrie si predchádzajúce nálezy a vysvetlí vám, či je potrebná nová snímka.",
+      "includedBadge": "Prvá návšteva",
+      "includedTitle": "Vyšetrenie a snímky podľa potreby",
       "items": [
         { "title": "Vizuálne vyšetrenie", "desc": "Zubný lekár dôkladne vyšetrí vaše zuby, ďasná a každú časť ústnej dutiny." },
         { "title": "Panoramatický röntgen", "desc": "Na jednom snímku vidíme všetky zuby, korienky a stav čeľustnej kosti." },
@@ -619,7 +653,7 @@
       "benefitsTitle": "Vaše zdravie je na prvom mieste",
       "benefitItems": [
         { "title": "Prevencia je kľúčová", "desc": "Včasná detekcia je nákladovo a časovo efektívnejšia ako neskoršia komplexná liečba." },
-        { "title": "Rýchle a bezbolestné", "desc": "Vyšetrenie trvá len 30–45 minút." },
+        { "title": "Dĺžka vyšetrenia", "desc": "Vstupné vyšetrenie zvyčajne trvá 30 až 45 minút." },
         { "title": "Špecialistická konzultácia", "desc": "Podrobné špecialistické vyšetrenie, kde dostanete odpoveď na všetky otázky." },
         { "title": "Moderná technológia", "desc": "Panoramatický röntgen, teleröntgen, 3D CT a intraorálna kamera pre presnú diagnózu." },
         { "title": "Transparentné ceny", "desc": "Všetky náklady sú vopred oznámené v liečebnom pláne – žiadne skryté poplatky." },
@@ -627,19 +661,19 @@
       ],
       "processTitle": "Ako prebieha vstupné vyšetrenie",
       "processSteps": [
-        { "title": "Rezervácia termínu", "desc": "Rezervujte si termín online alebo telefonicky v našej ordinácii v Budapešti alebo Ostrihome.", "time": "2 min" },
-        { "title": "Vyšetrenie a röntgen", "desc": "Panoramatický röntgen, podľa potreby teleröntgen a podrobné vizuálne vyšetrenie zubov, ďasien a čeľuste.", "time": "30–45 min" },
+        { "title": "Žiadosť o termín", "desc": "O termín môžete požiadať online alebo telefonicky. Podľa typu ošetrenia s vami dohodneme termín aj konkrétnu ambulanciu v Ostrihome.", "time": "2 min" },
+        { "title": "Vyšetrenie", "desc": "Vyšetríme zuby a ďasná. V prípade potreby odporučíme röntgenovú snímku.", "time": "30–45 min" },
         { "title": "Preberanie diagnózy", "desc": "Lekár vysvetlí nálezy a prediskutuje s vami možnosti.", "time": "15 min" },
         { "title": "Liečebný plán", "desc": "Vypracujeme personalizovaný liečebný plán s podrobnými cenami a harmonogramom.", "time": "1–2 dni" }
       ],
       "ctaTitle": "Zistite, v akom stave sú vaše zuby!",
-      "ctaDesc": "Rezervujte si termín na špecialistickú konzultáciu v Budapešti alebo Ostrihome!",
+      "ctaDesc": "Požiadajte o termín vstupného vyšetrenia v Ostrihome. Ak máte staršie nálezy, prineste ich so sebou.",
       "faqs": [
-        { "q": "Koľko stojí vstupné vyšetrenie?", "a": "Panoramatický röntgen stojí 8 000 Ft, teleröntgen 10 000 Ft a 3D CT snímka 20 000 Ft. K dispozícii je aj odborná konzultácia." },
+        { "q": "Koľko stojí vstupné zubné vyšetrenie v Ostrihome?", "a": "Vstupné vyšetrenie s písomným liečebným plánom stojí v Crown Dental 10 000 Ft. Potrebné snímky sa účtujú osobitne. Panoramatický RTG stojí 8 000 Ft, bočná kefalometrická snímka 10 000 Ft a 3D CBCT 20 000 Ft." },
         { "q": "Je potrebná nejaká príprava?", "a": "Žiadna príprava nie je potrebná. Ak máte predchádzajúce röntgenové snímky, prineste ich so sebou." },
         { "q": "Ako dlho trvá vyšetrenie?", "a": "Komplexné vstupné vyšetrenie trvá 30–45 minút." },
-        { "q": "Čo ak sa bojím zubára?", "a": "Náš tím je trpezlivý a empatický – každý krok vopred vysvetlíme." },
-        { "q": "Dostanem písomnú dokumentáciu?", "a": "Áno, vypracujeme podrobnú písomnú diagnózu a liečebný plán." }
+        { "q": "Čo mám robiť, ak sa bojím zubára?", "a": "Už pri žiadosti o termín nám môžete povedať, čoho sa obávate alebo čo vám bolo pri minulom ošetrení nepríjemné. Pred vyšetrením vám zubný lekár vysvetlí jednotlivé kroky a odpovie na vaše otázky." },
+        { "q": "Ako zistím, do ktorej ambulancie mám prísť?", "a": "Odoslaním formulára požiadate o termín. Presné miesto a čas s vami dohodneme telefonicky podľa typu ošetrenia. Zubný RTG a CBCT robíme v ambulancii Crown Dental Belváros na adrese Petőfi Sándor utca 11, 2500 Esztergom (Ostrihom)." }
       ],
       "metaDescription": "Preberieme vaše ťažkosti, vyšetríme zuby aj existujúce výplne a pripravíme písomný liečebný plán s navrhovaným postupom a cenami."
     },
@@ -666,13 +700,13 @@
         { "title": "Transparentné ceny", "desc": "Žiadne skryté náklady. Cena dohodnutá pri konzultácii sa do konca liečby nemení." },
         { "title": "Lokálna anestézia", "desc": "Anestézia znižuje bolesť pri zákroku; tlak alebo prechodná citlivosť sa môžu objaviť." },
         { "title": "Prémiové materiály", "desc": "Pracujeme s kvalitnými implantátmi Alpha Bio a DIO." },
-        { "title": "30 rokov skúseností", "desc": "Tisíce úspešných implantácií za nami. Vaša bezpečnosť je pre nás prioritou." }
+        { "title": "CBCT v Ostrihome", "desc": "Ak je na plánovanie potrebná 3D snímka, zhotovíme ju v ambulancii Crown Dental Belváros na adrese Petőfi Sándor utca 11." }
       ],
       "processBadge": "Krok za krokom",
       "processTitle": "Ako prebieha implantácia?",
       "processSteps": [
         { "title": "Konzultácia", "desc": "Röntgen, 3D CT, podrobné vyšetrenie a príprava presnej cenovej ponuky.", "time": "30–45 min" },
-        { "title": "Implantácia", "desc": "V lokálnej anestéze zavedieme titánovú skrutku. Bezbolestný postup.", "time": "30–60 min" },
+        { "title": "Implantácia", "desc": "Implantát zavádzame v lokálnej anestézii.", "time": "30–60 min" },
         { "title": "Hojenie", "desc": "Implantát splynie s kosťou a vytvorí stabilný základ pre náhradu.", "time": "3–6 mesiacov" },
         { "title": "Zhotovenie korunky", "desc": "Vlastné laboratórium zhotoví korunku s digitálnou presnosťou.", "time": "3–5 dní" },
         { "title": "Odovzdanie", "desc": "Upevníme definitívnu korunku. Môžete ju používať ako váš pôvodný zub!", "time": "30 min" }
@@ -681,7 +715,7 @@
         { "q": "Koľko stojí implantát?", "a": "Zavedenie jedného implantátu Alpha Bio stojí 180 000 Ft a DIO 240 000 Ft. Na nadstavbu vám po vyšetrení pripravíme individuálnu cenovú ponuku. Korunka stojí rovnako na implantáte ako na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus." },
         { "q": "Bolí zavedenie?", "a": "Používame lokálnu anestéziu na minimalizáciu bolesti počas zákroku. Tlak a prechodné ťažkosti po zákroku sa môžu objaviť." },
         { "q": "Ako dlho trvá hojenie?", "a": "Oseointegrácia zvyčajne trvá 3–6 mesiacov." },
-        { "q": "Prečo je Crown Dental lacnejší?", "a": "Pretože naše laboratórium je priamo v ordinácii, neplatíte sprostredkovateľské poplatky – táto úspora sa prenáša na vás." }
+        { "q": "Ako porovnať cenové ponuky na zubnú náhradu na implantátoch?", "a": "Porovnajte ponuky na rovnaký počet implantátov a rovnaký typ náhrady. Overte si, či okrem zavedenia implantátov zahŕňajú aj nadstavby, korunku alebo protézu a potrebné doplnkové zákroky. V Crown Dental dostanete po vyšetrení písomný liečebný plán a cenovú ponuku." }
       ]
     },
     "fogsor": {
@@ -692,8 +726,8 @@
       "heroPriceValue": "od 110 000 Ft",
       "problemTitle": "Problém: Čiastočná alebo úplná strata zubov",
       "problemDesc": "Výrazná strata zubov nie je len estetickou otázkou. Sťažuje žuvanie, deformuje rysy tváre a znižuje sebavedomie. Zle priliehajúce zubné náhrady dráždia ďasná a spôsobujú nepohodlie.",
-      "solutionTitle": "Riešenie: Prémiové zubné náhrady",
-      "solutionDesc": "V našom vlastnom laboratóriu vyrábame snímateľné, kovové alebo na implantátoch fixované zubné náhrady pomocou špičkových technológií. Vraciame slobodu žuvania a estetický úsmev.",
+      "solutionTitle": "Aká zubná náhrada prichádza do úvahy?",
+      "solutionDesc": "Vo vlastnom zubnotechnickom laboratóriu Crown Dental v Ostrihome zhotovujeme celkové aj čiastočné snímateľné náhrady. Pri vyšetrení zistíme, o čo sa môže náhrada opierať, a preberieme aj možnosť upevnenia na implantátoch.",
       "servicesBadge": "Možnosti",
       "servicesTitle": "Naše protetické riešenia",
       "services": [
@@ -704,10 +738,10 @@
       ],
       "benefitsTitle": "Tajomstvo pohodlnej protézy",
       "benefitItems": [
-        { "title": "Vlastné laboratórium, rýchle opravy", "desc": "Keďže laboratórium je priamo u nás, zlomenia a opravy možno riešiť okamžite." },
-        { "title": "Dokonalé priliehanie", "desc": "Okamžitá konzultácia lekára a technika zaručuje, že protéza nebude dráždiť ďasná." },
+        { "title": "Vlastné zubnotechnické laboratórium", "desc": "Zubný lekár sa priamo so zubným technikom dohodne na oprave a predpokladanom termíne dokončenia." },
+        { "title": "Kontrola priliehania", "desc": "Pri skúškach kontrolujeme zhryz a priliehanie náhrady. Povedzte nám, ak vás niekde tlačí." },
         { "title": "Prirodzený vzhľad", "desc": "Používame prémiové, vrstvené umelé zuby, ktoré sú na nerozoznanie od skutočných." },
-        { "title": "Fixné riešenia", "desc": "Unavili vás snímateľné protézy? Naše implantátové riešenia vám vyčarujú stabilné, fixné zuby." }
+        { "title": "Upevnenie na implantátoch", "desc": "Po vyšetrení s vami preberieme, či by implantáty mohli zlepšiť stabilitu náhrady." }
       ],
       "processSteps": [
         { "title": "Konzultácia", "desc": "Špecialistické posúdenie a podrobná diskusia o možnostiach a očakávaniach.", "time": "30 min" },
@@ -719,11 +753,11 @@
       "ctaTitle": "Rezervujte si termín ešte dnes!",
       "ctaDesc": "Príďte na špecialistickú konzultáciu a spoločne nájdeme správne protetické riešenie!",
       "faqs": [
-        { "q": "Ako sa vypočíta cena protézy na implantátoch?", "a": "K cene protézy za jednu čeľusť pripočítame cenu potrebných implantátov. Na nadstavby vám po vyšetrení pripravíme samostatnú cenovú ponuku." },
-        { "q": "Môže snímateľná protéza vypadnúť počas reči alebo jedenia?", "a": "Prémiové protézy presne priliehajú vďaka sacím efektom. Ak je objem kosti nedostatočný, odporúčame protézu fixovanú na implantátoch." },
-        { "q": "Ako dlho trvá zhotovenie celej protézy?", "a": "Keďže máme vlastné laboratórium, protéza vrátane skúšok je zvyčajne hotová za 1–2 týždne." },
-        { "q": "Čo mám robiť, ak mi stará protéza povolila?", "a": "Naše laboratórium rýchlo vykoná podloženie, aby znovu presne a pevne priliehala." },
-        { "q": "Bude protéza vyzerať prirodzene?", "a": "Áno! V laboratóriu pracujeme s prémiovými, životnými zubmi, prispôsobenými vašim rysm tváre farbou aj tvarom." }
+        { "q": "Protéza sa mi kýve. Stačí oprava alebo podloženie, alebo potrebujem novú?", "a": "Na vyšetrenie prineste pôvodnú protézu. Prasklinu možno niekedy opraviť a pri zmenenom priliehaní môže pomôcť podloženie. Ak sú umelé zuby výrazne opotrebované, môže byť vhodná nová protéza. Zubný lekár skontroluje aj zhryz." },
+        { "q": "Ako porovnať dve cenové ponuky na snímateľnú náhradu?", "a": "Skontrolujte, či ponuka platí pre jednu alebo obe čeľuste, z akého materiálu bude náhrada a ako bude upevnená. Opýtajte sa na počet skúšok, následné úpravy a miesto prípadnej opravy." },
+        { "q": "Koľkokrát budem musieť prísť zo Štúrova do Ostrihomu na novú protézu?", "a": "Po vyšetrení a zhotovení odtlačkov nasleduje niekoľko krátkych skúšok, odovzdanie náhrady a kontrola. Zhotovenie celkovej snímateľnej náhrady zvyčajne trvá 1 až 2 týždne. Presný rozpis návštev dohodneme po vyšetrení." },
+        { "q": "Ako sa vypočíta cena protézy na implantátoch?", "a": "Cena náhrady sa počíta za každú čeľusť a zavedenie implantátov za každý kus. Na nadstavby pripravíme individuálnu ponuku po vyšetrení. Celkovú cenu aj potrebný počet implantátov nájdete v liečebnom pláne." },
+        { "q": "Ako sa vyberá farba a tvar umelých zubov?", "a": "Farbu a tvar zubov prispôsobíme črtám vašej tváre a zostávajúcim zubom. Pri skúške si ešte pred dokončením náhrady môžete pozrieť, ako bude vyzerať váš úsmev." }
       ],
       "metaDescription": "Kompozitná protéza stojí 110 000 Ft a protéza s kovovou platničkou 200 000 Ft za jednu čeľusť. Ako počítame cenu protézy na implantátoch v Ostrihome?"
     },
@@ -888,7 +922,7 @@
         { "title": "Starostlivosť po ošetrení", "desc": "Rady na udržanie výsledku.", "time": "Priebežne" }
       ],
       "ctaTitle": "Ste pripravení na žiarivý úsmev?",
-      "ctaDesc": "Rezervujte si špecialistickú estetickú konzultáciu v Budapešti alebo Ostrihome!",
+      "ctaDesc": "Požiadajte o termín estetickej konzultácie v Ostrihome.",
       "faqs": [
         { "q": "Ako dlho trvá účinok bielenia?", "a": "Výsledky profesionálneho bielenia trvajú 1–3 roky v závislosti od životného štýlu." },
         { "q": "Je bielenie bolestivé?", "a": "Moderné techniky sú spravidla bezbolestné. Môže sa vyskytnúť prechodná citlivosť." },
@@ -917,7 +951,7 @@
       ],
       "benefitsTitle": "Bezpečná extrakcia zuba",
       "benefitItems": [
-        { "title": "Lokálna anestéza", "desc": "Lokálna anestéza je určená na zníženie bolesti počas zákroku; vnímanie sa môže individuálne líšiť." },
+        { "title": "Lokálna anestézia", "desc": "Na zmiernenie bolesti používame lokálnu anestéziu. Ak pociťujete nepríjemné pocity, povedzte to zubnému lekárovi." },
         { "title": "Krátky čas ošetrenia", "desc": "Skúsenosti našich lekárov znamenajú, že odstránenie je rýchle a záťaž pre pacienta minimálna." },
         { "title": "Šetrná technika", "desc": "Starostlivo chránime kosti a mäkké tkanivá, aby budúca implantácia prebehla hladko." },
         { "title": "Presná diagnostika", "desc": "Pred extrakciou sa vždy robí digitálny röntgen na zmapovanie polohy koreňov." }
@@ -930,9 +964,10 @@
         { "title": "Ošetrenie rany a následná starostlivosť", "desc": "Čistenie rany, šitie v prípade potreby a podrobné pokyny pre domácu starostlivosť.", "time": "5 min" }
       ],
       "ctaTitle": "Ukončite bolesť zubov!",
-      "ctaDesc": "Naši skúsení lekári vám rýchlo a bezbolestne pomôžu. Rezervujte si termín ešte dnes!",
+      "ctaDesc": "Požiadajte o termín vyšetrenia. Pred extrakciou vám zubný lekár vysvetlí navrhovaný postup a predpokladanú cenu.",
       "faqs": [
-        { "q": "Bude extrakcia bolieť?", "a": "Počas zákroku garantovane neucítite bolesť vďaka lokálnej anestéze. Môžete pocítiť len mierny tlak alebo napätie." },
+        { "q": "Koľko stojí jednoduchá extrakcia zuba a vybratie zuba múdrosti?", "a": "V Crown Dental stojí jednoduchá extrakcia 35 000 Ft za zub. Vybratie zuba múdrosti bez operácie stojí 55 000 Ft za zub. Ak je potrebný chirurgický zákrok, po vyšetrení pripravíme individuálnu cenovú ponuku." },
+        { "q": "Bolí vybratie zuba?", "a": "Používame lokálnu anestéziu. Môžete cítiť tlak alebo napätie. Ak pocítite bolesť, povedzte to zubnému lekárovi." },
         { "q": "Čo môžem jesť a piť po extrakcii?", "a": "Odporúča sa vyhýbať mliečnym výrobkom, jedlám s malými semienkami a horúcim alebo korenistým jedlám." },
         { "q": "Kedy si môžem znovu čistiť zuby?", "a": "Zuby si môžete a mali by ste si čistiť už v ten istý večer, ale vyhnite sa miestu extrakcie, aby sa nenarušila krvná zrazenina." },
         { "q": "Kedy môže implantát nahradiť vytrhaný zub?", "a": "Ak to miera zápalu dovoľuje, implantát môže byť niekedy zavedený okamžite. Inak treba počkať na regeneráciu kosti, zvyčajne 3–4 mesiace." }
@@ -984,45 +1019,45 @@
     "fogtechnikai-megoldasok": {
       "planTitle": "Ako korunka zapadá medzi ostatné zuby?",
       "planIntro": "Na digitálnom modeli horného zubného oblúka sme zvýraznili navrhovanú korunku stoličky. Pri pohľade zhora si všimnite ryhy na žuvacej ploche. Zboku môžete porovnať výšku korunky so susednými zubami.",
-      "heroBadge": "Motor za úsmevmi",
+      "heroBadge": "Vlastné zubnotechnické laboratórium",
       "heroTitle": "Zubné laboratórium a oprava protéz",
       "heroDesc": "Korunky, mostíky, snímateľné náhrady a opravy protéz vo vlastnom zubnom laboratóriu v Ostrihome. Informujte sa o cene a termíne opravy.",
-      "heroPriceLabel": "Oprava protézy",
-      "heroPriceValue": "Za 1 deň",
+      "heroPriceLabel": "Jednoduchá oprava protézy",
+      "heroPriceValue": "Aj v ten deň",
       "teamBadge": "30 rokov odbornosti",
-      "teamTitle": "Skúsenosti, ktoré sa nedajú urýchliť.",
-      "teamText1": "Zubnotechnické laboratórium Crown Dental nevzniklo včera. Od roku 1994 nepretržite fungujeme, rozvíjame sa a integrujeme najnovšie technológie.",
-      "teamText2": "Naša najväčšia hrdosť je náš tím: niektorí naši zubotechnickí kolegovia pracujú s nami takmer od prvého dňa – takmer tri desaťročia.",
+      "teamTitle": "Zubný lekár a zubný technik v jednom tíme",
+      "teamText1": "Vlastné zubnotechnické laboratórium Crown Dental v Ostrihome funguje od roku 1994. Zhotovujeme v ňom korunky, mostíky aj snímateľné zubné náhrady.",
+      "teamText2": "Pri skúške v ambulancii zubný lekár skontroluje zhryz a priliehanie náhrady. Potrebné úpravy preberie priamo so zubným technikom.",
       "teamFoundingLabel": "Rok založenia",
       "teamProsthesesLabel": "Zhotovených náhrad",
-      "teamWhyTitle": "Prečo je vlastné laboratórium obrovskou výhodou pre pacientov?",
+      "teamWhyTitle": "Aké výhody má vlastné laboratórium pre pacienta?",
       "teamBenefits": [
         { "title": "Blesková rýchlosť", "desc": "Žiadne zasielanie, žiadna preprava medzi laboratóriom a ordináciou trvajúca dni." },
         { "title": "Priama komunikácia lekár–technik", "desc": "Lekár môže okamžite ukázať technikovi individuálne požiadavky pacienta." },
         { "title": "Osobný výber farby zuba", "desc": "Pri zložitejších prípadoch technik osobne navštívi ordináciu pre dokonalé namixovanie farby." }
       ],
-      "problemTitle": "Problém: Zlomená protéza, dlhé čakanie",
-      "problemDesc": "Keď sa snímateľná protéza zlomí, pacient potrebuje okamžitú pomoc. Väčšina ordinácií posiela práce do externých laboratórií, čo môže trvať týždne.",
-      "solutionTitle": "Riešenie: Expresná oprava za 1 deň",
-      "solutionDesc": "Keďže naši technici pracujú v rovnakej budove, zlomenia, prasknutia alebo podloženia protéz možno vykonať do 24 hodín.",
+      "problemTitle": "Zlomila sa vám protéza alebo sa uvoľnila?",
+      "problemDesc": "Zavolajte nám, opíšte problém a dohodnite si, kedy a kam môžete protézu priniesť. Ak sa kýve alebo tlačí, treba skontrolovať aj jej priliehanie.",
+      "solutionTitle": "Kedy môže byť oprava hotová?",
+      "solutionDesc": "Jednoduchú zlomeninu protézy môžeme vo vlastnom laboratóriu opraviť aj v ten istý deň. Termín a cenu dohodneme podľa stavu náhrady a rozsahu opravy.",
       "servicesBadge": "Vyrábame všetko",
       "servicesTitle": "Naše laboratórne služby",
       "services": [
-        { "title": "Expresná oprava protézy", "desc": "Okamžitá, presná oprava a spevnenie zlomených alebo prasknutých snímateľných protéz." },
+        { "title": "Oprava protézy", "desc": "Oprava zlomenej alebo prasknutej snímateľnej náhrady po posúdení jej stavu." },
         { "title": "Zirkónové korunky a mostíky", "desc": "Prémiové náhrady bez kovu, mimoriadne trvanlivé, pomocou CAD/CAM technológie." },
         { "title": "Kovovo-keramické náhrady", "desc": "Tradičné, mimoriadne pevné a záťažné korunky a mostíky s porcelánovým obkladom." },
         { "title": "Implantátové abutmenty", "desc": "Individuálne titánové a zirkónové abutmenty pre zavedené implantáty s mikronovou presnosťou." },
         { "title": "Podloženie protézy", "desc": "Ak vaša stará protéza povolila kvôli ústupu ďasien, rýchlo ju prispôsobíme aktuálnej anatómii." },
         { "title": "Dočasné náhrady", "desc": "Nikoho nepúšťame bez zuba! Poskytujeme okamžité dočasné korunky, kým nie je hotová definitívna práca." }
       ],
-      "ctaTitle": "Zlomila sa vám protéza? Nečakajte týždne!",
-      "ctaDesc": "Prineste ju k nám a naše laboratórium ju opraví alebo podloží za 1 pracovný deň. Rezervujte si termín!",
+      "ctaTitle": "Potrebujete opraviť protézu?",
+      "ctaDesc": "Pri žiadosti o termín nám povedzte, či sa protéza zlomila alebo sa pri nosení hýbe. Miesto a termín s vami dohodneme telefonicky.",
       "faqTitle": "Často kladené otázky o laboratóriu",
       "faqs": [
-        { "q": "Je oprava protézy skutočne hotová za 1 deň?", "a": "Vo väčšine prípadov áno! Jednoduchá oprava zlomenia odovzdaná ráno je zvyčajne hotová ešte ten istý poobede alebo najneskôr nasledujúci deň." },
-        { "q": "Môžem sa stretnúť so zubotechnikm počas liečby?", "a": "Áno – to je jedna z najväčších výhod Crown Dental! Pri väčších, esteticky citlivých prácach technik osobne príde do ordinácii." },
-        { "q": "Vyrábate CAD/CAM protézy?", "a": "Samozrejme. Naše laboratórium je vybavené modernými počítačovými návrhmi a frézovacími jednotkami schopnými vyrábať práce z zirkónu a titánu s mikronovou presnosťou." },
-        { "q": "Čo znamená podloženie protézy?", "a": "Ďasná a čeľustná kosť sa v priebehu rokov menia, takže protéza povolí. Pri podložení sa na vnútorný povrch existujúcej protézy nanesie nová vrstva, aby znovu stabilne priliehala." }
+        { "q": "Kam sa môžem obrátiť s opravou protézy v Ostrihome?", "a": "Opravu vo vlastnom zubnotechnickom laboratóriu si dohodnete cez ambulancie Crown Dental. Telefonicky vám potvrdíme, kde a kedy môžete protézu odovzdať. Dĺžka opravy závisí od poškodenia." },
+        { "q": "Môžem sa stretnúť aj so zubným technikom?", "a": "Pri zložitejších estetických prácach môže zubný technik prísť do ambulancie a pomôcť s výberom farby zubov. Ak máte o to záujem, spomeňte to na konzultácii." },
+        { "q": "Vyrábate CAD/CAM protézy?", "a": "Áno. V zubnotechnickom laboratóriu Crown Dental navrhujeme na počítači a frézujeme napríklad zirkónové korunky a mostíky." },
+        { "q": "Čo znamená podloženie protézy?", "a": "Pri podložení sa na vnútornú stranu náhrady pridá vrstva materiálu, ktorá kopíruje tvar ďasna. Pri vyšetrení posúdime, či sa tak dá zlepšiť priliehanie protézy." }
       ]
     },
     "gockutatas": {
@@ -1126,7 +1161,7 @@
       ],
       "benefitsTitle": "Bezpečná orálna chirurgia",
       "benefitItems": [
-        { "title": "Bezbolestné", "desc": "Používame moderné lokálne anestetiká, takže aj najzložitejšia operácia neprichádza s bolesťou." },
+        { "title": "Lokálna anestézia", "desc": "Pred zákrokom vám vysvetlíme postup znecitlivenia. Ak počas ošetrenia pocítite bolesť, povedzte to lekárovi." },
         { "title": "Skúsení chirurgovia", "desc": "Náš orálny chirurg má za sebou tisíce úspešných zákrokov, čo zaručuje maximálnu bezpečnosť." },
         { "title": "Moderná 3D CT diagnostika", "desc": "Zákroky plánujeme s presnosťou na desatinu milimetra na základe 3D CBCT zobrazenia." },
         { "title": "Bezpečnosť a sterilita", "desc": "V našich ordináciách uplatňujeme najprísnejšie hygienické štandardy na zabránenie infekciám." }
@@ -1139,10 +1174,11 @@
         { "title": "Uzatvorenie rany (ak potrebné)", "desc": "Pri chirurgickej extrakcii alebo resekcii sa rana prešije pre rýchlejšie hojenie.", "time": "5 min" },
         { "title": "Vybratie stehov a kontrola", "desc": "Pozveme vás späť o týždeň na rýchle, bezbolestné vybratie stehov a kontrolu.", "time": "10 min" }
       ],
-      "ctaTitle": "Ste pripravení na bezbolestné riešenie?",
+      "ctaTitle": "Informujte sa o možnostiach ošetrenia",
       "ctaDesc": "Netrpte ďalej bolestivými zubmi! Rezervujte si špecialistickú konzultáciu a zverejte sa našim skúseným chirurgom.",
       "faqs": [
-        { "q": "Ako veľmi bolí extrakcia alebo orálna chirurgia?", "a": "Lokálna anestéza je určená na zníženie bolesti počas zákroku. Môžete cítiť mierny tlak alebo napätie; nepríjemný pocit oznámte lekárovi." },
+        { "q": "Kedy platí uvedená cena za vybratie zuba múdrosti?", "a": "Cena 55 000 Ft platí za vybratie jedného zuba múdrosti bez operácie. Lekár pri vyšetrení a podľa potreby aj na základe röntgenovej snímky posúdi, či je potrebný chirurgický zákrok. Na chirurgické odstránenie pripravíme individuálnu ponuku." },
+        { "q": "Čo môžem očakávať počas chirurgického zákroku a po ňom?", "a": "Zákrok prebieha v lokálnej anestézii. Počas ošetrenia môžete cítiť tlak, po ňom sa môže objaviť opuch alebo bolesť. Lekár vám vysvetlí, ako sa starať o ranu." },
         { "q": "Ako dlho trvá zotavenie po operácii zuba múdrosti?", "a": "Rana sa zvyčajne zahojí za niekoľko dní; stehy sa vyberajú týždeň po operácii." },
         { "q": "Čo môžem jesť po extrakcii?", "a": "V dňoch po zákroku sa vyhýbajte horúcim, korenistým jedlám s malými semienkami a mliečnym výrobkom." },
         { "q": "Prečo je 3D CT potrebné pre orálnu chirurgiu?", "a": "3D CT nám umožňuje vidieť korene zubov, dutiny a hlavné nervové dráhy s milimetrovou presnosťou." }

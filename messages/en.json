@@ -163,8 +163,8 @@
       "features": [
         "CAD/CAM digital design and manufacturing",
         "Production and fitting coordinated with the treatment plan",
-        "Instant repairs and adjustments on-site",
-        "No middleman surcharge — you save directly",
+        "Fit checks and adjustments by arrangement",
+        "Direct contact between dentist and technician",
         "Premium materials: zirconia, porcelain, PEEK"
       ],
       "learnMore": "Explore digital design in our lab"
@@ -204,36 +204,52 @@
       "subtitle": "Everything you need to know about our treatments and clinic.",
       "items": [
         {
-          "question": "Why are dental restorations cheaper at Crown Dental?",
-          "answer": "Our biggest advantage is our **own state-of-the-art dental lab**. Because we don't pay an external lab, there are no middleman fees — we pass on significant savings to patients without compromising on premium materials like zirconia."
+          "question": "Where is your dental laboratory?",
+          "answer": "Our dental laboratory is in the same building as Crown Dental Belváros at Petőfi Sándor utca 11 in Esztergom. Dentists at both clinics work directly with the technicians on the shape, colour and fit of restorations.",
+          "path": "/kezelesek/fogtechnikai-megoldasok",
+          "link": "Our dental laboratory"
         },
         {
-          "question": "Will the treatment hurt?",
-          "answer": "Pain-free treatment is not just a slogan for us — it's a core principle. We use the most modern anesthesia techniques and ultra-thin needles. Our doctors take special care to ensure you feel completely relaxed and comfortable during every procedure."
+          "question": "What if I feel anxious about treatment?",
+          "answer": "Tell us when requesting your appointment so we can discuss your concerns. You can ask the dentist to explain each step and discuss pain relief before treatment.",
+          "path": "/kezelesek/allapotfelmeres",
+          "link": "First examination"
         },
         {
-          "question": "How long does it take to make a dental crown or bridge?",
-          "answer": "While other clinics can make you wait weeks for a crown, our in-house lab means a zirconia or metal-ceramic crown can be ready **in as little as 3–5 working days** — from impression to final fitting, we're among the fastest."
+          "question": "How long will my crown or bridge take?",
+          "answer": "Your dentist will discuss the number of appointments and the expected fitting date with the laboratory. Timing depends on preparation, the material and any adjustments needed.",
+          "path": "/kezelesek/koronak-hidak",
+          "link": "Crowns and bridges"
         },
         {
           "question": "What implants do you use?",
-          "answer": "We work with Alpha Bio and DIO implant systems. The suitable system, expected outcome and any guarantee terms depend on the individual assessment, treatment plan and written guarantee policy."
+          "answer": "We work with Alpha Bio and DIO implant systems. The suitable system, expected outcome and any guarantee terms depend on the individual assessment, treatment plan and written guarantee policy.",
+          "path": "/kezelesek/implantatum",
+          "link": "Dental implants"
         },
         {
-          "question": "When should I see an orthodontist?",
-          "answer": "For children, the first consultation is recommended at age 7–8, but **it's never too late as an adult!** Today there are highly aesthetic (even invisible aligner) solutions that can achieve a perfect, healthy smile at any age."
+          "question": "Do you provide orthodontics for both children and adults?",
+          "answer": "Yes. During the consultation, the dentist will assess the position of the teeth and how they meet, then discuss the available options.",
+          "path": "/kezelesek/fogszabalyozas",
+          "link": "Orthodontics"
         },
         {
-          "question": "Do you accept health fund (EP) cards?",
-          "answer": "Of course! Please let our colleagues know before treatment if you'd like the invoice issued to your health fund card."
+          "question": "Can I request an invoice for a Hungarian health fund?",
+          "answer": "Yes. Please give reception the name of the fund and your membership details before treatment.",
+          "path": "/kapcsolat",
+          "link": "Contact reception"
         },
         {
-          "question": "How does the AI Quote Analyzer work?",
-          "answer": "If you already have a quote from another clinic (on paper or as a PDF), simply take a photo and upload it to the calculator on our homepage. Our system instantly compares it with our prices and shows how much you can save for the same treatments."
+          "question": "What does the quote comparison tool show?",
+          "answer": "It compares identifiable items from another quote with our published prices. We prepare an individual quote following your examination.",
+          "path": "#arajanlat-elemzo",
+          "link": "Compare a treatment quote"
         },
         {
           "question": "How do I request an appointment?",
-          "answer": "Call Prímás Sziget on +36 70 604 2500 or Petőfi Street on +36 30 589 2468. If you request an appointment online, we’ll call you back to agree on a time and confirm the clinic."
+          "answer": "Call Prímás Sziget on +36 70 604 2500 or Petőfi Street on +36 30 589 2468. If you request an appointment online, we’ll call you back to agree on a time and confirm the clinic.",
+          "path": "/idopont",
+          "link": "Request an appointment"
         }
       ]
     }
@@ -627,13 +643,13 @@
       ],
       "processTitle": "How the Assessment Works",
       "processSteps": [
-        { "title": "Book an Appointment", "desc": "Book online or by phone at our Budapest or Esztergom clinic.", "time": "2 min" },
+        { "title": "Book an Appointment", "desc": "Request an appointment online or by phone. We will confirm the Esztergom clinic and time with you based on the care you need.", "time": "2 min" },
         { "title": "Examination & X-ray", "desc": "Panoramic X-ray, cephalometric X-ray if needed, and detailed visual examination of teeth, gums, and jawbone.", "time": "30–45 min" },
         { "title": "Diagnosis Discussion", "desc": "The dentist explains the findings and discusses the options with you.", "time": "15 min" },
         { "title": "Treatment Plan", "desc": "We create a personalised treatment plan with detailed prices and scheduling.", "time": "1–2 days" }
       ],
       "ctaTitle": "Find Out the State of Your Teeth!",
-      "ctaDesc": "Book an appointment for a specialist consultation in Budapest or Esztergom!",
+      "ctaDesc": "Request an appointment for a consultation in Esztergom.",
       "faqs": [
         { "q": "How much does the assessment cost?", "a": "A panoramic X-ray costs 8,000 HUF, a cephalometric X-ray costs 10,000 HUF, and a 3D CT scan costs 20,000 HUF. Specialist consultation is also available." },
         { "q": "Is any preparation required?", "a": "No preparation is needed. If you have previous X-rays, please bring them along." },
@@ -888,7 +904,7 @@
         { "title": "Aftercare", "desc": "Tips for maintaining the result.", "time": "Ongoing" }
       ],
       "ctaTitle": "Ready for a Radiant Smile?",
-      "ctaDesc": "Book a specialist cosmetic consultation in Budapest or Esztergom!",
+      "ctaDesc": "Request a cosmetic dentistry consultation in Esztergom.",
       "faqs": [
         { "q": "How long does the whitening effect last?", "a": "Professional whitening results last 1–3 years depending on lifestyle." },
         { "q": "Is whitening painful?", "a": "Modern techniques are generally painless. Transient sensitivity may occur." },

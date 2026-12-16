@@ -1,3 +1,4 @@
+import HomeQuestions from './HomeQuestions';
 import HomeClient, { type HomeSanityImages } from './HomeClient';
 import type { Metadata } from 'next';
 import { buildHomeMetadata, normalizeLocale, safeJsonLd } from '@/lib/seo';
@@ -69,6 +70,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({ '@context': 'https://schema.org', '@graph': [buildLocationSchema(locale, 0), buildLocationSchema(locale, 1)] }) }} />
-    <HomeClient sanityImages={sanityImages} initialChristmasPhase={christmasPhase()} />
+    <HomeClient sanityImages={sanityImages} initialChristmasPhase={christmasPhase()}>
+      <HomeQuestions locale={locale} />
+    </HomeClient>
   </>;
 }

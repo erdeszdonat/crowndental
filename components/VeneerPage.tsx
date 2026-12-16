@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BookingForm } from '@/app/[locale]/idopont/BookingClient';
-import { GOOGLE_BUSINESS_URL } from '@/lib/seo';
+import { CLINIC_LOCATIONS } from '@/lib/clinicLocations';
 import { smileEditorial, type SmileImage } from '@/lib/smileEditorial';
 import { getVeneerLabels, normalizeVeneerLocale, veneerPath } from '@/lib/veneerI18n';
 import { getVeneerOffer, VENEERS } from '@/lib/veneers.mjs';
@@ -100,7 +100,15 @@ export default function VeneerPage({ slug, locale = 'hu' }: { slug?: VeneerSlug;
       <section className={styles.section} aria-labelledby="process-title"><div className={styles.inner}>
         <h2 className={styles.sectionTitle} id="process-title">{detail ? ui.processTitle : copy.processTitle}</h2>
         <ol className={styles.steps}>{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
-        <a href={GOOGLE_BUSINESS_URL} className={styles.textLink} target="_blank" rel="noopener noreferrer">{text.reviews}<ArrowUpRight size={16} aria-hidden="true" /></a>
+        <div className={styles.labLinks}>
+          <span>{text.reviews}</span>
+          {CLINIC_LOCATIONS.map(clinic => (
+            <a key={clinic.id} href={clinic.mapUrl} className={styles.textLink} target="_blank" rel="noopener noreferrer"
+              aria-label={`${clinic.name} · ${text.reviews}`}>
+              {clinic.name}<ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div></section>
 
       <section className={styles.booking} aria-labelledby="booking-title" data-cta-location="landing_form"><div className={styles.bookingGrid}>

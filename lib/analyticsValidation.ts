@@ -1,5 +1,6 @@
 import { funnelStages } from './funnelStages';
 import { NFC_CARDS } from './nfcCards';
+import { aiReferrerSource } from './analyticsAiSources';
 // Shared allowlists: no contact details, full URLs, form values or arbitrary event properties.
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const ANALYTICS_EVENTS = ['page_view', 'engagement', 'booking_cta_click', 'phone_click', 'booking_form_view', 'booking_start', 'booking_step_view', 'booking_step_complete', 'booking_submit', 'booking_error', 'booking_validation_error'] as const;
@@ -26,6 +27,8 @@ export function trafficSource(search: string, referrer: string) {
   if (paidGoogle) return { source: 'google', medium: 'cpc', campaign };
   let host = ''; try { host = new URL(referrer).hostname.toLowerCase(); } catch {}
   if (/^(www\.)?crowndental\.hu$/.test(host)) host = '';
+  const ai = aiReferrerSource(host);
+  if (ai) return { source: ai, medium: 'referral', campaign };
   const known = ['facebook.com','instagram.com','tiktok.com','youtube.com','bing.com','duckduckgo.com'];
   const match = known.find(s => host === s || host.endsWith('.' + s));
   if (/(^|\.)google\.[a-z.]+$/.test(host)) return { source: 'google', medium: 'organic', campaign };

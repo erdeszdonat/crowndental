@@ -32,6 +32,13 @@ const staticPaths = [
   'utazas-szallas',
 ];
 
+// Date of the last substantive content update, independent of rebuilds.
+const updatedPages = new Set([
+  '', 'esztergom', 'kezelesek/allapotfelmeres', 'kezelesek/fogsor',
+  'kezelesek/fogtechnikai-megoldasok', 'kezelesek/implantatum',
+  'kezelesek/foghuzas', 'kezelesek/szajsebeszet', 'kezelesek/esztetikai-fogaszat',
+]);
+
 const legalPaths = ['aszf', 'adatkezeles', 'cookie-tajekoztato', 'impresszum'];
 
 const internationalPatientRoutes: MetadataRoute.Sitemap = [
@@ -56,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.flatMap((path) =>
     SUPPORTED_LOCALES.map((locale) => ({
       url: localizedUrl(locale, path),
+      lastModified: updatedPages.has(path) ? '2026-12-16' : undefined,
       changeFrequency: path === '' ? 'daily' : path === 'blog' ? 'daily' : 'weekly',
       priority: path === '' ? 1 : ['esztergom', 'primas-sziget', 'diagnosztika'].includes(path) ? 0.95 : path.startsWith('kezelesek') ? 0.9 : 0.7,
       alternates: { languages: languageAlternates(path) },

@@ -3,11 +3,11 @@ import LaserAftercareLink from '@/components/LaserAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import TreatmentHero from '@/components/TreatmentHero';
 
-import React, { useState } from 'react';
+import TreatmentFaq from '../TreatmentFaq';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Sparkles, Shield, Clock, Heart, ArrowRight, Plus, Minus, Activity, CheckCircle2, Stethoscope, ScanLine, Scissors, Scan, Bone, Layers, ShieldPlus, type LucideIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Sparkles, Shield, Clock, Heart, ArrowRight, Plus, Minus, Activity, CheckCircle2, Stethoscope, ScanLine, Scissors, Scan, Bone, Layers, ShieldPlus, type LucideIcon } from 'lucide-react';
 
 const serviceIcons: Record<string, LucideIcon> = {
   'simple-extraction': Stethoscope,
@@ -79,7 +79,7 @@ function ServicesSection() {
 function Benefits() {
   const t = useTranslations('treatmentPages.szajsebeszet');
   const ts = useTranslations('treatmentPages.shared');
-  const icons = [<Heart className="w-6 h-6" />, <CheckCircle2 className="w-6 h-6" />, <Sparkles className="w-6 h-6" />, <Shield className="w-6 h-6" />];
+  const icons = [Heart, CheckCircle2, Sparkles, Shield].map(Icon => <Icon key={Icon.displayName} className="w-6 h-6" aria-hidden="true" />);
   const benefitItems = t.raw('benefitItems') as Array<{ title: string; desc: string }>;
   return (
     <section className="py-24 bg-white border-t border-gray-100">
@@ -164,37 +164,6 @@ function AppointmentCTASection() {
   );
 }
 
-function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const t = useTranslations('treatmentPages.szajsebeszet');
-  const ts = useTranslations('treatmentPages.shared');
-  const faqs = t.raw('faqs') as Array<{ q: string; a: string }>;
-  return (
-    <section className="py-24 bg-white border-t border-gray-100">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <div className="text-center mb-16"><h2 className="text-sky-600 font-bold text-4xl mb-4">{ts('faqTitle')}</h2></div>
-        <div className="space-y-4">
-          {faqs.map((faq, index) => (
-            <div key={index} className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-              <button className="w-full px-6 py-5 text-left flex items-center justify-between" onClick={() => setOpenIndex(openIndex === index ? null : index)} aria-expanded={openIndex === index}>
-                <span className="font-bold text-gray-900 text-lg pr-4">{faq.q}</span>
-                <ChevronDown className={`w-5 h-5 text-sky-600 transition-transform ${openIndex === index ? 'rotate-180' : ''}`} />
-              </button>
-              <AnimatePresence>
-                {openIndex === index && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                    <div className="px-6 pb-6 text-gray-600 text-lg border-t border-gray-50 pt-4">{faq.a}</div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function SzajsebeszetClient({ imageUrl }: { imageUrl: string }) {
   return (
     <div className="crown-page bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
@@ -206,7 +175,7 @@ export default function SzajsebeszetClient({ imageUrl }: { imageUrl: string }) {
         <ProcessSection />
         <LaserAftercareLink topic="aftercare" />
         <AppointmentCTASection />
-        <FAQSection />
+        <TreatmentFaq slug="szajsebeszet" />
       </main>
     </div>
   );

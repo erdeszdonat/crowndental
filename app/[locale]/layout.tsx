@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import '../globals.css';
 import ClientLayout from "./ClientLayout";
 import ConsentScripts from '@/components/ConsentScripts';
-import { GOOGLE_BUSINESS_URL, SITE_URL, normalizeLocale, safeJsonLd } from '@/lib/seo';
+import { SITE_URL, normalizeLocale, safeJsonLd } from '@/lib/seo';
 import { OFFICE_EMAIL, PATIENT_EMAIL } from '@/lib/contact';
 
 const locales = ['hu', 'en', 'sk', 'de'];
@@ -107,7 +107,6 @@ const organizationJsonLd = {
         'https://www.facebook.com/koronafogaszatesztergom/',
         'https://www.instagram.com/crown_dental93/',
         'https://www.tiktok.com/@crowndentalhungary',
-        GOOGLE_BUSINESS_URL,
       ],
     },
     {

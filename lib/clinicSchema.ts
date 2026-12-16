@@ -23,6 +23,12 @@ export function buildLocationSchema(locale: SupportedLocale, index: 0 | 1) {
     parentOrganization: { '@id': `${SITE_URL}/#organization` },
     address: { '@type': 'PostalAddress', streetAddress: clinic.streetAddress, addressLocality: 'Esztergom', addressRegion: 'Komárom-Esztergom', postalCode: '2500', addressCountry: 'HU' },
     hasMap: clinic.mapUrl,
+    sameAs: [clinic.mapUrl],
+    description: index === 0 ? copy.imaging : copy.description,
+    areaServed: [
+      { '@type': 'City', name: 'Esztergom', alternateName: 'Ostrihom' },
+      { '@type': 'City', name: 'Štúrovo', alternateName: 'Párkány' },
+    ],
     openingHoursSpecification: [
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: clinic.weekdayOpens, closes: '18:00' },
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday', 'Sunday', 'PublicHolidays'], opens: '08:00', closes: '20:00' },

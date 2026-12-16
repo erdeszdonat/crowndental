@@ -12,8 +12,15 @@ import Image from 'next/image';
 import { useTranslations, useLocale } from 'next-intl';
 import { INTERNATIONAL_PATIENT_PATHS } from '@/lib/internationalPaths';
 import { CLINIC_LOCATIONS, clinicCopy } from '@/lib/clinicLocations';
-import { GOOGLE_BUSINESS_URL, normalizeLocale } from '@/lib/seo';
+import { normalizeLocale } from '@/lib/seo';
 import { getContactCopy, OFFICE_EMAIL, PATIENT_EMAIL } from '@/lib/contact';
+
+const mapAndReviews = {
+  hu: 'Google Térkép és vélemények',
+  sk: 'Mapy Google a recenzie',
+  en: 'Google Maps and reviews',
+  de: 'Google Maps und Bewertungen',
+};
 
 export default function Footer() {
   const t = useTranslations('footer');
@@ -162,26 +169,20 @@ export default function Footer() {
           <div>
             <h2 className="text-white font-bold text-lg mb-6 uppercase tracking-wider">{t('contact')}</h2>
             <ul className="space-y-6 text-sm">
-              <li className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-5 h-5 text-[#ddc18b]" />
-                </div>
-                <div>
-                  <Link prefetch={false} href={`${prefix}/esztergom`} className="block text-white font-bold mb-1 hover:text-[#ddc18b] transition-colors">
-                    Crown Dental Belváros
-                  </Link>
-                  <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors leading-relaxed block">
-                    2500 Esztergom,<br /> Petőfi Sándor utca 11.
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-start gap-4">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gray-800"><MapPin className="h-5 w-5 text-[#ddc18b]" /></div>
-                <div>
-                  <Link prefetch={false} href={`${prefix}/primas-sziget`} className="mb-1 block font-bold text-white hover:text-[#ddc18b]">Crown Dental Prímás Sziget</Link>
-                  <a href={CLINIC_LOCATIONS[1].mapUrl} target="_blank" rel="noopener noreferrer" className="block leading-relaxed text-gray-400 hover:text-white">2500 Esztergom,<br /> Helischer József út 6.</a>
-                </div>
-              </li>
+              {CLINIC_LOCATIONS.map(clinic => (
+                <li key={clinic.id} className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gray-800">
+                    <MapPin className="h-5 w-5 text-[#ddc18b]" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <Link prefetch={false} href={`${prefix}/${clinic.path}`} className="mb-1 block font-bold text-white hover:text-[#ddc18b]">{clinic.name}</Link>
+                    <a href={clinic.mapUrl} target="_blank" rel="noopener noreferrer" className="block leading-relaxed text-gray-300 hover:text-white">
+                      {clinic.address}
+                      <span className="mt-1 block text-[#ddc18b] underline underline-offset-4">{mapAndReviews[normalizeLocale(locale)]}</span>
+                    </a>
+                  </div>
+                </li>
+              ))}
               {!isContactPage && (
                 <li className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">

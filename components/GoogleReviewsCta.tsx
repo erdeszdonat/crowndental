@@ -2,32 +2,28 @@
 
 import { ExternalLink, MessageSquareText } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { GOOGLE_BUSINESS_URL } from '@/lib/seo';
+import { CLINIC_LOCATIONS } from '@/lib/clinicLocations';
 
 const copy = {
   hu: {
-    eyebrow: 'Független páciensvélemények',
-    title: 'Olvassa el a Google-on közzétett értékeléseket',
-    description: 'Az aktuális pontszámot, az értékelések számát és a páciensek saját beszámolóit közvetlenül a Google Cégprofilon találja.',
-    action: 'Google-értékelések megnyitása',
+    title: 'Pácienseink véleménye a Google-on',
+    description: 'Válasszon rendelőt az aktuális értékelések és a személyes beszámolók megtekintéséhez.',
+    action: 'Google-értékelések',
   },
   en: {
-    eyebrow: 'Independent patient reviews',
-    title: 'Read reviews published on Google',
-    description: 'See the current rating, review count and patients’ own comments directly on our Google Business Profile.',
-    action: 'Open Google reviews',
+    title: 'Patient reviews on Google',
+    description: 'Choose a clinic to see its current rating and read about patients’ experiences.',
+    action: 'Google reviews',
   },
   sk: {
-    eyebrow: 'Nezávislé hodnotenia pacientov',
-    title: 'Prečítajte si hodnotenia zverejnené na Google',
-    description: 'Aktuálne skóre, počet hodnotení a skúsenosti pacientov nájdete priamo v našom firemnom profile Google.',
-    action: 'Otvoriť hodnotenia Google',
+    title: 'Recenzie našich pacientov na Googli',
+    description: 'Vyberte si ambulanciu a pozrite si jej aktuálne hodnotenie a skúsenosti pacientov.',
+    action: 'Recenzie na Googli',
   },
   de: {
-    eyebrow: 'Unabhängige Patientenbewertungen',
-    title: 'Lesen Sie die auf Google veröffentlichten Bewertungen',
-    description: 'Die aktuelle Bewertung, Anzahl der Rezensionen und Erfahrungsberichte finden Sie direkt in unserem Google-Unternehmensprofil.',
-    action: 'Google-Bewertungen öffnen',
+    title: 'Patientenstimmen auf Google',
+    description: 'Wählen Sie eine Praxis, um die aktuelle Bewertung und Erfahrungsberichte zu lesen.',
+    action: 'Google-Bewertungen',
   },
 } as const;
 
@@ -38,22 +34,30 @@ export default function GoogleReviewsCta() {
   return (
     <section className="border-y border-sky-100 bg-gradient-to-br from-sky-50 via-white to-cyan-50 py-20">
       <div className="container mx-auto px-4">
-        <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[2rem] border border-sky-100 bg-white p-8 text-center shadow-xl shadow-sky-900/5 md:p-12">
+        <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[2rem] border border-sky-100 bg-white px-5 py-8 text-center shadow-xl shadow-sky-900/5 md:p-12">
           <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
             <MessageSquareText className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-sky-700">{text.eyebrow}</p>
-          <h2 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{text.title}</h2>
+          <h2 className="text-2xl font-black tracking-tight text-slate-950 md:text-4xl">{text.title}</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">{text.description}</p>
-          <a
-            href={GOOGLE_BUSINESS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-sky-700 px-7 py-4 font-black text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
-          >
-            {text.action}
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <div className="mt-7 grid w-full max-w-2xl gap-3 sm:grid-cols-2">
+            {CLINIC_LOCATIONS.map(clinic => (
+              <a
+                key={clinic.id}
+                href={clinic.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-sky-700 px-4 py-4 text-left text-white transition hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+              >
+                <span>
+                  <span className="block font-bold">{clinic.name}</span>
+                  <span className="block text-sm text-sky-50">{clinic.streetAddress}</span>
+                  <span className="sr-only">{text.action}</span>
+                </span>
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>
