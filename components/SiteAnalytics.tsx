@@ -18,7 +18,7 @@ export default function SiteAnalytics() {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
-      if (link.origin === window.location.origin && link.closest('main') && !link.closest('header, footer')) {
+      if (link.origin === window.location.origin && link.closest('main') && !link.closest('footer')) {
         const stage = discoveryStage(window.location.pathname, link.pathname, link.hash);
         if (stage) trackFunnelStage(stage);
       }

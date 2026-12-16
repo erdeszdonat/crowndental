@@ -1,3 +1,5 @@
+import { slovakImplantGuide } from '@/lib/slovakImplantGuide';
+import skMessages from '@/messages/sk.json';
 import { socialImage } from '@/lib/socialImage';
 import { blogCoverProjection } from '@/lib/blogConfig';
 import { getBlogCards } from '@/lib/blogCatalog';
@@ -101,7 +103,9 @@ async function getConsolidatedPost(locale: string, slug: string): Promise<BlogPo
   const sourceSlug = mergedBlogSource(slug);
   if (!sourceSlug) {
     const post = await getPost(locale, slug);
-    return post ? correctBlogClinics(slug, { ...post, slug }) : null;
+    if (!post) return null;
+    const corrected = correctBlogClinics(slug, { ...post, slug });
+    return slovakImplantGuide(corrected, skMessages.treatments.priceCategories);
   }
 
   const [post, sourcePost] = await Promise.all([

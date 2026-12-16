@@ -1,3 +1,5 @@
+import { slovakImplantGuide } from '@/lib/slovakImplantGuide';
+import skMessages from '@/messages/sk.json';
 import { blogCoverProjection, BLOG_LANGUAGES, type BlogLanguage } from './blogConfig';
 import { canonicalBlogSlug, isMergedBlogSource } from './blogConsolidation';
 import { siteBlogPosts } from './siteBlogPosts';
@@ -36,7 +38,7 @@ export async function getBlogCards(): Promise<BlogCard[]> {
   for (const post of data.result as BlogCard[]) {
     if (!post.slug || !post.title || isMergedBlogSource(post.slug) || !BLOG_LANGUAGES.some(lang => lang.id === post.language)) continue;
     const slug = canonicalBlogSlug(post.slug);
-    cards.set(post.language + '/' + slug, { ...post, slug });
+    cards.set(post.language + '/' + slug, slovakImplantGuide({ ...post, slug }, skMessages.treatments.priceCategories));
   }
   for (const { _id, title, slug, publishedAt, _updatedAt, excerpt, imageUrl, mainImage, language, category } of siteBlogPosts) {
     const locale = BLOG_LANGUAGES.find(lang => lang.id === language);
