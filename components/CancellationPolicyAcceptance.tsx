@@ -28,11 +28,11 @@ export function useCancellationSubmit(locale: 'hu' | 'de' | 'sk' | 'en') {
     label: copy.submit,
     notice: (
       <p id={id} className="min-w-0 text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
-        {copy.shortRule}{' '}
+        {copy.beforeLink}
         <a href={terms} target="_blank" rel="noopener noreferrer"
           className="font-semibold text-sky-800 underline underline-offset-4">
           {copy.shortLink}
-        </a>
+        </a>{copy.afterLink}
       </p>
     ),
   };
