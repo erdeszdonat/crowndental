@@ -3,6 +3,7 @@
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, ChevronDown, ChevronUp,
@@ -25,6 +26,7 @@ import MarketingContacts from './MarketingContacts';
 import { filterAdminRecords, type AdminListOptions } from '@/lib/adminLists';
 import type { StaffIdentity } from '@/lib/staffAuth';
 import AppointmentConfirmationDialog, { type AppointmentConfirmationModalState } from './AppointmentConfirmationDialog';
+import PatientFollowup, { FollowupSummary, isCallbackDue } from './PatientFollowup';
 import { getAppointmentClinic } from '@/lib/appointmentClinics';
 import { getCareerExperienceLabel } from '@/lib/career';
 import { BLOG_CATEGORIES, BLOG_LANGUAGES, normalizeBlogCategory, normalizeBlogLanguage } from '@/lib/blogConfig';
@@ -98,6 +100,7 @@ function AdminWorkspace() {
   const [dbError, setDbError] = useState<string | null>(null);
 
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [followupNow, setFollowupNow] = useState(() => Date.now());
   const [applications, setApplications] = useState<any[]>([]);
   const [quotes, setQuotes] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
@@ -137,6 +140,7 @@ function AdminWorkspace() {
         setIsAuthenticated(true);
         setIdentity(data.user);
         setUpdatedAt(new Date());
+        setFollowupNow(Date.now());
         setAppointments(data.appointments || []);
         setApplications(data.applications || []);
         setQuotes(data.quotes || []);
@@ -172,6 +176,17 @@ function AdminWorkspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, identity?.ownerSetup, identity?.mfa?.satisfied]);
 
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== 'appointments') return;
+    const tick = () => setFollowupNow(Date.now());
+    const clock = window.setInterval(tick, 30_000);
+    window.addEventListener('focus', tick);
+    return () => {
+      window.clearInterval(clock);
+      window.removeEventListener('focus', tick);
+    };
+  }, [isAuthenticated, activeTab]);
+
   const handleAction = async (
     table: string,
     id: string | number,
@@ -206,7 +221,11 @@ function AdminWorkspace() {
             } : i));
           }
         };
-        if (table === 'appointments') updateList(appointments, setAppointments);
+        if (table === 'appointments') {
+          updateList(appointments, setAppointments);
+          // The database computes the next callback and the confirmed start instant.
+          if (action === 'update_status') await fetchSecureData();
+        }
         if (table === 'career_applications') updateList(applications, setApplications);
         if (table === 'quote_leads') updateList(quotes, setQuotes);
         if (data.warning) {
@@ -248,6 +267,7 @@ function AdminWorkspace() {
   };
 
   const handleAppointmentStatusChange = (appointment: any, value: string) => {
+    if (appointment.visit_completed_at || actionLoading) return;
     if (value === 'processed' && appointment.status !== 'processed') {
       setAppointmentConfirmModal({
         appointment,
@@ -501,7 +521,7 @@ function AdminWorkspace() {
     return (
       <div className="min-h-dvh bg-[radial-gradient(ellipse_at_top,#e2f0f8,#f4f7fb_65%)] flex items-center justify-center p-5">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-md w-full bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-10 shadow-xl shadow-slate-200/50">
-          <a href="/admin/portal" className="mb-6 inline-flex text-sm text-slate-600 underline underline-offset-4">← Vissza a választáshoz</a>
+          <Link prefetch={false} href="/admin/portal" className="mb-6 inline-flex text-sm text-slate-600 underline underline-offset-4">← Vissza a választáshoz</Link>
           <Image src="/brand/crown-dental.svg" alt="Crown Dental" width={112} height={112} priority className="mx-auto mb-7 size-28 object-contain" />
           <h1 className="text-2xl font-bold text-slate-900 mb-2 text-center tracking-tight">Üdvözöljük a munkatérben</h1>
           <p className="text-gray-500 mb-8 text-center text-sm font-medium">Lépjen be a saját fiókjával a folytatáshoz.</p>
@@ -541,7 +561,13 @@ function AdminWorkspace() {
     if (assignedClinic) locations.add(assignedClinic.name);
   }
   const clinics = Array.from(locations).sort((a, b) => a.localeCompare(b, 'hu'));
-  const visibleAppointments = filterAdminRecords(appointments.map(record => ({ ...record, nfcLabel: nfcBookingLabel(record) })), filters.appointments, ['name', 'email', 'phone', 'treatment', 'city', 'special_note', 'nfcLabel']).filter(record => hygienistFilter === 'all' || (hygienistFilter === 'nfc' ? Boolean(record.nfc_card_id) : record.requested_hygienist_id === hygienistFilter)).filter(record => clinicFilter === 'all' || (record.city || 'Nincs megadva') === clinicFilter || locationForList(record)?.name === clinicFilter);
+  const dueOnly = filters.appointments.status === 'callback_due';
+  const dueAppointments = appointments.filter(item => isCallbackDue(item, followupNow));
+  const visibleAppointments = filterAdminRecords(
+    (dueOnly ? dueAppointments : appointments).map(record => ({ ...record, nfcLabel: nfcBookingLabel(record) })),
+    dueOnly ? { ...filters.appointments, status: 'all' } : filters.appointments,
+    ['name', 'email', 'phone', 'treatment', 'city', 'special_note', 'nfcLabel'],
+  ).filter(record => hygienistFilter === 'all' || (hygienistFilter === 'nfc' ? Boolean(record.nfc_card_id) : record.requested_hygienist_id === hygienistFilter)).filter(record => clinicFilter === 'all' || (record.city || 'Nincs megadva') === clinicFilter || locationForList(record)?.name === clinicFilter);
   const visibleApplications = filterAdminRecords(applications, filters.career, ['name', 'email', 'phone', 'position', 'location']);
   const visibleQuotes = filterAdminRecords(quotes, filters.quotes, ['name', 'email', 'phone']);
   const visibleMarketing = filterAdminRecords(marketingSubscribers, filters.marketing, ['name', 'nickname', 'email', 'phone', 'clinic']);
@@ -549,7 +575,7 @@ function AdminWorkspace() {
   const records = activeTab === 'appointments' ? visibleAppointments : activeTab === 'career' ? visibleApplications : activeTab === 'quotes' ? visibleQuotes : visibleMarketing;
   const totalRecords = activeTab === 'appointments' ? appointments.length : activeTab === 'career' ? applications.length : activeTab === 'quotes' ? quotes.length : marketingSubscribers.length;
   const updateFilter = (value: AdminListOptions) => { if (dataTab) setFilters(previous => ({ ...previous, [dataTab]: value })); setVisibleLimit(40); };
-  const statusOptions = [{ value: 'new', label: 'Új megkeresés' }, { value: 'processed', label: activeTab === 'appointments' ? 'Időpontot kapott' : 'Feldolgozva' }, ...(activeTab === 'appointments' ? [{ value: 'no_answer', label: 'Nem vette fel' }, { value: 'special', label: 'Különleges egyeztetés' }, { value: 'cancelled', label: 'Sztornózva' }] : [])];
+  const statusOptions = [{ value: 'new', label: 'Új megkeresés' }, { value: 'processed', label: activeTab === 'appointments' ? 'Időpontot kapott' : 'Feldolgozva' }, ...(activeTab === 'appointments' ? [{ value: 'no_answer', label: 'Nem vette fel' }, { value: 'callback_due', label: 'Esedékes visszahívás' }, { value: 'special', label: 'Különleges egyeztetés' }, { value: 'cancelled', label: 'Sztornózva' }] : [])];
 
   if (!identity) return null;
   return (<AdminShell identity={identity} activeTab={activeTab} tabHref={tabHref} onSelect={() => { setExpandedId(null); setVisibleLimit(40); }} refreshing={isLoading} onRefresh={() => void fetchSecureData()} onLogout={() => void handleLogout()} updatedAt={updatedAt} pendingCount={identity.role === 'admin' ? appointments.filter(item => !item.status || item.status === 'new').length : 0}>
@@ -619,11 +645,28 @@ function AdminWorkspace() {
               /* DATA CARDS */
               <motion.div key="data" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
 
-                {activeTab === 'appointments' && identity?.role === 'admin' && <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-4">{[
-                  { status: 'new', label: 'Új megkeresés', color: 'text-sky-800', bg: 'bg-sky-50/70' },
-                  { status: 'no_answer', label: 'Visszahívás', color: 'text-amber-800', bg: 'bg-amber-50/70' },
-                  { status: 'processed', label: 'Időpontot kapott', color: 'text-emerald-800', bg: 'bg-emerald-50/70' },
-                ].map(tile => <button key={tile.status} onClick={() => updateFilter({ ...filters.appointments, status: filters.appointments.status === tile.status ? 'all' : tile.status })} aria-pressed={filters.appointments.status === tile.status} className={`rounded-2xl border p-3 text-left transition sm:p-5 ${tile.bg} ${filters.appointments.status === tile.status ? 'border-sky-500 ring-1 ring-sky-500' : 'border-transparent hover:border-slate-200'}`}><p className={`text-2xl font-bold tracking-tight sm:text-3xl ${tile.color}`}>{appointments.filter(item => (item.status || 'new') === tile.status).length}</p><p className={`mt-1.5 text-[10px] font-medium leading-snug sm:text-xs ${tile.color}`}>{tile.label}</p></button>)}</div>}
+                {activeTab === 'appointments' && <div className={identity.role === 'admin' ? 'mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4' : 'mb-5 grid'}>{[
+                  ...(identity.role === 'admin' ? [
+                    { status: 'new', label: 'Új megkeresés', color: 'text-sky-800', bg: 'bg-sky-50/70' },
+                    { status: 'no_answer', label: 'Nem vette fel', color: 'text-slate-800', bg: 'bg-slate-100' },
+                    { status: 'processed', label: 'Időpontot kapott', color: 'text-emerald-800', bg: 'bg-emerald-50/70' },
+                  ] : []),
+                  { status: 'callback_due', label: 'Esedékes visszahívás', color: 'text-amber-900', bg: 'bg-amber-50' },
+                ].map(tile => {
+                  const selected = filters.appointments.status === tile.status;
+                  const due = tile.status === 'callback_due';
+                  const count = due ? dueAppointments.length : appointments.filter(item => (item.status || 'new') === tile.status).length;
+                  return <button key={tile.status} type="button" onClick={() => {
+                    if (due && !selected) {
+                      setHygienistFilter('all');
+                      setClinicFilter('all');
+                      updateFilter({ ...initialFilter, status: tile.status, oldestFirst: true });
+                    } else updateFilter({ ...filters.appointments, status: selected ? 'all' : tile.status });
+                  }} aria-pressed={selected} className={`rounded-2xl border p-3 text-left transition sm:p-5 ${tile.bg} ${selected ? 'border-sky-500 ring-1 ring-sky-500' : 'border-transparent hover:border-slate-200'}`}>
+                    <span className={`block text-2xl font-bold tracking-tight sm:text-3xl ${tile.color}`}>{count}</span>
+                    <span className={`mt-1.5 block text-xs font-medium leading-snug ${tile.color}`}>{tile.label}</span>
+                  </button>;
+                })}</div>}
 
                 {/* APPOINTMENTS */}
                 {activeTab === 'appointments' && visibleAppointments.slice(0, visibleLimit).map(item => (
@@ -636,6 +679,7 @@ function AdminWorkspace() {
                         </div>
                         <p className="text-base font-semibold tracking-tight text-slate-900 break-words">{item.name}</p>
                         <span className="mt-2 block text-sm leading-relaxed text-slate-500">{item.treatment}</span>
+                        <FollowupSummary row={item} now={followupNow} />
                         {(item.nfc_card_id || item.requested_hygienist_id) && <span className="mt-2 inline-block rounded-lg bg-sky-50 px-3 py-2 text-xs font-semibold leading-relaxed text-sky-800">{nfcBookingLabel(item)}</span>}
                         {item.confirmed_appointment_local && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-800"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{formatAppointmentDateTime(item.confirmed_appointment_local) || item.confirmed_appointment_local}</p>}
                         {item.reminder_email_sent_at && <p className="mt-2 text-xs text-emerald-700">Emlékeztető elküldve: {formatDate(item.reminder_email_sent_at)}</p>}
@@ -690,16 +734,19 @@ function AdminWorkspace() {
                             </div>
                           )}
                         </div>
+                        <PatientFollowup row={item} now={followupNow} busy={actionLoading !== null}
+                          onBusy={busy => setActionLoading(busy ? 'followup-' + item.id : null)} refresh={fetchSecureData} />
                         <div className="bg-white rounded-xl p-3 border border-sky-100 space-y-2">
                           <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Adminisztráció</p>
-                          <select aria-label={`${item.name} státusza`} value={item.status || 'new'} disabled={actionLoading !== null} onChange={(e) => handleAppointmentStatusChange(item, e.target.value)} className="w-full min-h-12 p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-bold text-base text-gray-700 outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-60 sm:text-sm">
+                          <select aria-label={`${item.name} státusza`} value={item.status || 'new'} disabled={actionLoading !== null || Boolean(item.visit_completed_at)} onChange={(e) => handleAppointmentStatusChange(item, e.target.value)} className="w-full min-h-12 p-2.5 bg-gray-50 border border-gray-200 rounded-lg font-bold text-base text-gray-700 outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-60 sm:text-sm">
                             <option value="new">Új Kérelem</option>
                             <option value="no_answer">Felhívtuk – Nem vette fel</option>
                             <option value="processed">Időpontot kapott / Feldolgozva</option>
                             <option value="cancelled">Időpont sztornózva</option>
                             <option value="special">Különleges Egyeztetés</option>
                           </select>
-                          <button onClick={() => handleAction('appointments', item.id, 'hide')} className="w-full py-2.5 text-red-500 hover:bg-red-50 font-bold text-sm rounded-lg flex items-center justify-center gap-2 border border-red-100">
+                          {item.visit_completed_at && <p className="text-xs text-slate-600">A megjelenés rögzítése után a státusz már nem módosítható.</p>}
+                          <button disabled={actionLoading !== null} onClick={() => handleAction('appointments', item.id, 'hide')} className="w-full py-2.5 text-red-500 hover:bg-red-50 font-bold text-sm rounded-lg flex items-center justify-center gap-2 border border-red-100">
                             {actionLoading === `hide-${item.id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Trash2 className="w-4 h-4" /> Elrejtés</>}
                           </button>
                         </div>

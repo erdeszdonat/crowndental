@@ -1,4 +1,5 @@
 'use client';
+import ProstheticCalculator from '@/components/ProstheticCalculator';
 import LaserAftercareLink from '@/components/LaserAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
 import ItopAftercareLink from '@/components/ItopAftercareLink';
@@ -41,7 +42,7 @@ function ProblemSolution() {
 
 function ServicesSection() {
   const t = useTranslations('treatmentPages.fogsor');
-  const icons = [<Smile className="w-8 h-8" />, <Layers className="w-8 h-8" />, <Shield className="w-8 h-8" />, <Wrench className="w-8 h-8" />];
+  const icons = [Smile, Layers, Shield, Wrench].map(Icon => <Icon key={Icon.displayName} className="w-8 h-8" aria-hidden="true" />);
   const services = t.raw('services') as Array<{ title: string; desc: string; price: string }>;
   return (
     <section className="py-24 bg-gray-50 border-t border-gray-100">
@@ -69,7 +70,7 @@ function ServicesSection() {
 function Benefits() {
   const t = useTranslations('treatmentPages.fogsor');
   const ts = useTranslations('treatmentPages.shared');
-  const icons = [<Wrench className="w-6 h-6" />, <CheckCircle2 className="w-6 h-6" />, <Smile className="w-6 h-6" />, <Shield className="w-6 h-6" />];
+  const icons = [Wrench, CheckCircle2, Smile, Shield].map(Icon => <Icon key={Icon.displayName} className="w-6 h-6" aria-hidden="true" />);
   const benefitItems = t.raw('benefitItems') as Array<{ title: string; desc: string }>;
   return (
     <section className="py-24 bg-white border-t border-gray-100">
@@ -191,6 +192,7 @@ export default function FogsorClient({ imageUrl }: { imageUrl: string }) {
     <div className="crown-page bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main>
         <ServiceHero imageUrl={imageUrl} />
+        <ProstheticCalculator initial={{ kind: 'fogsor', material: 'composite', jaw: 'upper' }} />
         <ProblemSolution />
         <ServicesSection />
         <Benefits />

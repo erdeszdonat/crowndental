@@ -1,3 +1,5 @@
+import { articleEstimate } from '@/lib/prostheticArticles';
+import { estimateLink } from '@/lib/prostheticLinks';
 import { slovakImplantGuide } from '@/lib/slovakImplantGuide';
 import skMessages from '@/messages/sk.json';
 import { socialImage } from '@/lib/socialImage';
@@ -282,6 +284,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
   const isCrownQuote = locale === 'en' && canonicalSlug === crownQuoteGuideSlug;
   const article = isCrownQuote ? { ...post, content: crownGuideContent(post.content) } : post;
   const aphtha = canonicalSlug === laserGuideSlugs.afta[locale] ? laserNavigation(locale) : null;
+  const initialEstimate = articleEstimate(findBlogTranslation(canonicalSlug)?.group.hu ?? canonicalSlug);
   const beforeCover = aphtha ? (
     <aside className="mb-7 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--crown-line)] py-4">
       <strong className="text-[var(--crown-evergreen)]">{aphtha.afta}</strong>
@@ -302,7 +305,15 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
-      <BlogPostClient post={article} beforeCover={beforeCover} related={related} treatmentOptions={blogTreatmentOptions(canonicalSlug)} />
+      <BlogPostClient post={article} related={related} treatmentOptions={blogTreatmentOptions(canonicalSlug)}
+        beforeCover={initialEstimate ? <>
+          {beforeCover}
+          <a href="#arkalkulator" className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--crown-line)] px-4 py-2 text-sm font-bold text-[var(--crown-evergreen)]">
+            {estimateLink(locale, initialEstimate.kind)} <span aria-hidden="true">↓</span>
+          </a>
+        </> : beforeCover}
+        estimate={initialEstimate}
+      />
     </>
   );
 }

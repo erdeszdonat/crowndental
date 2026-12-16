@@ -1,5 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import type { EstimateSelection } from '@/lib/prostheticEstimate';
 import { priceSection } from '@/lib/priceSections';
 import { articleBookingTreatment, contextualArticleLink } from '@/lib/bookingTreatment';
 import { imagingPatientGuides, patientGuideLinks } from '@/lib/patientGuideLinks';
@@ -17,6 +19,8 @@ import Image from 'next/image';
 import { INTERNATIONAL_PATIENT_PATHS } from '@/lib/internationalPaths';
 import { sanityImageLoader } from '@/lib/sanityImage';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
+
+const ProstheticCalculator = dynamic(() => import('@/components/ProstheticCalculator'));
 
 const articleLinkCopy = {
   hu: {
@@ -106,9 +110,10 @@ function ImageCaption({ image, sourceLabel }: { image: ArticleImageData; sourceL
   );
 }
 
-export default function BlogPostClient({ post, beforeCover, related, treatmentOptions }: {
+export default function BlogPostClient({ post, beforeCover, estimate, related, treatmentOptions }: {
   post: BlogPost;
   beforeCover?: React.ReactNode;
+  estimate?: EstimateSelection;
   related: Array<{ slug: string; title: string }>;
   treatmentOptions?: string[];
 }) {
@@ -309,6 +314,8 @@ export default function BlogPostClient({ post, beforeCover, related, treatmentOp
             return result;
           })()}
         </div>
+
+        {estimate && <ProstheticCalculator key={slug} initial={estimate} />}
 
         <aside className="rounded-[2rem] border border-sky-100 bg-sky-50 p-5 sm:p-7 md:p-9">
           <h2 className="text-2xl font-extrabold text-slate-900">{linkCopy.heading}</h2>

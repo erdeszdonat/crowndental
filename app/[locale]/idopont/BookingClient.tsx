@@ -19,6 +19,9 @@ import { isLaserTreatmentId, laserBookingLabels, laserBookingOptions } from '@/l
 import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { bookingContactErrors, bookingContactFields, invalidBookingContacts, type BookingContactField } from '@/lib/bookingContact';
+import { bookingOptionsCopy, callbackLabels, callbackWindows, parseCallbackWindow, type CallbackWindow } from '@/lib/bookingCallback';
+import { takeEstimateTransfer } from '@/lib/estimateTransfer';
+import { estimateSummary, type EstimateSelection } from '@/lib/prostheticEstimate';
 import { isSmileTreatment, onSmileConsultation, smileCountLabel, type SmileSelection } from '@/lib/smileConsultation';
 import VeneerOfferCard from '@/components/VeneerOffer';
 
@@ -162,7 +165,30 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const [laserArea, setLaserArea] = useState(initialLaserArea ?? '');
   const [upgradeRequested, setUpgradeRequested] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [reviewOptIn, setReviewOptIn] = useState(false);
+  const [callbackWindow, setCallbackWindow] = useState<CallbackWindow | null>(null);
+  const [estimate, setEstimate] = useState<EstimateSelection | null>(null);
+  const [missingEstimate, setMissingEstimate] = useState(false);
+  const [resolvingEstimate, setResolvingEstimate] = useState(initialTreatmentSlug === 'fogsor' || initialTreatmentSlug === 'implantatum');
   const idempotencyKeyRef = useRef<string | null>(null);
+  const options = bookingOptionsCopy[safeLocale];
+  const windows = callbackLabels[safeLocale];
+  useEffect(() => {
+    // Wait until navigation has committed, including the fragment. Cancelled mounts
+    // (including React's development checks) must not consume the one-off transfer.
+    const frame = window.requestAnimationFrame(() => {
+      const transferred = takeEstimateTransfer(initialTreatmentSlug);
+      if (initialTreatmentSlug !== 'fogsor' && initialTreatmentSlug !== 'implantatum') return;
+      setResolvingEstimate(false);
+      if (!transferred) {
+        if (window.location.hash === '#kalkulacio') setMissingEstimate(true);
+        return;
+      }
+      setEstimate(transferred);
+      setStep(2);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialTreatmentSlug]);
   useEffect(() => {
     if (!isSmileTreatment(initialTreatmentSlug)) return;
     return onSmileConsultation(selection => {
@@ -189,6 +215,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const isOther = formData.treatment === 'egyeb';
   const upgrade = hygieneUpgradeFor(formData.treatment);
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
+  const attachedEstimate = estimate?.kind === selectedTreatment ? estimate : null;
   const diagnosticClinic = isDiagnosticTreatmentId(selectedTreatment) ? getAppointmentClinic(diagnosticClinicId) : null;
   const scan = diagnosticScans.find(scan => scan.id === selectedTreatment);
   const laser = isLaserTreatmentId(selectedTreatment) ? selectedTreatment : null;
@@ -200,6 +227,9 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const upgradePrice = upgrade ? t('hygieneUpgrade.perArch', { price: hygieneFee(safeLocale, upgrade.price) }) : '';
 
   useEffect(() => {
+    // A transferred selection opens the contact step directly. Do not count
+    // the initial server-rendered treatment selector as an extra step view.
+    if (resolvingEstimate) return;
     const measure = () => {
       if (!formVisibleRef.current) return;
       rememberBookingSource(window.location.pathname);
@@ -223,7 +253,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       observer?.disconnect();
       window.removeEventListener(ANALYTICS_READY_EVENT, measure);
     };
-  }, [safeLocale, step]);
+  }, [safeLocale, step, resolvingEstimate]);
 
   const markStarted = () => {
     if (!startedRef.current) {
@@ -239,6 +269,8 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
     if (invalidFields.length) setInvalidFields(previous => previous.filter(field => field !== name));
     if (name === 'treatment') {
       onTreatmentChange?.(value);
+      setEstimate(null);
+      setMissingEstimate(false);
       setLaserArea('');
       setUpgradeRequested(false);
       setSmileSelection(null);
@@ -292,6 +324,9 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
         name, nickname, email, phone,
         city: 'Esztergom',
         treatmentId: selectedTreatment,
+        callbackWindow,
+        prostheticEstimate: attachedEstimate,
+        reviewOptIn,
         laserArea: laserVisit?.id,
         treatment: treatmentDetail ? `${treatmentLabel}: ${treatmentDetail}` : treatmentLabel,
         analytics: bookingAnalyticsContext(),
@@ -329,6 +364,9 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
         // The booking is already saved; storage is only used to enhance the success page.
       }
       trackSiteEvent('booking_success', safeLocale, { step });
+      setEstimate(null);
+      setCallbackWindow(null);
+      setReviewOptIn(false);
       router.push(`${p}/idopont/sikeres`);
     } catch {
       trackSiteEvent('booking_error', safeLocale, { step, error: 'network' });
@@ -338,7 +376,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   };
 
   return (
-    <div ref={panelRef} className="crown-booking-panel min-w-0">
+    <div ref={panelRef} id="kalkulacio" className="crown-booking-panel min-w-0">
       <ol className="crown-booking-progress" aria-label={t('title')}>
         {copy.steps.map((label, i) => <li key={label} aria-current={step === i + 1 ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}
       </ol>
@@ -352,7 +390,19 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
           trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
         }}
         aria-busy={isSubmitting}>
-        <fieldset disabled={!interactive || isSubmitting} className="min-w-0 space-y-5">
+        <fieldset disabled={!interactive || resolvingEstimate || isSubmitting} className="min-w-0 space-y-5">
+          {missingEstimate && <p role="status" className="crown-booking-note">{options.missing}</p>}
+          {attachedEstimate && (
+            <section aria-labelledby="booking-estimate" className="rounded-xl border border-[var(--crown-line)] bg-[var(--crown-surface)] px-4 py-3 text-sm [overflow-wrap:anywhere]">
+              <h3 id="booking-estimate" className="font-semibold">{options.estimate}</h3>
+              <p className="mt-1 whitespace-pre-line">{estimateSummary(attachedEstimate, safeLocale)}</p>
+              <button type="button" className="min-h-11 font-semibold text-[var(--crown-accent)] underline" onClick={() => {
+                idempotencyKeyRef.current = null;
+                setSubmitError(null);
+                setEstimate(null);
+              }}>{options.remove}</button>
+            </section>
+          )}
           {step === 1 && <>
               <div>
                 <label htmlFor="booking-treatment" className="crown-field-label">{t('treatment')} *</label>
@@ -470,8 +520,26 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                   </div>
                 );
               })}
+              <div>
+                <label htmlFor="booking-callback" className="crown-field-label">{options.callback}</label>
+                <select id="booking-callback" className="crown-input" value={callbackWindow ?? ''} aria-describedby="booking-callback-note"
+                  onChange={event => {
+                    idempotencyKeyRef.current = null;
+                    setSubmitError(null);
+                    setCallbackWindow(parseCallbackWindow(event.currentTarget.value) ?? null);
+                  }}>
+                  <option value="">{windows.any}</option>
+                  {callbackWindows.map(id => <option key={id} value={id}>{windows[id]}</option>)}
+                </select>
+                <p id="booking-callback-note" className="crown-booking-note mt-2">{options.note}</p>
+              </div>
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-relaxed text-gray-800">
+                <input id="booking-review-opt-in" type="checkbox" checked={reviewOptIn} className="mt-0.5 h-5 w-5 shrink-0 accent-sky-700"
+                  onChange={event => { idempotencyKeyRef.current = null; setSubmitError(null); setReviewOptIn(event.target.checked); }} />
+                <span>{options.review}</span>
+              </label>
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <input type="checkbox" checked={marketingConsent} className="mt-1 h-5 w-5 shrink-0 accent-sky-700"
+                <input id="booking-marketing-opt-in" type="checkbox" checked={marketingConsent} className="mt-1 h-5 w-5 shrink-0 accent-sky-700"
                   onChange={event => { idempotencyKeyRef.current = null; setSubmitError(null); setMarketingConsent(event.target.checked); }} />
                 <span>
                   <span className="block text-sm font-semibold text-gray-900">{t('marketingOptInTitle')}</span>

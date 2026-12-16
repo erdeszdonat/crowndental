@@ -1,4 +1,7 @@
 'use client';
+import EuroToggle, { useEuroRate } from '@/components/EuroToggle';
+import { listPriceInEuro } from '@/lib/euroEstimate';
+import { estimateLink } from '@/lib/prostheticLinks';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import SharedTreatmentCard from '@/components/TreatmentCard';
 import { laserBookingPath, laserFee, laserFees, laserSlugs } from '@/lib/laserPrices';
@@ -77,8 +80,6 @@ const oldGermanAnchors: Record<string, string> = {
   diagnosztika: 'Diagnose', gyokerkezeles: 'Gyokerkezeles', fogpotlas: 'Nebelpotlas',
 };
 
-const EUR_RATE = 350;
-
 const priceBookingTreatments: Partial<Record<string, BookingTreatmentId>> = {
   allapotfelmeres: 'allapotfelmeres',
   fogtomes: 'fogtomes',
@@ -98,25 +99,11 @@ const priceBookingTreatments: Partial<Record<string, BookingTreatmentId>> = {
   implantatum: 'implantatum',
 };
 
-function hufToEur(priceStr: string): string {
-  const cleaned = priceStr.replace(/\s*(HUF|Ft)\s*/g, '').trim();
-  const parseNum = (s: string) => parseInt(s.trim().replace(/[\s.,]/g, ''), 10);
-  if (cleaned.includes('–') || cleaned.includes('-')) {
-    const parts = cleaned.split(/\s*[–-]\s*/);
-    const nums = parts.map(parseNum);
-    if (nums.length === 2 && nums.every(n => !isNaN(n))) {
-      return `~€${Math.ceil(nums[0] / EUR_RATE)} – €${Math.ceil(nums[1] / EUR_RATE)}`;
-    }
-  }
-  const num = parseNum(cleaned);
-  return !isNaN(num) && num > 0 ? `~€${Math.ceil(num / EUR_RATE)}` : '';
-}
-
 function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: VeneerOffer }) {
   const directOffer = useVeneerOffer('direkt-hej', initialDirectOffer);
   const t = useTranslations('treatments');
   const locale = useLocale();
-  const showEur = locale === 'en' || locale === 'sk' || locale === 'de';
+  const euro = useEuroRate();
   const site = getSiteCopy(locale);
   const language = normalizeVeneerLocale(locale);
   const laser = laserNavigation(language);
@@ -150,6 +137,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
           </motion.p>
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600">{site.location}</p>
           <div className="mt-4 flex justify-center"><ClinicPhoneLinks compact /></div>
+          <div className="mt-3 flex justify-center"><EuroToggle {...euro} /></div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
             {priceCategories.map(({ id, title }) => <a key={id} href={'#' + id} className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4">
               {title}
@@ -164,11 +152,21 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
               <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-6 sm:px-8 py-5 sm:py-6">
                 <h3 id={locale === 'de' ? oldGermanAnchors[category.id] : undefined} className="scroll-mt-28 text-xl sm:text-2xl font-bold text-white">{category.title}</h3>
               </div>
+              {(category.id === 'fogpotlas' || category.id === 'szajsebeszet') && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-[var(--crown-line)] bg-[var(--crown-surface)] px-6 py-2 sm:px-8">
+                  <Link prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-sky-800 underline underline-offset-4"
+                    href={veneerPath(locale, category.id === 'fogpotlas' ? '/kezelesek/fogsor#arkalkulator' : '/kezelesek/implantatum#arkalkulator')}>
+                    {estimateLink(locale, category.id === 'fogpotlas' ? 'fogsor' : 'implantatum')}<ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <EuroToggle {...euro} />
+                </div>
+              )}
               {category.id === 'lagylezer-terapia' && <p className="border-b border-[var(--crown-line)] bg-[var(--crown-surface)] px-6 py-4 text-sm leading-relaxed sm:px-8">
                 {laser.lead}
               </p>}
               <div className="divide-y divide-gray-100">
                 {category.items.map((item, itemIndex) => {
+                  const converted = euro.rate && listPriceInEuro(item.price, locale, euro.rate);
                   const bookingId = item.diagnostic ?? (item.slug && priceBookingTreatments[item.slug]);
                   const bookingPath = item.bookingPath ?? (bookingId ? '/idopont?kezeles=' + bookingId : undefined);
                   const detailsPath = item.diagnostic ? '/diagnosztika#vizsgalatok' : item.slug && '/kezelesek/' + item.slug;
@@ -181,9 +179,9 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
                         <span className={`text-lg sm:text-xl font-bold whitespace-nowrap ${item.highlight ? 'bg-gradient-to-r from-sky-600 to-sky-600 bg-clip-text text-transparent' : 'text-gray-900'}`}>
                           {item.price}
                         </span>
-                        {showEur && hufToEur(item.price) && (
+                        {converted && (
                           <span className="text-sm font-medium text-emerald-600 whitespace-nowrap">
-                            {hufToEur(item.price)}
+                            {converted}
                           </span>
                         )}
                         {bookingPath && (

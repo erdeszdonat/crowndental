@@ -15,7 +15,15 @@ export type PeriodReport = {
     series: { day: string; sessions: number; views: number; booking_events: number }[];
     sources: { name: string; sessions: number; booking_events: number }[] };
 };
-export type AnalyticsReport = { range: DateRange; previousRange: DateRange; current: PeriodReport; previous: PeriodReport;
+export type ClinicDiscovery = {
+  clinic: 'belvaros' | 'primas-sziget';
+  sessions: number;
+  calls: number;
+  requests: number;
+  confirmed: number;
+};
+
+export type AnalyticsReport = { clinicDiscovery: ClinicDiscovery[] | null; range: DateRange; previousRange: DateRange; current: PeriodReport; previous: PeriodReport;
   meta: { installed_at: string; ga_imported_at: string | null; ga_through: string | null; firstBooking: string | null; generatedAt: string } };
 export function percent(numerator: number, denominator: number): number | null { return denominator > 0 ? numerator / denominator * 100 : null; }
 export function change(current: number, previous: number): number | null { return previous > 0 ? (current - previous) / previous * 100 : null; }

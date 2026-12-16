@@ -52,7 +52,7 @@ function environment({ role = 'admin', appointment = {}, readError = null, missi
   const fixture = {
     id: 'test-appointment-id', name: 'Test Patient', nickname: 'Test', email: 'patient@example.invalid', phone: '+36301234567',
     city: 'Esztergom', status: 'new', treatment: 'Általános konzultáció', locale: 'hu',
-    confirmed_clinic_id: null, confirmed_appointment_local: null,
+    confirmed_clinic_id: null, confirmed_appointment_local: null, is_hidden: false, visit_completed_at: null,
     confirmation_email_idempotency_key: null, confirmation_sending_token: null, confirmation_sending_started_at: null, ...appointment,
   };
   const json = (body, options) => Response.json(body, options);
@@ -803,4 +803,21 @@ test('laser confirmation preserves the requested time in Google Calendar and ICS
       if (id === 'afta') assert.doesNotMatch(visibleText(html), /10[ ,.]*000 (Ft|HUF)|CBCT/);
     }
   }
+});
+
+test('completed or hidden visits cannot trigger fresh status emails and active mail locks block hiding', async () => {
+  for (const appointment of [{ visit_completed_at: new Date().toISOString() }, { is_hidden: true }]) {
+    const env = environment({ appointment });
+    for (const value of ['processed', 'cancelled', 'new', 'no_answer', 'special']) {
+      assert.equal((await env.submit({ value, statusNote: 'Test' })).status, 409);
+    }
+    assert.equal(env.emails.length, 0);
+    assert.equal(env.updates.length, 0);
+  }
+  const locked = environment({ appointment: { confirmation_sending_token: 'in-flight', confirmation_sending_started_at: new Date().toISOString() } });
+  assert.equal((await locked.submit({ action: 'hide' })).status, 409);
+  assert.equal(locked.state.is_hidden, false);
+  const completed = environment({ appointment: { visit_completed_at: new Date().toISOString() } });
+  assert.equal((await completed.submit({ action: 'hide' })).status, 200);
+  assert.equal(completed.state.is_hidden, true);
 });
