@@ -206,7 +206,7 @@ async function CrownPriceSummary() {
         ))}
       </dl>
       <p className="mb-3 text-sm leading-relaxed">
-        Your final dental crown quote depends on the examination. Ask whether it includes a temporary crown, X-rays or any treatment needed first.
+        The crown costs the same on an implant as on a natural tooth. The implant and abutment are separate items. Ask whether your quote includes a temporary crown, X-rays or any treatment needed first.
       </p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <Link prefetch={false} href="/en/idopont?kezeles=koronak-hidak" className="inline-flex min-h-11 items-center rounded-xl bg-[#214438] px-4 py-2 text-sm font-semibold text-white">Request a crown consultation</Link>
@@ -222,6 +222,7 @@ async function DenturePriceSummary() {
   const categories = t.raw('priceCategories') as Array<{ id: string; items: Array<{ feeId?: string; price: string }> }>;
   const fees = categories.find(category => category.id === 'fogpotlas')?.items ?? [];
   const denture = fees.find(item => item.feeId === 'composite-denture');
+  const metal = fees.find(item => item.feeId === 'metal-denture');
   const reline = fees.find(item => item.feeId === 'denture-reline');
 
   return (
@@ -231,6 +232,10 @@ async function DenturePriceSummary() {
         {denture && <div className="flex items-baseline justify-between gap-4 py-2">
           <dt>Új, teljes fogsor kompozit fogakkal, egy állcsontra</dt>
           <dd className="shrink-0 font-semibold">{denture.price}</dd>
+        </div>}
+        {metal && <div className="flex items-baseline justify-between gap-4 py-2">
+          <dt>Fémlemezes fogsor egy állcsontra</dt>
+          <dd className="shrink-0 font-semibold">{metal.price}</dd>
         </div>}
         {reline && <div className="flex items-baseline justify-between gap-4 py-2">
           <dt>Meglévő fogsor alábélelése</dt>

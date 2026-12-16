@@ -26,6 +26,8 @@ const { patientGuideLinks } = load('./patientGuideLinks');
 const locales = ['hu', 'sk', 'en', 'de'];
 const quote = (material, jaw) => ({ kind: 'fogsor', material, ...(jaw && { jaw }) });
 const implant = (brand, count) => ({ kind: 'implantatum', brand, count });
+const retained = { ...quote('retained', 'upper'), base: 'metal', brand: 'alpha', count: 2, abutment: 'multi', abutmentCount: 2 };
+const crowned = { ...implant('alpha', 1), abutment: 'standard', abutmentCount: 1, crown: 'ceramic', crownCount: 1 };
 const plain = value => JSON.parse(JSON.stringify(value));
 const rate = { source: 'ECB', date: '2026-12-15', hufPerEur: 400 };
 
@@ -35,19 +37,24 @@ test('only visible fields are accepted, including whole implant counts from 1 to
     quote('composite'), quote('metal', 'left'), quote('reline', 'both'), quote('unsure', 'upper'),
     quote('retained', 'lower'), quote('toString', 'upper'), implant('unknown', 1),
     ...[0, -1, 1.5, '2', 5, Infinity, NaN].map(count => implant('dio', count)),
+    { ...retained, cost: 1 }, { ...retained, base: 'reline' }, { ...retained, count: 9 }, { ...retained, jaw: 'other' },
+    { ...retained, crown: 'ceramic', crownCount: 1 }, { ...retained, abutment: 'other' }, { ...retained, abutmentCount: 0 },
+    { ...crowned, abutment: 'skip' }, { ...crowned, abutmentCount: 1.5 }, { ...crowned, crownCount: '1' },
+    { ...crowned, crownCount: 17 }, { ...crowned, crown: 'none' }, { ...crowned, crown: 'metal' },
+    { ...crowned, abutmentCount: 48 }, { ...crowned, crownCount: 0 }, { ...crowned, abutment: 'standard+multi' },
+    { ...crowned, summaryHu: 'fake' }, { ...crowned, total: 1 }, { ...crowned, base: 'metal' },
   ]) assert.equal(parseEstimate(candidate), null, JSON.stringify(candidate));
 });
 
-test('both jaws cost twice the listed price, metal frames have a starting price and relining is a single fee', () => {
+test('both jaws cost twice the listed price, metal frames have a fixed price and relining is a single fee', () => {
   for (const material of ['metal', 'composite']) {
     for (const jaw of ['both', 'lower', 'upper']) {
       const selection = quote(material, jaw);
       assert.deepEqual(plain(parseEstimate(selection)), selection);
       const result = estimateFees(selection);
-      const expected = (material === 'metal' ? 150000 : 110000) * (jaw === 'both' ? 2 : 1);
+      const expected = (material === 'metal' ? 200000 : 110000) * (jaw === 'both' ? 2 : 1);
       assert.deepEqual(plain(result.total), { min: expected, max: expected });
-      assert.equal(result.startingAt, material === 'metal');
-      if (material === 'metal') assert.match(estimateSummary(selection, 'hu'), /Ft-tól/);
+      assert.doesNotMatch(estimateSummary(selection, 'hu'), /Ft-tól/);
     }
   }
   assert.equal(estimateFees(quote('reline')).total.min, 25000);
@@ -59,18 +66,18 @@ test('both jaws cost twice the listed price, metal frames have a starting price 
   }
 });
 
-test('each implant has one abutment, alternatives are never added together and all summaries exclude crowns', () => {
+test('legacy implant selections keep the standard abutment, separated alternatives and no crown', () => {
   for (const brand of ['alpha', 'dio', 'compare']) for (const count of [1, 2, 3, 4]) {
     const selection = implant(brand, count);
     assert.deepEqual(plain(parseEstimate(selection)), selection);
     const result = estimateFees(selection);
-    assert.deepEqual(plain(result.support), { min: 15000 * count, max: 30000 * count });
+    assert.deepEqual(plain(result.parts), [{ type: 'standard', count, cost: { min: 20000 * count, max: 20000 * count } }]);
     assert.equal(result.options.length, brand === 'compare' ? 2 : 1);
     for (const option of result.options) {
       const base = option.name === 'DIO' ? 240000 : 180000;
-      assert.deepEqual(plain(option.total), { min: (base + 15000) * count, max: (base + 30000) * count });
+      assert.deepEqual(plain(option.total), { min: (base + 20000) * count, max: (base + 20000) * count });
     }
-    for (const [locale, exclusion] of Object.entries({ hu: /korona.*nélkül/, sk: /bez korunky/, de: /ohne Krone/, en: /excluding crowns/ })) {
+    for (const [locale, exclusion] of Object.entries({ hu: /Korona nélkül/, sk: /Bez korunky/, de: /Ohne Krone/, en: /Exclude crowns/ })) {
       const summary = estimateSummary(selection, locale);
       assert.match(summary, exclusion);
       assert.equal(summary.includes('Alpha Bio'), brand !== 'dio');
@@ -80,21 +87,68 @@ test('each implant has one abutment, alternatives are never added together and a
   }
 });
 
+test('implant crowns reuse the ordinary crown prices and all selected quantities survive the transfer', () => {
+  for (const [crown, price] of [['ceramic', 55000], ['zirconia', 65000]]) {
+    for (const [abutment, fee] of [['standard', 20000], ['multi', 43000], ['skip', 0]]) {
+      const selection = { ...crowned, crown, abutment, abutmentCount: fee ? 1 : 0 };
+      assert.deepEqual(plain(parseEstimate(selection)), selection);
+      const result = estimateFees(selection);
+      const expected = 180000 + fee + price;
+      assert.deepEqual(plain(result.options[0].total), { min: expected, max: expected });
+      assert.deepEqual(plain(result.parts.map(part => part.type)), fee ? [abutment, crown] : [crown]);
+      for (const locale of locales) assert.ok(estimateSummary(selection, locale).replace(/\D/g, '').endsWith(String(expected)));
+    }
+  }
+  const plan = { ...crowned, count: 3, crownCount: 4, abutment: 'multi', abutmentCount: 2, brand: 'compare' };
+  const expected = [3 * 180000, 3 * 240000].map(base => base + 2 * 43000 + 4 * 55000);
+  assert.deepEqual(plain(estimateFees(plan).options.map(option => option.total.min)), expected);
+  assert.match(estimateSummary(plan, 'hu'), /3 × implantátum.*2 × Multi-unit.*4 × Fémkerámia.*Alpha Bio.*DIO/);
+  const skipped = { ...plan, abutment: 'skip', abutmentCount: 0, crown: 'none', crownCount: 0 };
+  assert.deepEqual(plain(estimateFees(skipped).parts), []);
+  assert.match(estimateSummary(skipped, 'hu'), /Felépítmény nélkül.*Korona nélkül/);
+});
+
+test('retained dentures charge selected implant and abutment counts once for the entire plan, and a denture per jaw', () => {
+  assert.equal(estimateFees(retained).options[0].total.min, 646000);
+  for (const jaw of ['both', 'lower', 'upper']) for (const base of ['metal', 'composite']) {
+    const selection = { ...retained, jaw, base, brand: 'compare', count: 8, abutmentCount: 6 };
+    assert.deepEqual(plain(parseEstimate(selection)), selection);
+    const fees = estimateFees(selection);
+    const denture = (base === 'metal' ? 200000 : 110000) * (jaw === 'both' ? 2 : 1);
+    assert.deepEqual(plain(fees.parts.map(part => part.type)), ['multi', base]);
+    for (const option of fees.options) {
+      const expected = (option.name === 'DIO' ? 240000 : 180000) * 8 + 43000 * 6 + denture;
+      assert.deepEqual(plain(option.total), { min: expected, max: expected });
+      for (const locale of locales) {
+        const summary = estimateSummary(selection, locale);
+        assert.match(summary, /8 × .*6 × .*Multi-unit.*Alpha Bio.*DIO/);
+        assert.ok(summary.replace(/\D/g, '').includes(String(expected)));
+      }
+    }
+  }
+});
+
 test('all four public price lists agree with the calculator in HUF and at the same sample EUR rate', () => {
   const compared = estimateFees(implant('compare', 1));
-  const calculate = [
-    estimateFees(quote('composite', 'upper')).total, estimateFees(quote('metal', 'upper')).total, estimateFees(quote('reline')).total,
-    compared.options[1].base, compared.options[0].base, compared.support,
-  ];
+  const calculate = {
+    'composite-denture': estimateFees(quote('composite', 'upper')).total,
+    'metal-denture': estimateFees(quote('metal', 'upper')).total,
+    'denture-reline': estimateFees(quote('reline')).total,
+    'dio-implant': compared.options[1].base, 'alpha-implant': compared.options[0].base,
+    'standard-abutment': compared.parts[0].cost,
+    'multi-unit-abutment': estimateFees({ ...crowned, abutment: 'multi' }).parts[0].cost,
+    'metal-ceramic-crown': estimateFees(crowned).parts[1].cost,
+    'zirconia-crown': estimateFees({ ...crowned, crown: 'zirconia' }).parts[1].cost,
+  };
   for (const locale of locales) {
     const categories = JSON.parse(read('messages/' + locale + '.json')).treatments.priceCategories;
-    const items = categories.flatMap(c => c.items).filter(item => ['fogsor', 'implantatum'].includes(item.slug));
-    assert.equal(items.length, calculate.length);
-    items.forEach((item, index) => {
+    const items = categories.flatMap(c => c.items).filter(item => Object.hasOwn(calculate, item.feeId));
+    assert.deepEqual(items.map(item => item.feeId).sort(), Object.keys(calculate).sort());
+    for (const item of items) {
       const values = item.price.replace(/[\s.,]/g, '').match(/\d+/g).map(Number);
-      assert.deepEqual(plain(calculate[index]), { min: values[0], max: values.at(-1) });
-      assert.equal(listPriceInEuro(item.price, locale, rate), approximateEuro(calculate[index], locale, rate));
-    });
+      assert.deepEqual(plain(calculate[item.feeId]), { min: values[0], max: values.at(-1) });
+      assert.equal(listPriceInEuro(item.price, locale, rate), approximateEuro(calculate[item.feeId], locale, rate));
+    }
   }
 });
 

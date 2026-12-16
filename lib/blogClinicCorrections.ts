@@ -1,3 +1,5 @@
+import { correctBlogFees } from './blogFeeCorrections';
+
 // These archived articles predate the current two-clinic information. Restrict
 // corrections to the original phrases so new editorial copy remains untouched.
 const founderSk = 'aranykoszorus-mester-pribeh-zakladatela-crown-dental-a-30-rokov-odbornosti';
@@ -37,7 +39,8 @@ const substitutions = new Map<string, Array<[string, string]>>([
 
 type Block = { style?: string; children?: Array<{ text?: string }> };
 
-export function correctBlogClinics<T extends { content?: unknown[]; seoDescription?: string }>(slug: string, post: T): T {
+export function correctBlogClinics<T extends { content?: unknown[]; seoDescription?: string; _updatedAt?: string }>(slug: string, source: T): T {
+  const post = correctBlogFees(slug, source);
   const changes = substitutions.get(slug);
   if (!changes) return post;
   const correct = (text: string) => changes.reduce((value, [from, to]) => value.replaceAll(from, to), text);

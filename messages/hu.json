@@ -517,7 +517,7 @@
           { "name": "Cirkónium korona (fémmentes)", "price": "65.000 Ft", "highlight": true, "slug": "koronak-hidak", "feeId": "zirconia-crown" },
           { "name": "Egyéni fogszínek készítése (foganként)", "price": "15.000 Ft", "slug": "fogtechnikai-megoldasok" },
           { "name": "Kivehető fogsor egy állcsontra (kompozit)", "price": "110.000 Ft", "slug": "fogsor", "feeId": "composite-denture" },
-          { "name": "Fémlemezes fogsor egy állcsontra", "price": "150.000 Ft", "slug": "fogsor" },
+          { "name": "Fémlemezes fogsor egy állcsontra", "price": "200.000 Ft", "slug": "fogsor", "feeId": "metal-denture" },
           { "name": "Régi híd eltávolítása (pillér foganként)", "price": "12.000 Ft", "slug": "koronak-hidak" },
           { "name": "Fogsor alábélelés", "price": "25.000 Ft", "slug": "fogsor", "feeId": "denture-reline" }
         ]
@@ -529,10 +529,11 @@
           { "name": "Foghúzás műtéttel", "price": "55.000 Ft", "slug": "szajsebeszet" },
           { "name": "Bölcsességfog eltávolítása", "price": "55.000 Ft", "slug": "szajsebeszet" },
           { "name": "Gyökércsúcs rezekció", "price": "55.000 Ft", "slug": "szajsebeszet" },
-          { "name": "DIO Implantátum", "price": "240.000 Ft", "highlight": true, "slug": "implantatum" },
-          { "name": "ALPHA BIO Implantátum", "price": "180.000 Ft", "slug": "implantatum" },
+          { "name": "DIO Implantátum", "price": "240.000 Ft", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
+          { "name": "ALPHA BIO Implantátum", "price": "180.000 Ft", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Csontpótlás (az ellátáshoz tartozó sinus lifttel)", "price": "200.000 Ft" },
-          {"name": "Implantátumfelépítmény", "price": "15.000–30.000 Ft", "slug": "implantatum"},
+          {"name": "Implantátumfelépítmény", "price": "20.000 Ft", "slug": "implantatum", "feeId": "standard-abutment"},
+          {"name": "Multi-unit felépítmény", "price": "43.000 Ft", "slug": "implantatum", "feeId": "multi-unit-abutment"},
           {"name": "Nagy műtéti díj", "price": "Díjmentes"},
           {"name": "Gyógyulási csavar", "price": "Díjmentes"},
           {"name": "Technikai analóg", "price": "Díjmentes"},
@@ -646,8 +647,8 @@
     "implantatum": {
       "heroBadge": "Prémium Szolgáltatás",
       "heroTitle": "Fogászati implantátum",
-      "heroDesc": "Alpha Bio vagy DIO implantátumot tervez? Nézze meg az implantátum és a felépítmény külön díját, majd kérjen konzultációt Esztergomban.",
-      "heroPriceLabel": "Árak már",
+      "heroDesc": "Esztergomban az Alpha Bio implantátum 180 000 Ft, a DIO 240 000 Ft. A felépítmény típustól függően 20 000 Ft vagy 43 000 Ft. A koronát külön számoljuk.",
+      "heroPriceLabel": "Implantátum ára",
       "heroPriceValue": "180.000 Ft-tól",
       "quoteAnalyzerBadge": "AI Ár-kalkulátor",
       "quoteAnalyzerTitle": "Sokallja az árajánlatot?",
@@ -678,7 +679,7 @@
         { "title": "Átadás", "desc": "Rögzítjük a végleges koronát. Úgy használhatja, mint az eredeti fogát!", "time": "30 perc" }
       ],
       "faqs": [
-        { "q": "Mennyibe kerül egy implantátum?", "a": "Az Alpha Bio implantátum ára 180 000 Ft, a DIO implantátumé 240 000 Ft. Az implantátumfelépítmény és a fogpótlás külön tétel. A teljes árat a kezelési tervben részletezzük." },
+        { "q": "Mennyibe kerül egy implantátum?", "a": "Az Alpha Bio implantátum darabja 180 000 Ft, a DIO-é 240 000 Ft. A standard felépítmény 20 000 Ft, a Multi-unit felépítmény 43 000 Ft darabonként. A felépítmény típusát a kezelési terv határozza meg. A korona külön tétel, implantátumra is ugyanannyiba kerül, mint saját fogra. Fémkerámiából 55 000 Ft, cirkóniumból 65 000 Ft darabonként." },
         { "q": "Fáj a beültetés?", "a": "Helyi érzéstelenítést alkalmazunk, ezért a beavatkozás közbeni fájdalmat igyekszünk minimálisra csökkenteni. Nyomásérzés és átmeneti utópanasz előfordulhat." },
         { "q": "Meddig tart a gyógyulás?", "a": "A csontosodás általában 3-6 hónapot vesz igénybe." },
         { "q": "Miért olcsóbb a Crown Dental?", "a": "A saját, helyben lévő laborunk miatt nem kell közvetítői díjakat fizetnie, ez Önnek megtakarítás." }
@@ -687,8 +688,8 @@
     "fogsor": {
       "heroBadge": "Saját fogtechnikai labor",
       "heroTitle": "Kivehető fogpótlás és fogsor",
-      "heroDesc": "Részleges és teljes fogsor készítése saját fogtechnikai laborral. A konzultáción megbeszéljük a rögzítés, a próbák és a későbbi igazítás lehetőségeit.",
-      "heroPriceLabel": "Prémium minőség",
+      "heroDesc": "A kompozit fogsor állcsontonként 110 000 Ft, a fémlemezes 200 000 Ft. Nézze meg, hogyan számoljuk ki az implantátumon rögzített fogsor árát Esztergomban.",
+      "heroPriceLabel": "Fogsor állcsontonként",
       "heroPriceValue": "110.000 Ft-tól",
       "problemTitle": "A Probléma: Részleges vagy teljes foghiány",
       "problemDesc": "A nagymértékű foghiány nem csak esztétikai kérdés. Megnehezíti a rágást, torzítja az arcvonásokat és csökkenti az önbizalmat. A rosszul illeszkedő fogsorok feltörik az ínyt és kényelmetlenek.",
@@ -698,8 +699,8 @@
       "servicesTitle": "Fogpótlási megoldásaink",
       "services": [
         { "title": "Teljes kivehető fogsor", "desc": "Esztétikus, prémium kompozit fogakkal készült teljes protézis.", "price": "110.000 Ft / állcsont" },
-        { "title": "Fémlemezes részleges fogsor", "desc": "Rendkívül stabil, rejtett elhorgonyzású protézis, ami a meglévő fogakhoz támaszkodik.", "price": "150.000 Ft-tól" },
-        { "title": "Implantátumon rögzített fogsor", "desc": "A maximális stabilitásért! 2 vagy 4 implantátumra pattintható fogsor.", "price": "Egyedi árajánlat alapján" },
+        { "title": "Fémlemezes részleges fogsor", "desc": "Rendkívül stabil, rejtett elhorgonyzású protézis, ami a meglévő fogakhoz támaszkodik.", "price": "200.000 Ft / állcsont" },
+        { "title": "Implantátumon rögzített fogsor", "desc": "Az implantátumok, a felépítmények és a választott fogsor díját a kezelési tervben szereplő darabszámok szerint adjuk össze.", "price": "Tételes árbecslés" },
         { "title": "Fogsor alábélelés", "desc": "Ha a régi fogsora már lazává vált, saját laborunk gyorsan az új ínyvonalhoz igazítja.", "price": "25.000 Ft" }
       ],
       "benefitsTitle": "A kényelmes protézis titka",
@@ -719,12 +720,13 @@
       "ctaTitle": "Egyeztessen időpontot még ma!",
       "ctaDesc": "Jöjjön el hozzánk egy szakorvosi konzultációra, és találjuk meg közösen a megfelelő fogpótlást!",
       "faqs": [
+        { "q": "Hogyan számolják ki az implantátumon rögzített fogsor árát?", "a": "A választott fogsor állcsontonkénti díjához hozzáadjuk a kezelési tervben szereplő implantátumok és felépítmények árát. A standard felépítmény darabja 20 000 Ft, a Multi-unit felépítményé 43 000 Ft. Egy felépítményre csak a választott típus díját számoljuk fel." },
         { "q": "Kieshet a kivehető fogsor beszéd vagy evés közben?", "a": "A prémium minőségű fogsorok pontosan illeszkednek a vákuumhatás révén. Ha a csontállomány kevés, az implantátumon rögzített fogsort javasoljuk." },
         { "q": "Mennyi idő alatt készül el a teljes fogsor?", "a": "Mivel saját fogtechnikai laborral rendelkezünk, általában 1-2 hét alatt teljesen elkészül a protézis a próbákkal együtt." },
         { "q": "Mit tegyek, ha a régi fogsorom már laza és mozog?", "a": "Saját laborunkban gyorsan elvégezzük a fogsor alábélelését, így újra pontosan és stabilan fog illeszkedni." },
         { "q": "Természetesen néz majd ki a műfogsor?", "a": "Igen! Laboratóriumunkban prémium, élethű fogakkal dolgozunk, amelyek színét és formáját az Ön arcvonásaihoz igazítjuk." }
       ],
-      "metaDescription": "Részleges és teljes fogsor készítése saját fogtechnikai laborral. A konzultáción megbeszéljük a rögzítés, a próbák és a későbbi igazítás lehetőségeit."
+      "metaDescription": "A kompozit fogsor állcsontonként 110 000 Ft, a fémlemezes 200 000 Ft. Nézze meg, hogyan számoljuk ki az implantátumon rögzített fogsor árát Esztergomban."
     },
     "koronak-hidak": {
       "heroBadge": "Saját fogtechnikai labor",
@@ -756,6 +758,7 @@
       "ctaTitle": "Egyeztessen időpontot még ma!",
       "ctaDesc": "Jöjjön el állapotfelmérésre, és tudja meg, melyik fogpótlás a legjobb Önnek.",
       "faqs": [
+        { "q": "Többe kerül a korona, ha implantátumra készül?", "a": "A korona ára saját fogra és implantátumra is ugyanannyi. A fémkerámia korona darabja 55 000 Ft, a cirkóniumkoronáé 65 000 Ft. Az implantátum és a felépítmény külön tétel." },
         { "q": "Fémkerámia vagy Cirkónium koronát válasszak?", "a": "A cirkónium fémmentes és természetes hatású, frontfogakhoz ezt javasoljuk. A fémkerámia rendkívül erős, rágófogakhoz kiváló." },
         { "q": "Fájdalmas a fog csiszolása?", "a": "Nem. Helyi érzéstelenítésben végezzük, így semmit sem fog érezni a folyamat alatt." },
         { "q": "Lesz fogam a végleges pótlás elkészültéig?", "a": "Igen! Azonnal készítünk ideiglenes koronát, így nem távozik hiányzó foggal." },
