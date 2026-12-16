@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowDownToLine, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Clock3, Info, Loader2, RefreshCw, Target, Users } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Info, Loader2, RefreshCw, Target, Users } from 'lucide-react';
 import { localDay, presetRange, rangeDays, type DateRange } from '@/lib/analyticsDates';
-import { change, PAGE_NAMES, percent, type AnalyticsReport, type Breakdown } from '@/lib/analyticsReport';
+import { change, PAGE_NAMES, percent, type AnalyticsReport, type Breakdown, type ClinicDiscovery } from '@/lib/analyticsReport';
 import styles from './analytics.module.css';
 
 const n = (value: number) => Number(value || 0).toLocaleString('hu-HU');
@@ -15,12 +15,22 @@ const dateLabel = (day: string) => day.replaceAll('-', '.');
 const presets = [['today','Ma'],['yesterday','Tegnap'],['7d','Utolsó 7 nap'],['last_week','Előző hét'],['30d','Utolsó 30 nap'],['this_month','Ez a hónap'],['last_month','Előző hónap'],['this_year','Ez az év'],['last_year','Előző év']];
 const tabs = [['sources','Források'],['campaigns','Kampányok'],['landingPages','Belépőoldalak'],['devices','Eszközök'],['languages','Nyelvek']];
 
+const discoveryTitle = 'A Google Cégprofilokról érkező látogatások';
+const discoveryHeaders = ['Belépési forrás', 'Mért honlaplátogatás', 'Kattintás telefonszámra', 'Időpontkérés', 'Időpontot kapott'];
+const discoveryNote = 'A táblázat a mérőkódos linkkel érkező, méréshez hozzájáruló látogatók adatait összesíti. A kezelés helyszíne eltérhet a belépési forrástól. Az utolsó oszlop csak az „Időpontot kapott” státuszt tartalmazza, a különleges egyeztetéseket kihagyja. A honlapon a telefonszámra kattintásokat számoljuk. A hívások létrejöttét nem mérjük.';
+const discoveryUnavailable = 'A Google Cégprofilok adatai most nem érhetők el.';
+function discoveryRow(row: ClinicDiscovery) {
+  return [row.clinic === 'belvaros' ? 'Belváros · Petőfi utca' : 'Prímás-sziget', row.sessions, row.calls, row.requests, row.confirmed];
+}
+
 function exportCsv(report: AnalyticsReport) {
   const lines: unknown[][] = [['Crown Dental elemzések', report.range.from, report.range.to],['Időzóna','Europe/Budapest'],[],
     ['NAP','IDŐPONTKÉRÉS','VISSZAIGAZOLT','MÉRT LÁTOGATÁS','OLDALMEGTEKINTÉS'],
     ...report.current.series.map(r => [r.day,r.requests,r.confirmed,r.sessions,r.views]),[],
     ['BONTÁS','NÉV','LÁTOGATÁS','KÉRÉS','VISSZAIGAZOLT','FOGLALÓ MUNKAMENET'],
     ...Object.entries(report.current.breakdowns).flatMap(([kind,rows]) => rows.map(r => [kind,r.name,r.sessions,r.requests,r.confirmed,r.booked_sessions])),[],
+    [discoveryTitle], [discoveryNote], discoveryHeaders,
+    ...(report.clinicDiscovery ? report.clinicDiscovery.map(discoveryRow) : [[discoveryUnavailable]]), [],
     ['GA ELŐZMÉNY – importálva',report.meta.ga_imported_at,'Adatok eddig',report.meta.ga_through],
     ['NAP','GA LÁTOGATÁS','GA MEGTEKINTÉS','GA FOGLALÁSI ESEMÉNY'],
     ...report.current.ga.series.map(r => [r.day,r.sessions,r.views,r.booking_events])];
@@ -126,6 +136,14 @@ export default function AnalyticsDashboard() {
       <section className={styles.panel}><div className={styles.panelHead}><div><h3>Honnan jönnek a foglalások?</h3><p>Az adott munkamenet első forrása · a nem mért kérések külön sorban</p></div><input className={styles.search} aria-label="Bontás keresése" placeholder="Keresés a bontásban…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
         <div className={styles.tabs}>{tabs.map(([key,title])=><button aria-pressed={dimension===key} key={key} onClick={()=>{setDimension(key);setQuery('');}}>{title}</button>)}</div>
         <SourceTable rows={rows}/>
+      </section>
+      <section className={styles.panel} aria-labelledby="clinic-discovery-title">
+        <h3 id="clinic-discovery-title">{discoveryTitle}</h3>
+        <p className={styles.inlineNote}>{discoveryNote}</p>
+        {report.clinicDiscovery
+          ? <SimpleTable headers={discoveryHeaders} rows={report.clinicDiscovery.map(row =>
+            discoveryRow(row).map(value => typeof value === 'number' ? n(value) : value))} />
+          : <p className={styles.empty}>{discoveryUnavailable}</p>}
       </section>
       <div className={styles.twoColumns}><section className={styles.panel}><h3>Mely kezelésekre érkezik kérés?</h3><SimpleTable headers={['Kezelés','Kérés','Visszaigazolt']} rows={current.treatments.map(r=>[r.name,n(r.requests),n(r.confirmed)])}/></section>
         <section className={styles.panel}><h3>Rendelő szerinti megoszlás</h3><p className={styles.inlineNote}>Visszaigazolt rendelő, ennek hiányában a kéréskor megadott város.</p><SimpleTable headers={['Rendelő / város','Kérés','Visszaigazolt']} rows={current.clinics.map(r=>[label(r.name),n(r.requests),n(r.confirmed)])}/></section></div>

@@ -40,7 +40,7 @@ function PrivacyHero() {
             Nálunk nemcsak a mosolya, de a személyes adatai is a legmagasabb szintű védelemben részesülnek. Kérjük, olvassa el részletes tájékoztatónkat.
           </p>
           <p className="text-sm text-slate-400 mt-6 font-medium tracking-widest uppercase">
-            Frissítve 2026. november 30-án
+            Frissítve 2026. december 16-án
           </p>
         </motion.div>
       </div>
@@ -48,20 +48,20 @@ function PrivacyHero() {
   );
 }
 
+const sections = [
+  { id: 'bevezeto', title: '1. Bevezető és Adatkezelő', icon: <Database className="w-4 h-4" /> },
+  { id: 'fogalmak', title: '2. Fogalmak', icon: <Book className="w-4 h-4" /> },
+  { id: 'kezelt-adatok', title: '3. Kezelt adatok és Célok', icon: <Activity className="w-4 h-4" /> },
+  { id: 'ai-es-karrier', title: '4. AI Kalkulátor és Karrier', icon: <BrainCircuit className="w-4 h-4" /> },
+  { id: 'hirlevel', title: '5. Értékelés, emlékeztetők és hírlevelek', icon: <Mail className="w-4 h-4" /> },
+  { id: 'jogok', title: '6. Az Ön jogai', icon: <UserCheck className="w-4 h-4" /> },
+  { id: 'panasz', title: '7. Kérelmek és Panaszkezelés', icon: <Scale className="w-4 h-4" /> },
+  { id: 'biztonsag', title: '8. Adatbiztonság és Partnerek', icon: <Lock className="w-4 h-4" /> },
+  { id: 'jogszabalyok', title: '9. Irányadó Jogszabályok', icon: <Server className="w-4 h-4" /> },
+];
+
 function PrivacyContent() {
   const [activeSection, setActiveSection] = useState('bevezeto');
-
-  const sections = [
-    { id: 'bevezeto', title: '1. Bevezető és Adatkezelő', icon: <Database className="w-4 h-4" /> },
-    { id: 'fogalmak', title: '2. Fogalmak', icon: <Book className="w-4 h-4" /> },
-    { id: 'kezelt-adatok', title: '3. Kezelt adatok és Célok', icon: <Activity className="w-4 h-4" /> },
-    { id: 'ai-es-karrier', title: '4. AI Kalkulátor és Karrier', icon: <BrainCircuit className="w-4 h-4" /> },
-    { id: 'hirlevel', title: '5. Hírlevelek és Életút (CRM)', icon: <Mail className="w-4 h-4" /> },
-    { id: 'jogok', title: '6. Az Ön jogai', icon: <UserCheck className="w-4 h-4" /> },
-    { id: 'panasz', title: '7. Kérelmek és Panaszkezelés', icon: <Scale className="w-4 h-4" /> },
-    { id: 'biztonsag', title: '8. Adatbiztonság és Partnerek', icon: <Lock className="w-4 h-4" /> },
-    { id: 'jogszabalyok', title: '9. Irányadó Jogszabályok', icon: <Server className="w-4 h-4" /> },
-  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -118,7 +118,7 @@ function PrivacyContent() {
             </div>
           </aside>
 
-          <main className="w-full lg:w-2/3 xl:w-3/4">
+          <article className="w-full lg:w-2/3 xl:w-3/4">
             <div className="legal-content max-w-none text-left">
               
               <div id="bevezeto" className="scroll-mt-32">
@@ -174,7 +174,8 @@ function PrivacyContent() {
                 <ul>
                   <li><strong>Cél:</strong> Bejelentkezéssel kapcsolatos adatok kezelése weboldalon, telefonon vagy e-mailben történő időpontfoglaláskor.</li>
                   <li><strong>Jogalap:</strong> Szerződéses jogalap (Szerződéskötést megelőző lépés).</li>
-                  <li><strong>Kezelt adatok:</strong> Név, telefonszám, e-mail cím, választott ellátás, választott klinika (Esztergom/Budapest).</li>
+                  <li>Az időpont egyeztetéséhez a nevét, a megadott megszólítást, a telefonszámát, az e-mail-címét és a kért ellátást rögzítjük. A visszahíváshoz megadhatja, melyik időszakban érhető el. Az ellátás helyszínét a rendelő határozza meg, és munkatársunk közli Önnel.</li>
+                  <li>A fogsor- vagy implantátumkalkulátorban kiválasztott adatokat és az árbecslést kérésére átvisszük az időpontkérő űrlapra, ugyanazon a böngészőlapon. Az árbecslést elküldés előtt eltávolíthatja. A recepció csak akkor kapja meg a választásait és a becslést, ha azokat az időpontkéréshez csatolva küldi el.</li>
                   <li><strong>Időtartam:</strong> Adott év pénzügyi zárását követően megsemmisítjük a rögzítéseket, kivéve, ha a páciens bekerül a CRM Életút Rendszerbe.</li>
                 </ul>
 
@@ -224,10 +225,16 @@ function PrivacyContent() {
                   A Crown Dental célja, hogy az időpontot vagy kezelést követően is segítse a pácienseket a kontrollok betartásában, az elégedettség visszajelzésében és a hosszú távú szájegészség megőrzésében. Ezt automatizált páciens-életút rendszerrel valósítjuk meg.
                 </p>
                 <ul>
-                  <li><strong>Jogalap:</strong> Az Ön, mint Páciens önkéntes hozzájárulása (amelyet a webes űrlapok kitöltésével vagy személyesen ad meg).</li>
+                  <li>Az értékelési kérést és a kontrollra szóló emlékeztetőket az Ön önkéntes hozzájárulása alapján küldjük.</li>
                   <li><strong>Cél:</strong> A páciens elégedettségének mérése, értékelés kérése, valamint féléves és éves kontrollidőpontokra vonatkozó emlékeztetők küldése.</li>
                 </ul>
 
+                <p>
+                  Az időpontkéréskor a marketingtől függetlenül, külön kérheti, hogy a látogatása után egyetlen e-mailt küldjünk a rendelő Google-értékeléséhez. Rögzítjük a hozzájárulás időpontját. A levelet csak akkor küldjük el a megadott e-mail-címére, ha a recepció rögzítette, hogy Ön megjelent a rendelőben. Hozzájárulását a levél elküldése előtt az <a href="mailto:info@crowndental.hu">info@crowndental.hu</a> címen vonhatja vissza.
+                </p>
+                <p>
+                  Az értékelés kapcsán csak a levélben található hivatkozásra kattintva lép kapcsolatba a Google-lal. A hivatkozás nem tartalmaz egészségügyi adatot.
+                </p>
                 <div className="overflow-x-auto my-8 not-prose">
                   <table className="w-full text-left border-collapse min-w-[600px]">
                     <thead>
@@ -240,7 +247,7 @@ function PrivacyContent() {
                     <tbody className="divide-y divide-slate-200 bg-slate-50 text-sm">
                       <tr>
                         <td className="p-4 font-bold text-slate-800">Értékelési kérés</td>
-                        <td className="p-4">30 nappal az időpont vagy kezelés után</td>
+                        <td className="p-4">Egyszer, külön kérésére, miután a recepció rögzítette a megjelenését</td>
                         <td className="p-4">Visszajelzés és értékelés kérése a páciens tapasztalatáról.</td>
                       </tr>
                       <tr>
@@ -270,7 +277,7 @@ function PrivacyContent() {
                 <ul>
                   <li><strong>Cél:</strong> Akciós ajánlatok, ingyenes kezelési lehetőségek, nyereményjátékok és hasznos fogászati információk küldése kizárólag külön hozzájárulás esetén.</li>
                   <li><strong>Jogalap:</strong> Az érintett önkéntes, kifejezett hozzájárulása az időpontfoglalási űrlapon vagy a sikeres foglalás oldalon.</li>
-                  <li><strong>Kezelt adatok:</strong> Név, e-mail cím, telefonszám, választott rendelő, feliratkozás forrása és nyelve.</li>
+                  <li><strong>Kezelt adatok:</strong> Név, e-mail cím, telefonszám, a feliratkozáshoz kapcsolódó rendelő, a feliratkozás forrása és nyelve.</li>
                   <li><strong>Időtartam:</strong> A hozzájárulás visszavonásáig vagy leiratkozásig.</li>
                 </ul>
                 <p>
@@ -340,7 +347,7 @@ function PrivacyContent() {
               </div>
 
             </div>
-          </main>
+          </article>
         </div>
       </div>
     </section>

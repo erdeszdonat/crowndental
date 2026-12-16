@@ -699,8 +699,17 @@ export async function POST(req: Request) {
     let normalizedStatusNote = '';
 
     if (action === 'hide') {
-      const { error } = await supabase.from(safeTable).update({ is_hidden: true }).eq('id', id);
-      if (error) throw error;
+      const hide = supabase.from(safeTable).update({ is_hidden: true }).eq('id', id);
+      if (safeTable === 'appointments') {
+        const { data: hidden, error } = await hide
+          .or(`confirmation_sending_started_at.is.null,confirmation_sending_started_at.lt.${new Date(Date.now() - CONFIRMATION_SEND_LOCK_MS).toISOString()}`)
+          .select('id').maybeSingle();
+        if (error) throw error;
+        if (!hidden) return noStoreJson({ error: 'A bejegyzés nem érhető el vagy éppen küldés van folyamatban. Frissítse a listát.' }, { status: 409 });
+      } else {
+        const { error } = await hide;
+        if (error) throw error;
+      }
     } else if (action === 'update_status') {
       if (!ALLOWED_STATUSES.has(String(value || ''))) {
         return NextResponse.json({ error: 'Ismeretlen státusz.' }, { status: 400 });
@@ -731,7 +740,7 @@ export async function POST(req: Request) {
         const claim = supabase.from('appointments').update({
           confirmation_sending_token: token,
           confirmation_sending_started_at: claimTime.toISOString(),
-        }).eq('id', id);
+        }).eq('id', id).eq('is_hidden', false).is('visit_completed_at', null);
         const statusClaim = current.status == null ? claim.is('status', null) : claim.eq('status', current.status);
         const { data: claimed, error: claimError } = await statusClaim
           .or(`confirmation_sending_started_at.is.null,confirmation_sending_started_at.lt.${new Date(claimTime.getTime() - CONFIRMATION_SEND_LOCK_MS).toISOString()}`)
@@ -843,7 +852,7 @@ export async function POST(req: Request) {
           const claim = supabase.from('appointments').update({
             confirmation_sending_token: sendToken,
             confirmation_sending_started_at: claimTime.toISOString(),
-          }).eq('id', id);
+          }).eq('id', id).eq('is_hidden', false).is('visit_completed_at', null);
           const statusClaim = data.status == null ? claim.is('status', null) : claim.eq('status', data.status);
           const { data: claimed, error: claimError } = await statusClaim
             .or(`confirmation_sending_started_at.is.null,confirmation_sending_started_at.lt.${new Date(claimTime.getTime() - CONFIRMATION_SEND_LOCK_MS).toISOString()}`)

@@ -1,4 +1,5 @@
 'use client';
+import ProstheticCalculator from '@/components/ProstheticCalculator';
 import LaserAftercareLink from '@/components/LaserAftercareLink';
 import ItopAftercareLink from '@/components/ItopAftercareLink';
 import { patientGuideLinks } from '@/lib/patientGuideLinks';
@@ -43,7 +44,7 @@ function ProblemSolution() {
 
 function Benefits() {
   const t = useTranslations('treatmentPages.implantatum');
-  const icons = [<Shield className="w-6 h-6" />, <Clock className="w-6 h-6" />, <Banknote className="w-6 h-6" />, <Stethoscope className="w-6 h-6" />, <Microscope className="w-6 h-6" />, <Heart className="w-6 h-6" />];
+  const icons = [Shield, Clock, Banknote, Stethoscope, Microscope, Heart].map(Icon => <Icon key={Icon.displayName} className="w-6 h-6" aria-hidden="true" />);
   const benefitItems = t.raw('benefitItems') as Array<{ title: string; desc: string }>;
   return (
     <section className="py-24 bg-gray-50 border-t border-gray-100">
@@ -142,6 +143,7 @@ export default function ImplantatumClient({ imageUrl }: { imageUrl: string }) {
     <div className="crown-page bg-white min-h-screen selection:bg-sky-200 selection:text-sky-900">
       <main>
         <ServiceHero imageUrl={imageUrl} />
+        <ProstheticCalculator initial={{ kind: 'implantatum', brand: 'alpha', count: 1 }} />
         <ProblemSolution />
         <Benefits />
         <ProcessSection />

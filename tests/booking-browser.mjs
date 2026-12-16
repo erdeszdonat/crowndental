@@ -28,7 +28,9 @@ try {
   const select = panel.locator('#booking-treatment');
   const advance = panel.locator('button[type=submit]');
   const visit = async path => {
-    const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+    const response = page.url() === origin + path
+      ? await page.reload({ waitUntil: 'domcontentloaded' })
+      : await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200, path);
     await panel.locator('fieldset:enabled').waitFor();
   };
@@ -58,7 +60,20 @@ try {
     await advance.click();
     await panel.locator('#booking-name').waitFor();
     assert.ok((await panel.innerText()).includes(label));
-    assert.equal(await panel.locator('input[type=checkbox]').isChecked(), false);
+    const review = panel.locator('#booking-review-opt-in');
+    const marketing = panel.locator('#booking-marketing-opt-in');
+    const callback = panel.locator('#booking-callback');
+    assert.equal(await review.isChecked(), false);
+    assert.equal(await marketing.isChecked(), false);
+    assert.equal(await callback.inputValue(), '');
+    assert.deepEqual(await callback.locator('option').evaluateAll(options => options.map(o => o.value)), ['', 'am', 'pm', 'late']);
+    await callback.selectOption('late');
+    await review.check();
+    assert.equal(await marketing.isChecked(), false);
+    await review.uncheck();
+    await marketing.check();
+    assert.equal(await review.isChecked(), false);
+    await marketing.uncheck();
     await advance.click();
     await panel.locator('#booking-email-error').waitFor();
     assert.equal(await panel.locator('[aria-invalid=true]').count(), 3);
@@ -77,7 +92,9 @@ try {
     assert.equal(await panel.locator('#booking-name').inputValue(), 'Example');
     assert.equal(await panel.locator('#booking-phone').inputValue(), '123');
     assert.equal(await panel.locator('#booking-email').inputValue(), 'invalid');
+    assert.equal(await callback.inputValue(), 'late');
     await visit(base + '?kezeles=cbct');
+    assert.equal(await callback.inputValue(), '');
     assert.equal(await panel.locator('#booking-name').count(), 1);
     assert.ok((await panel.innerText()).includes('Petőfi Sándor utca 11.'));
     assert.equal(await page.locator('.crown-booking a[data-clinic="primas-sziget"]').count(), 0);
@@ -96,8 +113,64 @@ try {
     await visit('/idopont?cikk=' + slug + '&kezeles=fogtomes');
     assert.equal(await select.inputValue(), 'fogtomes');
   }
+  for (const prefix of ['', '/sk', '/en', '/de']) {
+    const notice = await page.goto(origin + prefix + '/adatkezeles', { waitUntil: 'domcontentloaded' });
+    assert.equal(notice.status(), 200);
+    const privacy = await page.locator('main').last().innerText();
+    const markers = {
+      '': ['visszahíváshoz', 'árbecslést elküldés előtt eltávolíthatja', 'recepció rögzítette', 'nem tartalmaz egészségügyi adatot'],
+      '/sk': ['vyhovuje telefonát', 'môžete odhad odstrániť', 'recepcia zaznamená', 'neobsahuje údaje o vašom zdraví'],
+      '/en': ['prefer a call', 'remove the estimate', 'reception records', 'contains no health information'],
+      '/de': ['am besten erreichen', 'Schätzung wieder entfernen', 'Empfang Ihren Besuch bestätigt', 'enthält keine Gesundheitsdaten'],
+    };
+    for (const phrase of markers[prefix]) {
+      if (!privacy.includes(phrase)) failed.push('Missing privacy notice text for ' + (prefix || 'hu') + ' ' + phrase);
+    }
+    if (privacy.split('info@crowndental.hu').length < 3) failed.push('Missing withdrawal instructions ' + prefix);
+    for (const kind of ['fogsor', 'implantatum']) {
+      const target = prefix + '/idopont?kezeles=' + kind + '#kalkulacio';
+      const response = await page.goto(origin + prefix + '/kezelesek/' + kind, { waitUntil: 'load' });
+      assert.equal(response.status(), 200);
+      await page.waitForLoadState('networkidle');
+      const calculator = page.locator('#arkalkulator');
+      const fields = calculator.locator('select');
+      const implants = kind === 'implantatum';
+      await fields.first().selectOption(implants ? 'compare' : 'composite');
+      await fields.nth(1).selectOption(implants ? '3' : 'both');
+      await calculator.locator('a[href="' + target + '"]').click();
+      const estimate = panel.locator('section[aria-labelledby="booking-estimate"]');
+      await estimate.waitFor();
+      assert.equal(page.url(), origin + target);
+      assert.equal(await panel.locator('#booking-name').inputValue(), '');
+      const summary = await estimate.innerText();
+      if (implants) {
+        assert.match(summary, /3 ×/);
+        assert.match(summary, /Alpha Bio/);
+        assert.match(summary, /DIO/);
+      } else {
+        assert.match(summary.replace(/\D/g, ''), /220000/);
+      }
+      await checkFit();
+      if (implants) {
+        await estimate.locator('button').click();
+        assert.equal(await estimate.count(), 0);
+        assert.equal(await panel.locator('#booking-name').count(), 1);
+      } else {
+        await panel.locator('button.crown-button-secondary').click();
+        await select.selectOption('implantatum');
+        await select.selectOption('fogsor');
+        await advance.click();
+        assert.equal(await estimate.count(), 0);
+      }
+      await visit(target);
+      assert.equal(await estimate.count(), 0);
+      assert.equal(await select.inputValue(), kind);
+      assert.equal(await panel.locator('[role=status]').count(), 1);
+    }
+    console.log(prefix || 'hu', 'calculator, changing treatment, removal and fresh navigation passed');
+  }
   assert.deepEqual(failed, []);
-  console.log('Legacy article and explicit treatment links passed. No appointment requests.');
+  console.log('Privacy notices, legacy article and explicit treatment links passed. No appointment requests.');
 } finally {
   await browser.close();
 }

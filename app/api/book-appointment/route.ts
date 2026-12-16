@@ -2,6 +2,8 @@ import { isItopVisit, itopPractitioner } from "@/lib/itop";
 import { resolveNfcBooking, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
 import { isLaserTreatmentId, laserRequestLabel } from '@/lib/laserBooking';
+import { parseCallbackWindow } from '@/lib/bookingCallback';
+import { estimateSummary, parseEstimate } from '@/lib/prostheticEstimate';
 import { getAppointmentClinic, getAppointmentContacts } from '@/lib/appointmentClinics';
 import { nfcCopy } from '@/lib/nfcCopy';
 import { createClient } from '@supabase/supabase-js';
@@ -124,10 +126,23 @@ export async function POST(request: Request) {
     const phone = cleanText(body.phone, 40);
     const locale = normalizeLocale(body.locale || body.marketingConsentLocale);
     const hygieneVisit = nfc?.hygiene_treatment_id ?? itopVisit;
-    const treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
+    let treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
       : laserVisit ? laserRequestLabel(locale, laserVisit, body.laserArea)
       : diagnostic ? diagnosticBookingLabels[locale][diagnostic] : suppliedTreatment;
     const marketingConsent = body.marketingConsent === true;
+    const callbackWindow = parseCallbackWindow(body.callbackWindow);
+    const selection = parseEstimate(body.prostheticEstimate);
+    if (callbackWindow === undefined || (body.prostheticEstimate != null &&
+        (!selection || selection.kind !== treatmentId || nfc || diagnostic || itopVisit || laserVisit))) {
+      releaseIdempotency('booking', idempotencyKey);
+      return noStoreJson({ error: 'Érvénytelen visszahívási idősáv vagy árbecslés.' }, { status: 400 });
+    }
+    if (selection) {
+      // Only a translated service name may reach the existing receipt. Keep the
+      // calculation, callback preference and review consent in the appointment.
+      const { default: messages } = await import(`../../../messages/${locale}.json`);
+      treatment = messages.booking.treatments[selection.kind];
+    }
 
     if (!name || !BOOKING_CITIES.has(city) || !treatment || !isValidEmail(email) || !isValidPhone(phone)) {
       releaseIdempotency('booking', idempotencyKey);
@@ -156,6 +171,9 @@ export async function POST(request: Request) {
         name, nickname, email, phone, city, treatment, locale, idempotency_key: idempotencyKey,
         request_receipt_email_idempotency_key: receiptEmailIdempotencyKey,
         analytics_session_id: analyticsSessionId,
+        callback_window: callbackWindow,
+        prosthetic_estimate: selection ? { selection, summaryHu: estimateSummary(selection, 'hu') } : null,
+        review_opt_in_at: body.reviewOptIn === true ? new Date().toISOString() : null,
         ...clinicFields,
       })
       .select('id')
@@ -181,7 +199,7 @@ export async function POST(request: Request) {
                 .from('appointments')
                 .update({ request_receipt_email_sent_at: new Date().toISOString() })
                 .eq('id', existing.id);
-              if (markerError) console.error('Foglalási e-mail jelölési hiba:', markerError);
+              if (markerError) console.error('Foglalási e-mail jelölési hiba:', markerError.code);
             }
           }
           const replayPayload = {
@@ -192,10 +210,11 @@ export async function POST(request: Request) {
           settleBookingIdempotency(idempotencyKey, replayPayload, emailSent);
           return noStoreJson(replayPayload);
         }
-        if (existingError) console.error('Foglalási ismétlés lekérdezési hiba:', existingError);
+        if (existingError) console.error('Foglalási ismétlés lekérdezési hiba:', existingError.code);
       }
       releaseIdempotency('booking', idempotencyKey);
-      console.error('Supabase foglalási mentési hiba:', error);
+      // Database error details can contain the patient's full row.
+      console.error('Supabase foglalási mentési hiba:', error?.code);
       return noStoreJson({ error: 'A foglalás mentése átmenetileg nem sikerült.' }, { status: 503 });
     }
 
@@ -208,7 +227,7 @@ export async function POST(request: Request) {
         .from('appointments')
         .update({ request_receipt_email_sent_at: new Date().toISOString() })
         .eq('id', appointment.id);
-      if (markerError) console.error('Foglalási e-mail jelölési hiba:', markerError);
+      if (markerError) console.error('Foglalási e-mail jelölési hiba:', markerError.code);
     }
 
     let marketingConsentSaved: boolean | undefined;
@@ -231,9 +250,9 @@ export async function POST(request: Request) {
     };
     settleBookingIdempotency(idempotencyKey, responsePayload, emailSent);
     return noStoreJson(responsePayload);
-  } catch (error) {
+  } catch {
     if (idempotencyKey) releaseIdempotency('booking', idempotencyKey);
-    console.error('Foglalási API hiba:', error);
+    console.error('Foglalási API hiba');
     return noStoreJson({ error: 'Szerverhiba történt az adatok feldolgozásakor.' }, { status: 500 });
   }
 }

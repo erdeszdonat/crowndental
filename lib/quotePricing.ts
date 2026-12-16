@@ -44,7 +44,7 @@ export type QuoteResult = {
 };
 type ExtractedQuoteItem = { name: string; competitorPrice: number; quantity: number; priceListKey: string; boneGraftGroup?: string };
 
-function priceListRange(key: string): { min: number; max: number } | null {
+export function priceListRange(key: string): { min: number; max: number } | null {
   const configured = Object.hasOwn(PRICE_LIST, key) ? PRICE_LIST[key] : undefined;
   if (!configured) return null;
   if (configured === 'Díjmentes') return { min: 0, max: 0 };

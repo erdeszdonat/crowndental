@@ -1,0 +1,7 @@
+.toggle { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1rem; line-height: 1.5; font-size: .82rem; }
+.toggle button { color: var(--crown-evergreen); cursor: pointer; min-height: 44px; font-size: .875rem; font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
+.toggle button:disabled { cursor: progress; }
+.toggle span { color: var(--crown-muted); }
+.toggle span:empty { display: none; }
+
+.toggle time { white-space: nowrap; }

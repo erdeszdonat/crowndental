@@ -83,7 +83,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Data protection',
       title: 'Privacy Notice',
       lead: 'How Crown Dental collects, uses, protects and retains personal data in connection with its clinics and website.',
-      updated: 'Last updated: 30 November 2026',
+      updated: 'Last updated: 16 December 2026',
       sections: [
         {
           title: '1. Data controller',
@@ -97,11 +97,12 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
         {
           title: '2. Data we process and why',
           items: [
-            'Appointment requests: name, preferred form of address, email address, telephone number, selected clinic, requested treatment and message, so that we can contact you and arrange care.',
+            'To arrange an appointment, we use your name, preferred form of address, email address, telephone number and requested treatment. You can also tell us when you prefer a call. Our team assigns the clinic and confirms the location with you.',
+            'You can attach your selections and price estimate from the denture or implant calculator to the appointment form in the same browser tab. You can remove the estimate before submitting the form. Reception receives these details only if you submit the request with the estimate attached.',
             'Dental care: identification, health, diagnostic, treatment and billing records required for safe care and statutory medical documentation.',
             'AI quotation comparison: contact details, the uploaded quotation or image, extracted treatment items and the generated comparison, so that we can prepare the requested preliminary analysis.',
             'For job and trainee applications, we process contact details, the role and preferred location, and any professional information or documents you choose to send. You may include your school or training institution. Patient coordinator applicants may also include their highest completed qualification.',
-            'Marketing: contact details, preferred clinic, language, consent source and consent time only where separate marketing consent has been given.',
+            'Marketing: contact details, associated clinic, language, consent source and consent time only where separate marketing consent has been given.',
             'Website security and operation: IP address, request logs, consent settings and other necessary technical information.',
           ],
         },
@@ -111,7 +112,12 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
         },
         {
           title: '4. Automated tools and patient communication',
-          paragraphs: ['The quotation analyser uses automated technology to extract and compare information, but it does not make a legally or medically binding decision. A dentist must examine the patient before confirming a diagnosis, treatment plan or price. Following treatment, Crown Dental may send service-related review or check-up reminders where this is connected to patient care or otherwise permitted by law. Promotional newsletters are sent only with separate consent.'],
+          paragraphs: [
+            'The quotation analyser uses automated technology to extract and compare information, but it does not make a legally or medically binding decision. A dentist must examine the patient before confirming a diagnosis, treatment plan or price.',
+            'When requesting an appointment, you can separately opt in to one email inviting you to review the clinic on Google. This choice is independent of marketing consent. We record when you give consent and send the email only after reception records that you attended. You can withdraw consent before we send the email by writing to info@crowndental.hu.',
+            'For this review request, your browser connects to Google only if you click the link in the email. The link contains no health information.',
+            'Following treatment, Crown Dental may send check-up reminders where this is connected to patient care or otherwise permitted by law. Promotional newsletters are sent only with separate consent.',
+          ],
         },
         {
           title: '5. Recipients and service providers',
@@ -295,7 +301,7 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
       eyebrow: 'Ochrana osobných údajov',
       title: 'Oznámenie o ochrane osobných údajov',
       lead: 'Ako Crown Dental zhromažďuje, používa, chráni a uchováva osobné údaje v súvislosti s ambulanciami a webovou stránkou.',
-      updated: 'Aktualizované: 30. novembra 2026',
+      updated: 'Aktualizované: 16. decembra 2026',
       sections: [
         {
           title: '1. Prevádzkovateľ',
@@ -309,11 +315,12 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
         {
           title: '2. Aké údaje spracúvame a na aký účel',
           items: [
-            'Žiadosti o termín: meno, oslovenie, e-mail, telefón, zvolená ambulancia, požadované ošetrenie a správa, aby sme vás mohli kontaktovať a dohodnúť starostlivosť.',
+            'Na dohodnutie termínu používame vaše meno, oslovenie, e-mailovú adresu, telefónne číslo a údaj o požadovanom ošetrení. Môžete uviesť aj čas, kedy vám vyhovuje telefonát. Ambulanciu určí náš tím a oznámi vám jej adresu.',
+            'V tej istej karte prehliadača môžete k žiadosti o termín priložiť svoj výber a odhad ceny z kalkulačky zubných náhrad alebo implantátov. Pred odoslaním môžete odhad odstrániť. Recepcia dostane tieto údaje iba vtedy, ak žiadosť odošlete s priloženým odhadom.',
             'Zubná starostlivosť: identifikačné, zdravotné, diagnostické, liečebné a platobné údaje potrebné na bezpečné ošetrenie a zákonnú zdravotnú dokumentáciu.',
             'Porovnanie ponuky pomocou AI: kontaktné údaje, nahratá ponuka alebo obrázok, rozpoznané položky ošetrenia a vytvorené porovnanie, aby sme mohli pripraviť požadovanú predbežnú analýzu.',
             'Pri žiadostiach o zamestnanie alebo odbornú prax spracúvame kontaktné údaje, zvolenú pozíciu, preferované pracovisko a profesijné údaje či dokumenty, ktoré nám dobrovoľne poskytnete. Môžete uviesť aj školu alebo vzdelávaciu inštitúciu. Pri pozícii koordinátora pacientov môžete uviesť aj najvyššie ukončené vzdelanie.',
-            'Marketing: kontaktné údaje, preferovaná ambulancia, jazyk, zdroj a čas súhlasu iba po udelení osobitného marketingového súhlasu.',
+            'Marketing: kontaktné údaje, príslušná ambulancia, jazyk, zdroj a čas súhlasu iba po udelení osobitného marketingového súhlasu.',
             'Bezpečnosť a prevádzka webu: IP adresa, protokoly požiadaviek, nastavenia súhlasu a ďalšie nevyhnutné technické údaje.',
           ],
         },
@@ -323,7 +330,12 @@ const documents: Record<InformationalLegalLocale, Record<LegalDocument, LegalCon
         },
         {
           title: '4. Automatizované nástroje a komunikácia s pacientom',
-          paragraphs: ['Analyzátor ponuky používa automatizovanú technológiu na rozpoznanie a porovnanie informácií, nevydáva však právne ani medicínsky záväzné rozhodnutie. Diagnózu, plán liečby a cenu možno potvrdiť až po vyšetrení zubným lekárom. Po ošetrení môže Crown Dental posielať servisné žiadosti o hodnotenie alebo pripomienky kontroly, ak súvisia so starostlivosťou o pacienta alebo ich umožňuje zákon. Reklamné newslettery sa posielajú iba s osobitným súhlasom.'],
+          paragraphs: [
+            'Analyzátor ponuky používa automatizovanú technológiu na rozpoznanie a porovnanie informácií, nevydáva však právne ani medicínsky záväzné rozhodnutie. Diagnózu, plán liečby a cenu možno potvrdiť až po vyšetrení zubným lekárom.',
+            'Pri žiadosti o termín môžete nezávisle od marketingového súhlasu udeliť osobitný súhlas so zaslaním jedného e-mailu s výzvou na hodnotenie ambulancie na Googli. Zaznamenáme čas udelenia súhlasu. E-mail pošleme až po tom, ako recepcia zaznamená vašu návštevu. Pred odoslaním e-mailu môžete súhlas odvolať správou na adresu info@crowndental.hu.',
+            'V súvislosti s hodnotením sa váš prehliadač spojí so spoločnosťou Google iba po kliknutí na odkaz v e-maile. Odkaz neobsahuje údaje o vašom zdraví.',
+            'Po ošetrení môže Crown Dental posielať pripomienky kontroly, ak súvisia so starostlivosťou o pacienta alebo ich umožňuje zákon. Reklamné newslettery sa posielajú iba s osobitným súhlasom.',
+          ],
         },
         {
           title: 'Údaje pri kúpe darčekovej poukážky',
