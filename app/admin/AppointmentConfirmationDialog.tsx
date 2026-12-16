@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { diagnosticClinicId, diagnosticIdFromLabel } from '@/lib/diagnosticBooking';
+import { cancellationFeeHuf, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
 import { motion } from 'framer-motion';
 import { Calendar, Loader2, Mail, MapPin } from 'lucide-react';
 import {
@@ -20,8 +21,12 @@ export type AppointmentConfirmationModalState = {
     phone?: string;
     treatment?: string;
     city?: string;
+    cancellation_policy_version?: string | null;
+    cancellation_accepted_at?: string | null;
   };
   dateTime: string;
+  durationMinutes: string;
+  cancellationTermsConfirmed: boolean;
   clinicId: AppointmentClinicId | '';
   includeImagingNotice: boolean | null;
   step: 'input' | 'review';
@@ -43,6 +48,8 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
   const contentRef = useRef<HTMLDivElement>(null);
   const diagnostic = Boolean(diagnosticIdFromLabel(state.appointment.treatment));
   const selectedClinic = getAppointmentClinic(state.clinicId);
+  const showCancellationTerms = hasCancellationAcceptance(state.appointment);
+  const fee = showCancellationTerms ? cancellationFeeHuf(Number(state.durationMinutes)) : null;
   const imagingNotice = getConsultationImagingNotice(state.clinicId, state.appointment.treatment, 'hu', true);
 
   useEffect(() => {
@@ -154,7 +161,7 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
                         value={clinic.id}
                         required
                         checked={state.clinicId === clinic.id}
-                        onChange={() => onChange({ ...state, clinicId: clinic.id, includeImagingNotice: clinic.id === 'primas-sziget' ? null : false, error: '' })}
+                        onChange={() => onChange({ ...state, clinicId: clinic.id, includeImagingNotice: clinic.id === 'primas-sziget' ? null : false, cancellationTermsConfirmed: false, error: '' })}
                         className="mt-1 h-5 w-5 flex-shrink-0 accent-sky-700"
                       />
                       <span className="min-w-0">
@@ -173,7 +180,7 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
                   required
                   disabled={busy}
                   value={state.dateTime}
-                  onChange={(event) => onChange({ ...state, dateTime: event.target.value, error: '' })}
+                  onChange={(event) => onChange({ ...state, dateTime: event.target.value, cancellationTermsConfirmed: false, error: '' })}
                   className="min-h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-3 py-4 text-base font-black text-slate-950 outline-none focus:border-sky-400 focus:ring-4 focus:ring-sky-100 sm:px-4 sm:text-lg"
                 />
               </label>
@@ -191,6 +198,38 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
                 </div>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-slate-200">Ezt a rendelőt, címet és időpontot küldjük el a páciensnek. Az e-mailben Google, Apple és Outlook naptárgomb is lesz.</p>
+            </div>
+          )}
+
+          {showCancellationTerms && (
+            <div className="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-slate-950">
+              {state.step === 'input' ? (
+                <label className="block">
+                  <span className="mb-2 block font-black">A lefoglalt időtartam percben <span className="text-red-600">– kötelező</span></span>
+                  <input
+                    type="number" inputMode="numeric" name="appointmentDurationMinutes" required
+                    min={1} max={1440} step={1} disabled={busy} value={state.durationMinutes}
+                    aria-describedby="appointment-fee"
+                    onChange={(event) => onChange({ ...state, durationMinutes: event.target.value, cancellationTermsConfirmed: false, error: '' })}
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-lg font-bold outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+                  />
+                </label>
+              ) : <p className="font-black">Lefoglalt időtartam · {Number(state.durationMinutes)} perc</p>}
+              <p id="appointment-fee" className="text-sm leading-relaxed" aria-live="polite">
+                Legalább 24 órával a kezdés előtt a lemondás díjmentes. Későbbi lemondás vagy távolmaradás esetén a díj megkezdett félóránként 15 000 Ft.
+                {fee !== null && <strong className="mt-1 block text-base">A késői lemondás vagy távolmaradás díja erre az időpontra {fee.toLocaleString('hu-HU')} Ft.</strong>}
+              </p>
+              {state.step === 'review' && fee !== null && (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-sky-200 bg-white p-3 text-sm font-bold leading-relaxed focus-within:ring-4 focus-within:ring-sky-100">
+                  <input
+                    type="checkbox" name="cancellationTermsConfirmed" required disabled={busy}
+                    checked={state.cancellationTermsConfirmed}
+                    onChange={(event) => onChange({ ...state, cancellationTermsConfirmed: event.target.checked, error: '' })}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-sky-700"
+                  />
+                  <span>A pácienssel előre egyeztettem az időtartamot, a 24 órás határidőt és a fenti lemondási díjat. A páciens ezeket kifejezetten elfogadta.</span>
+                </label>
+              )}
             </div>
           )}
 
@@ -228,7 +267,7 @@ export default function AppointmentConfirmationDialog({ state, busy, displayDate
           <button
             type="button"
             disabled={busy}
-            onClick={() => state.step === 'input' ? onClose() : onChange({ ...state, step: 'input', error: '' })}
+            onClick={() => state.step === 'input' ? onClose() : onChange({ ...state, step: 'input', cancellationTermsConfirmed: false, error: '' })}
             className="min-h-12 rounded-xl border border-slate-200 px-5 py-3 font-black text-slate-600 hover:bg-slate-50 disabled:opacity-50 sm:w-40"
           >
             {state.step === 'input' ? 'Mégsem' : 'Vissza, javítom'}

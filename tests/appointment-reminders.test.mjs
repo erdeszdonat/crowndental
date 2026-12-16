@@ -1,3 +1,4 @@
+import * as policy from '../lib/cancellationPolicy.mjs';
 import { withCrownSignature } from '../lib/emailBrand.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,12 +8,12 @@ import ts from 'typescript';
 const compiled = new Map();
 function load(file, imports = {}, globals = {}) {
   if (!compiled.has(file)) compiled.set(file, ts.transpileModule(fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText);
-  const module = { exports: {} };
-  vm.runInNewContext(compiled.get(file), { module, exports: module.exports, require: n => { if (!(n in imports)) throw Error(n); return imports[n]; }, Request, Response, URL, AbortSignal, Date, console: { error() {} }, process: { env: { RESEND_API_KEY: 'test-key' } }, setTimeout: fn => fn(), ...globals });
-  return module.exports;
+  const testModule = { exports: {} };
+  vm.runInNewContext(compiled.get(file), { module: testModule, exports: testModule.exports, require: n => { if (!(n in imports)) throw Error(n); return imports[n]; }, Request, Response, URL, AbortSignal, Date, console: { error() {} }, process: { env: { RESEND_API_KEY: 'test-key' } }, setTimeout: fn => fn(), ...globals });
+  return testModule.exports;
 }
 const clinics = load('lib/appointmentClinics.ts');
-const builder = load('lib/appointmentReminder.ts', { './appointmentClinics': clinics, './diagnosticBooking': load('lib/diagnosticBooking.ts') });
+const builder = load('lib/appointmentReminder.ts', { './cancellationPolicy.mjs': policy, './appointmentClinics': clinics, './diagnosticBooking': load('lib/diagnosticBooking.ts') });
 const snapshot = { name: 'Teszt Páciens <script>', email: 'fixture@example.invalid', locale: 'hu', treatment: 'Fogszabályozás', dateTime: '2026.11.14. 10:30', clinicId: 'primas-sziget', includeImagingNotice: false };
 
 test('personalized reminders use the chosen clinic, both contact numbers and escaped full names in all locales', () => {
@@ -73,4 +74,22 @@ test('provider failure is not marked sent; an acknowledgement failure is surface
     assert.equal(ack.provider_message_id, null); assert.ok(ack.error_code);
   }
   const w = worker({ saveError: true }); assert.equal((await w.run()).status, 503); assert.equal(w.emails.length, 1);
+});
+
+test('reminders repeat only a verified accepted conditional fee, in both text and HTML', () => {
+  const agreed = { ...snapshot, cancellation_policy_version: policy.CANCELLATION_POLICY_VERSION,
+    cancellation_accepted_at: '2026-12-16T08:00:00Z', cancellation_terms_confirmed_at: '2026-12-16T08:15:00Z',
+    confirmed_duration_minutes: 120, cancellation_fee_huf: 60000 };
+  for (const locale of ['hu','sk','en','de']) {
+    const mail = builder.buildAppointmentReminder({ ...agreed, locale });
+    for (const body of [mail.html, mail.text]) {
+      assert.ok(body.includes(policy.cancellationCopy(locale).url));
+      assert.ok(body.includes('60 000'));
+      assert.ok(body.includes('120'));
+    }
+  }
+  for (const input of [snapshot, { ...agreed, cancellation_fee_huf: 1 }, { ...agreed, cancellation_accepted_at: null }, { ...agreed, cancellation_terms_confirmed_at: null }]) {
+    const mail = builder.buildAppointmentReminder(input);
+    assert.doesNotMatch(mail.html + mail.text, /60 000|aszf#idopont/);
+  }
 });

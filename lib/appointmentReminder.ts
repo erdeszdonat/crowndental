@@ -1,3 +1,4 @@
+import { cancellationFeeHuf, cancellationNotice, hasCancellationAcceptance } from './cancellationPolicy.mjs';
 import { diagnosticIdFromLabel } from './diagnosticBooking';
 import { getAppointmentClinic, getAppointmentContacts, getConsultationImagingNotice } from './appointmentClinics';
 
@@ -9,6 +10,11 @@ export type ReminderSnapshot = {
   dateTime: string;
   clinicId: string;
   includeImagingNotice: boolean;
+  cancellation_policy_version?: string | null;
+  cancellation_accepted_at?: string | null;
+  confirmed_duration_minutes?: number | null;
+  cancellation_fee_huf?: number | null;
+  cancellation_terms_confirmed_at?: string | null;
 };
 
 const copy = {
@@ -27,8 +33,13 @@ export function buildAppointmentReminder(snapshot: ReminderSnapshot) {
   const notice = snapshot.includeImagingNotice ? getConsultationImagingNotice(clinic.id, snapshot.treatment, locale, true) : null;
   const secondary = getAppointmentContacts(clinic.id, Boolean(diagnosticIdFromLabel(snapshot.treatment)))[1];
   const greeting = `${c.greeting} ${snapshot.name?.trim() || (locale === 'hu' ? 'Páciensünk' : 'Crown Dental') }!`;
+  const minutes = snapshot.confirmed_duration_minutes;
+  const policy = hasCancellationAcceptance(snapshot) && snapshot.cancellation_terms_confirmed_at &&
+    typeof minutes === 'number' && snapshot.cancellation_fee_huf != null &&
+    cancellationFeeHuf(minutes) === snapshot.cancellation_fee_huf
+    ? cancellationNotice(locale, minutes, snapshot.dateTime) : null;
   const text = [greeting, c.intro, `${c.date}: ${snapshot.dateTime}`, `${c.place}: ${clinic.location}`, `${clinic.phoneLabel}`, c.arrive,
-    ...(notice ? [notice.title, notice.body] : []), ...(secondary ? [`${c.other}: ${secondary.name}: ${secondary.phoneLabel}`] : []), c.team].join('\n\n');
+    ...(policy ? [policy.text] : []), ...(notice ? [notice.title, notice.body] : []), ...(secondary ? [`${c.other}: ${secondary.name}: ${secondary.phoneLabel}`] : []), c.team].join('\n\n');
   return {
     from: 'Crown Dental <info@crowndental.hu>', to: snapshot.email,
     subject: `${c.subject} – ${snapshot.dateTime} | Crown Dental`, text,
@@ -36,6 +47,7 @@ export function buildAppointmentReminder(snapshot: ReminderSnapshot) {
       <div style="padding:30px;background:#0f172a;color:white"><p style="color:#7dd3fc;font-size:13px;letter-spacing:2px">CROWN DENTAL</p><h1 style="font-size:26px">${escape(greeting)}</h1><p style="line-height:1.6">${c.intro}</p></div>
       <div style="padding:30px"><div style="padding:24px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px"><p style="color:#0369a1">${c.date}</p><p style="font-size:28px;font-weight:bold;color:#0f172a">${escape(snapshot.dateTime)}</p><p style="line-height:1.7"><strong>${escape(clinic.name)}</strong><br>${escape(clinic.address)}</p></div>
       <p style="line-height:1.7;color:#334155">${c.arrive}</p>
+      ${policy?.html ?? ''}
       ${notice ? `<div style="padding:18px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f"><strong>${escape(notice.title)}</strong><p style="line-height:1.6">${escape(notice.body)}</p></div>` : ''}
       <a href="tel:${clinic.phone}" style="display:block;margin-top:24px;padding:17px;background:#0284c7;border-radius:12px;color:#fff;text-decoration:none;text-align:center;font-weight:bold">${c.call}: ${clinic.phoneLabel}</a>
       ${secondary ? `<p style="font-size:13px;line-height:1.7;color:#64748b">${c.other}: ${escape(secondary.name)}<br><a href="tel:${secondary.phone}">${secondary.phoneLabel}</a></p>` : ''}</div>

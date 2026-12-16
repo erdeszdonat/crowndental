@@ -1,3 +1,4 @@
+import * as policy from '../lib/cancellationPolicy.mjs';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -144,6 +145,7 @@ function booking({ existing = null, mailOk = true, deny = false } = {}) {
     noStoreJson: (v, i) => Response.json(v, i),
   };
   const api = load("app/api/book-appointment/route.ts", {
+    "@/lib/cancellationPolicy.mjs": policy,
     "@supabase/supabase-js": { createClient: () => db },
     "@/lib/nfcCards": cards,
     "@/lib/nfcCopy": copy,
@@ -186,6 +188,7 @@ function booking({ existing = null, mailOk = true, deny = false } = {}) {
           requestedHygienistId: "berber-waller-oxana",
           hygieneTreatmentId: "fogfeherites",
           privacyAcknowledged: true,
+          cancellationPolicyVersion: policy.CANCELLATION_POLICY_VERSION,
           ...overrides,
         }),
       }),

@@ -4,6 +4,7 @@ import { FileText, ShieldCheck } from 'lucide-react';
 type GermanLegalDocument = 'terms' | 'privacy' | 'cookies' | 'imprint';
 
 type LegalSection = {
+  id?: string;
   title: string;
   paragraphs?: string[];
   items?: string[];
@@ -14,7 +15,7 @@ const documents: Record<GermanLegalDocument, { eyebrow: string; title: string; l
     eyebrow: 'Rechtliche Informationen',
     title: 'Allgemeine Geschäftsbedingungen',
     lead: 'Bedingungen für die Nutzung der zahnmedizinischen Leistungen und Online-Dienste von Crown Dental.',
-    updated: 'Stand: 20. Juli 2026',
+    updated: 'Gültig ab 16. Dezember 2026',
     sections: [
       {
         title: '1. Anbieter und Geltungsbereich',
@@ -33,8 +34,15 @@ const documents: Record<GermanLegalDocument, { eyebrow: string; title: string; l
         paragraphs: ['Es gelten die zum Zeitpunkt der Behandlung mitgeteilten Preise in ungarischen Forint. Online angezeigte Preise sind Richtwerte, sofern nicht ausdrücklich ein verbindliches schriftliches Angebot erstellt wurde. Die Zahlung ist grundsätzlich bar oder mit Bankkarte möglich.'],
       },
       {
+        id: 'idopont',
         title: '5. Absage und Nichterscheinen',
-        paragraphs: ['Kann ein bestätigter Termin nicht wahrgenommen werden, bitten wir um eine möglichst frühzeitige telefonische oder schriftliche Absage, nach Möglichkeit mindestens 24 Stunden vor Behandlungsbeginn. Wiederholtes Nichterscheinen ohne vorherige Mitteilung kann dazu führen, dass weitere Termine nur nach individueller Abstimmung angeboten werden.'],
+        paragraphs: [
+          'Bitte sagen Sie Ihren bestätigten Termin telefonisch oder per E-Mail an info@crowndental.hu ab. Die Absage ist kostenlos, wenn Sie uns mindestens 24 Stunden vor Beginn informieren. Das gilt auch bei genau 24 Stunden Vorlauf.',
+          'Bei einer Absage weniger als 24 Stunden vor Beginn oder bei Nichterscheinen berechnen wir für jede angefangene halbe Stunde der gebuchten Zeit eine Ausfallgebühr von 15.000 HUF. Bei 45 Minuten sind das 30.000 HUF, bei zwei Stunden 60.000 HUF. Die Gebühr fällt pro Termin nur einmal an.',
+          'Diese Regelung gilt für alle neu bestätigten Termine einschließlich Beratungsterminen. Die Gebühr fällt nur an, wenn wir Sie vor der Bestätigung gesondert über die Dauer, die Absagebedingungen und die genaue Höhe der Gebühr informiert haben und Sie diesen Bedingungen ausdrücklich zugestimmt haben.',
+          'Für bereits bestätigte Termine gelten die bei der Buchung vereinbarten Bedingungen. Eine bloße Terminanfrage ist kostenlos. Wenn die Praxis den Termin absagt oder eine Änderung veranlasst, fällt keine Gebühr an.',
+          'Bei wiederholtem Nichterscheinen ohne vorherige Mitteilung können wir weitere Termine von einer individuellen Absprache abhängig machen.',
+        ],
       },
       {
         title: '6. KI-Angebotsvergleich',
@@ -174,7 +182,7 @@ export default function GermanLegalPage({ document }: { document: GermanLegalDoc
             </div>
 
             {content.sections.map((section) => (
-              <section key={section.title} className="border-b border-slate-100 pb-9 last:border-0 last:pb-0">
+              <section key={section.title} id={section.id} className="scroll-mt-32 border-b border-slate-100 pb-9 last:border-0 last:pb-0">
                 <h2 className="text-2xl font-black tracking-tight text-slate-950">{section.title}</h2>
                 {section.paragraphs?.map((paragraph) => <p key={paragraph} className="mt-4 leading-8 text-slate-600">{paragraph}</p>)}
                 {section.items && (
