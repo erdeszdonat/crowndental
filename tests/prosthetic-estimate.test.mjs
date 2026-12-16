@@ -19,7 +19,7 @@ function load(name) {
   return modules.get(name);
 }
 
-const { estimateFees, estimateSummary, parseEstimate } = load('./prostheticEstimate');
+const { estimateFees, estimateSummary, estimateLabels, parseEstimate } = load('./prostheticEstimate');
 const { listPriceInEuro, approximateEuro, parseEuroRate } = load('./euroEstimate');
 const { articleEstimate } = load('./prostheticArticles');
 const { patientGuideLinks } = load('./patientGuideLinks');
@@ -66,20 +66,23 @@ test('both jaws cost twice the listed price, metal frames have a fixed price and
   }
 });
 
-test('legacy implant selections keep the standard abutment, separated alternatives and no crown', () => {
+test('legacy implant selections retain the standard abutment for a separate quote and show only implant prices', () => {
   for (const brand of ['alpha', 'dio', 'compare']) for (const count of [1, 2, 3, 4]) {
     const selection = implant(brand, count);
     assert.deepEqual(plain(parseEstimate(selection)), selection);
     const result = estimateFees(selection);
-    assert.deepEqual(plain(result.parts), [{ type: 'standard', count, cost: { min: 20000 * count, max: 20000 * count } }]);
+    assert.deepEqual(plain(result.parts), []);
+    assert.deepEqual(plain(result.unpricedAbutment), { type: 'standard', count });
     assert.equal(result.options.length, brand === 'compare' ? 2 : 1);
     for (const option of result.options) {
       const base = option.name === 'DIO' ? 240000 : 180000;
-      assert.deepEqual(plain(option.total), { min: (base + 20000) * count, max: (base + 20000) * count });
+      assert.deepEqual(plain(option.total), { min: base * count, max: base * count });
     }
     for (const [locale, exclusion] of Object.entries({ hu: /Korona nélkül/, sk: /Bez korunky/, de: /Ohne Krone/, en: /Exclude crowns/ })) {
       const summary = estimateSummary(selection, locale);
       assert.match(summary, exclusion);
+      assert.ok(summary.includes(estimateLabels[locale].quote));
+      assert.ok(summary.includes(estimateLabels[locale].subtotal));
       assert.equal(summary.includes('Alpha Bio'), brand !== 'dio');
       assert.equal(summary.includes('DIO'), brand !== 'alpha');
       assert.doesNotMatch(summary, /€|EUR/);
@@ -89,18 +92,19 @@ test('legacy implant selections keep the standard abutment, separated alternativ
 
 test('implant crowns reuse the ordinary crown prices and all selected quantities survive the transfer', () => {
   for (const [crown, price] of [['ceramic', 55000], ['zirconia', 65000]]) {
-    for (const [abutment, fee] of [['standard', 20000], ['multi', 43000], ['skip', 0]]) {
-      const selection = { ...crowned, crown, abutment, abutmentCount: fee ? 1 : 0 };
+    for (const abutment of ['standard', 'multi', 'skip']) {
+      const selection = { ...crowned, crown, abutment, abutmentCount: abutment === 'skip' ? 0 : 1 };
       assert.deepEqual(plain(parseEstimate(selection)), selection);
       const result = estimateFees(selection);
-      const expected = 180000 + fee + price;
+      const expected = 180000 + price;
       assert.deepEqual(plain(result.options[0].total), { min: expected, max: expected });
-      assert.deepEqual(plain(result.parts.map(part => part.type)), fee ? [abutment, crown] : [crown]);
+      assert.deepEqual(plain(result.parts.map(part => part.type)), [crown]);
+      assert.deepEqual(plain(result.unpricedAbutment), abutment === 'skip' ? null : { type: abutment, count: 1 });
       for (const locale of locales) assert.ok(estimateSummary(selection, locale).replace(/\D/g, '').endsWith(String(expected)));
     }
   }
   const plan = { ...crowned, count: 3, crownCount: 4, abutment: 'multi', abutmentCount: 2, brand: 'compare' };
-  const expected = [3 * 180000, 3 * 240000].map(base => base + 2 * 43000 + 4 * 55000);
+  const expected = [3 * 180000, 3 * 240000].map(base => base + 4 * 55000);
   assert.deepEqual(plain(estimateFees(plan).options.map(option => option.total.min)), expected);
   assert.match(estimateSummary(plan, 'hu'), /3 × implantátum.*2 × Multi-unit.*4 × Fémkerámia.*Alpha Bio.*DIO/);
   const skipped = { ...plan, abutment: 'skip', abutmentCount: 0, crown: 'none', crownCount: 0 };
@@ -108,21 +112,42 @@ test('implant crowns reuse the ordinary crown prices and all selected quantities
   assert.match(estimateSummary(skipped, 'hu'), /Felépítmény nélkül.*Korona nélkül/);
 });
 
-test('retained dentures charge selected implant and abutment counts once for the entire plan, and a denture per jaw', () => {
-  assert.equal(estimateFees(retained).options[0].total.min, 646000);
+test('retained denture subtotals include implants once and dentures per jaw, excluding abutments', () => {
+  assert.equal(estimateFees(retained).options[0].total.min, 560000);
   for (const jaw of ['both', 'lower', 'upper']) for (const base of ['metal', 'composite']) {
     const selection = { ...retained, jaw, base, brand: 'compare', count: 8, abutmentCount: 6 };
     assert.deepEqual(plain(parseEstimate(selection)), selection);
     const fees = estimateFees(selection);
     const denture = (base === 'metal' ? 200000 : 110000) * (jaw === 'both' ? 2 : 1);
-    assert.deepEqual(plain(fees.parts.map(part => part.type)), ['multi', base]);
+    assert.deepEqual(plain(fees.parts.map(part => part.type)), [base]);
+    assert.deepEqual(plain(fees.unpricedAbutment), { type: 'multi', count: 6 });
     for (const option of fees.options) {
-      const expected = (option.name === 'DIO' ? 240000 : 180000) * 8 + 43000 * 6 + denture;
+      const expected = (option.name === 'DIO' ? 240000 : 180000) * 8 + denture;
       assert.deepEqual(plain(option.total), { min: expected, max: expected });
       for (const locale of locales) {
         const summary = estimateSummary(selection, locale);
         assert.match(summary, /8 × .*6 × .*Multi-unit.*Alpha Bio.*DIO/);
         assert.ok(summary.replace(/\D/g, '').includes(String(expected)));
+      }
+    }
+  }
+});
+
+test('changing the abutment type or count never changes the public subtotal or adds a price to booking summaries', () => {
+  for (const plan of [crowned, retained]) {
+    const baseline = estimateFees({ ...plan, abutment: 'skip', abutmentCount: 0 });
+    for (const abutment of ['standard', 'multi']) for (const abutmentCount of [1, 2, 4]) {
+      const selection = { ...plan, abutment, abutmentCount };
+      const result = estimateFees(selection);
+      assert.deepEqual(plain(result.options), plain(baseline.options));
+      assert.deepEqual(plain(result.parts), plain(baseline.parts));
+      assert.deepEqual(plain(result.unpricedAbutment), { type: abutment, count: abutmentCount });
+      for (const locale of locales) {
+        const summary = estimateSummary(selection, locale);
+        const labels = estimateLabels[locale];
+        assert.ok(summary.includes(abutmentCount + ' × ' + labels[abutment] + ' (' + labels.quote + ')'));
+        assert.ok(summary.includes(labels.subtotal));
+        assert.equal(summary.match(/Ft|HUF/g)?.length, 1);
       }
     }
   }
@@ -135,10 +160,8 @@ test('all four public price lists agree with the calculator in HUF and at the sa
     'metal-denture': estimateFees(quote('metal', 'upper')).total,
     'denture-reline': estimateFees(quote('reline')).total,
     'dio-implant': compared.options[1].base, 'alpha-implant': compared.options[0].base,
-    'standard-abutment': compared.parts[0].cost,
-    'multi-unit-abutment': estimateFees({ ...crowned, abutment: 'multi' }).parts[0].cost,
-    'metal-ceramic-crown': estimateFees(crowned).parts[1].cost,
-    'zirconia-crown': estimateFees({ ...crowned, crown: 'zirconia' }).parts[1].cost,
+    'metal-ceramic-crown': estimateFees(crowned).parts[0].cost,
+    'zirconia-crown': estimateFees({ ...crowned, crown: 'zirconia' }).parts[0].cost,
   };
   for (const locale of locales) {
     const categories = JSON.parse(read('messages/' + locale + '.json')).treatments.priceCategories;

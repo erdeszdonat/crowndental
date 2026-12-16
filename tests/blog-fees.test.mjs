@@ -20,18 +20,23 @@ const makePost = (time, ...children) => ({
   _updatedAt: '2026-09-12T16:51:' + time + 'Z', content: [{ _type: 'block', children }],
 });
 
-test('each archived denture guide shows one fixed metal price and separate implant and abutment fees', () => {
-  for (const [slug, time, key, metal, standard, multi, implant] of [
-    ['mennyibe-kerul-mufogsor-magyarorszagon-2026-arkalauz', '15', 'e59abb9a1a44', '200 000 Ft', '20 000 Ft', '43 000 Ft', '180 000 Ft'],
-    ['dentures-cost-hungary-2026-price-guide', '10', 'd230999f743e', '200,000 HUF', '20,000 HUF', '43,000 HUF', '180,000 HUF'],
-    ['zahnersatz-prothesen-kosten-ungarn-2026-preisratgeber', '10', 'bb748668f1c1', '200.000 HUF', '20.000 HUF', '43.000 HUF', '180.000 HUF'],
+const unpublishedFees = /\b(?:20|43)[ .,\u00a0\u202f]?000\b/;
+
+test('denture and implant guides show public fees and refer patients to an individual abutment quote', () => {
+  for (const [slug, time, key, publicFee, implant, quote] of [
+    ['mennyibe-kerul-mufogsor-magyarorszagon-2026-arkalauz', '15', 'e59abb9a1a44', '200 000 Ft', '180 000 Ft', 'egyedi árajánlatot'],
+    ['dentures-cost-hungary-2026-price-guide', '10', 'd230999f743e', '200,000 HUF', '180,000 HUF', 'quote the abutments individually'],
+    ['zahnersatz-prothesen-kosten-ungarn-2026-preisratgeber', '10', 'bb748668f1c1', '200.000 HUF', '180.000 HUF', 'individuelles Angebot'],
+    ['fogimplantatum-magyarorszagon-arak-elonyok-kulfoldi-pacienseknek', '15', '26805c02b1a9', '55 000 Ft', '180 000 Ft', 'egyedi árajánlatot'],
+    ['dental-implants-hungary-costs-benefits-international-patients', '10', 'e3d4d4444710', '55,000 HUF', '180,000 HUF', 'quote the abutment separately'],
+    ['zahnimplantate-ungarn-kosten-vorteile-internationale-patienten', '12', '3a3dd726d829', '55.000 HUF', '180.000 HUF', 'individuelles Angebot'],
   ]) {
     const source = makePost(time, { _key: key, text: 'Original' });
     const updated = correctBlogClinics(slug, source);
     const text = updated.content[0].children[0].text;
-    for (const amount of [metal, standard, multi, implant]) assert.ok(text.includes(amount), slug + ' ' + amount);
+    for (const phrase of [publicFee, implant, quote]) assert.ok(text.includes(phrase), slug + ' ' + phrase);
+    assert.doesNotMatch(text, unpublishedFees);
     assert.doesNotMatch(text, /200 000 Ft-tól|from 200,000|ab 200\.000/);
-    assert.match(text, /Multi-unit/);
     assert.equal(source.content[0].children[0].text, 'Original');
     assert.equal(correctBlogFees(slug, { _updatedAt: source._updatedAt })._updatedAt, updated._updatedAt);
     assert.equal(correctBlogFees(slug, updated), updated);
@@ -43,14 +48,17 @@ test('the Slovak price guide keeps its links, strong marks, geographic correctio
   const post = makePost('10',
     { _key: 'k91', text: '150.000 Ft', marks: ['strong'] },
     { _key: 'k98', text: 'implantátum', marks: ['k97'] },
+    { _key: 'k103', text: 'Original' },
     { _key: 'k177', text: '150.000 Ft', marks: ['strong'] },
     { _key: 'k190', text: '42.000 Ft' },
     { _key: 'k194', text: '1.000.000 Ft' },
     { _key: 'elsewhere', text: 'Naše kliniky v Esztergome a Budapešti' },
   );
-  const [a, link, b, ceramic, comparison, clinics] = correctBlogClinics(slug, post).content[0].children;
+  const [a, link, quote, b, ceramic, comparison, clinics] = correctBlogClinics(slug, post).content[0].children;
   assert.equal(a.text, '200 000 Ft');
   assert.equal(b.text, a.text);
+  assert.match(quote.text, /individuálnu cenovú ponuku/);
+  assert.doesNotMatch(quote.text, unpublishedFees);
   assert.equal(ceramic.text, '55 000 Ft');
   assert.equal(a.marks, post.content[0].children[0].marks);
   assert.deepEqual(link.marks, ['k97']);

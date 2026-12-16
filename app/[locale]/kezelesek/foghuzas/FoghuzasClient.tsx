@@ -6,8 +6,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Sparkles, Shield, Clock, Heart, ArrowRight, Plus, Minus, Activity, Layers, CheckCircle2, Zap } from 'lucide-react';
+import { ChevronDown, Sparkles, Shield, Clock, Heart, ArrowRight, Plus, Minus, Activity, CheckCircle2, Stethoscope, ScanLine, Scissors, Scan, type LucideIcon } from 'lucide-react';
 
+const serviceIcons: Record<string, LucideIcon> = {
+  'simple-extraction': Stethoscope,
+  'simple-wisdom': ScanLine,
+  'surgical-extraction': Scissors,
+  'surgical-wisdom': Scan,
+};
 
 function ServiceHero({ imageUrl }: { imageUrl: string }) {
   return <TreatmentHero imageUrl={imageUrl} contentKey="foghuzas" />;
@@ -37,8 +43,7 @@ function ProblemSolution() {
 
 function ServicesSection() {
   const t = useTranslations('treatmentPages.foghuzas');
-  const icons = [<Activity className="w-8 h-8" />, <Layers className="w-8 h-8" />, <Zap className="w-8 h-8" />];
-  const services = t.raw('services') as Array<{ title: string; desc: string; price: string }>;
+  const services = t.raw('services') as Array<{ feeId?: string; title: string; desc: string; price: string }>;
   return (
     <section className="py-24 bg-gray-50 border-t border-gray-100">
       <div className="container mx-auto px-4">
@@ -46,16 +51,19 @@ function ServicesSection() {
           <h2 className="text-orange-600 font-bold uppercase tracking-widest mb-3">{t('servicesBadge')}</h2>
           <h3 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">{t('servicesTitle')}</h3>
         </div>
-        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {services.map((s, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className="p-8 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
-              <div className="w-16 h-16 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mb-6">{icons[i]}</div>
-              <h4 className="text-2xl font-bold text-gray-900 mb-3">{s.title}</h4>
-              <p className="text-slate-600 leading-relaxed mb-6 flex-1 text-lg">{s.desc}</p>
-              <div className="text-orange-600 font-extrabold text-xl">{s.price}</div>
-            </motion.div>
-          ))}
+        <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+          {services.map((s, i) => {
+            const Icon = (s.feeId && serviceIcons[s.feeId]) || Activity;
+            return (
+              <motion.div key={s.feeId ?? s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 2) * 0.1 }}
+                className="min-w-0 p-6 sm:p-8 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
+                <div className="w-16 h-16 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mb-6"><Icon aria-hidden="true" className="w-8 h-8" /></div>
+                <h4 className="break-words text-2xl font-bold text-gray-900 mb-3">{s.title}</h4>
+                <p className="text-slate-600 leading-relaxed mb-6 flex-1 text-lg">{s.desc}</p>
+                <div className="text-orange-600 font-extrabold text-xl">{s.price}</div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

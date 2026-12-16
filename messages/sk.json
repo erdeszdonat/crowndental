@@ -183,7 +183,7 @@
         { "title": "Korunky a mostíky", "subtitle": "Kovokeramické a zirkónové korunky z vlastného laboratória", "price": "Od 55 000 HUF", "slug": "koronak-hidak" },
         { "title": "Koreňová liečba", "subtitle": "Bezbolestná záchrana zuba", "price": "Od 10 000 HUF", "slug": "gyokerkezeles" },
         { "title": "Estetika & Prevencia", "subtitle": "Čistenie zubného kameňa, bielenie", "price": "Od 15 000 HUF", "slug": "esztetikai-fogaszat" },
-        { "title": "Chirurgia & Implantáty", "subtitle": "Extrakcie, prémiové implantáty", "price": "Od 55 000 HUF", "slug": "szajsebeszet" },
+        { "title": "Ústna chirurgia a implantáty", "subtitle": "Extrakcia zuba múdrosti bez operácie", "price": "55 000 Ft", "slug": "szajsebeszet" },
         {"title": "Detská stomatológia", "subtitle": "Výplne mliečnych zubov a pečatenie fisúr", "price": "Od 15 000 HUF", "slug": "gyerekfogaszat"}
       ]
     },
@@ -476,7 +476,6 @@
         "items": [
           { "name": "Vstupné vyšetrenie, písomné stanovisko, hľadanie ložísk, liečebný plán", "price": "10 000 Ft", "slug": "allapotfelmeres" },
           { "name": "Výplne", "price": "30 000 – 35 000 Ft", "slug": "fogtomes" },
-          { "name": "Extrakcia zuba", "price": "25 000 – 35 000 Ft", "slug": "foghuzas" },
           { "name": "RTG snímka (malá / jeden zub)", "diagnostic": "kisrontgen", "price": "5 000 Ft" },
           { "name": "Panoramatický RTG", "diagnostic": "panorama", "price": "8 000 Ft" },
           { "name": "Bočná kefalometrická snímka", "diagnostic": "telerontgen", "price": "10 000 Ft", "highlight": true },
@@ -526,15 +525,15 @@
         "id": "szajsebeszet",
         "title": "Orálna chirurgia a implantológia",
         "items": [
-          { "name": "Chirurgická extrakcia zuba", "price": "55 000 Ft", "slug": "szajsebeszet" },
-          { "name": "Odstránenie múdrosti", "price": "55 000 Ft", "slug": "szajsebeszet" },
+          { "name": "Jednoduchá extrakcia zuba", "price": "35 000 Ft", "slug": "foghuzas", "feeId": "simple-extraction" },
+          { "name": "Extrakcia zuba múdrosti bez operácie", "price": "55 000 Ft", "slug": "foghuzas", "feeId": "simple-wisdom" },
+          { "name": "Komplikovaná chirurgická extrakcia zuba", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
+          { "name": "Chirurgická extrakcia zuba múdrosti", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
           { "name": "Resekcia koreňového hrotu", "price": "55 000 Ft", "slug": "szajsebeszet" },
           { "name": "DIO Implantát", "price": "240 000 Ft", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
           { "name": "ALPHA BIO Implantát", "price": "180 000 Ft", "slug": "implantatum", "feeId": "alpha-implant" },
-          { "name": "Kostná augmentácia (vrátane súvisiaceho sinus liftu)", "price": "200 000 Ft" },
-          {"name": "Implantátový nadstavec", "price": "20 000 Ft", "slug": "implantatum", "feeId": "standard-abutment"},
-          {"name": "Nadstavec Multi-unit", "price": "43 000 Ft", "slug": "implantatum", "feeId": "multi-unit-abutment"},
-          {"name": "Poplatok za veľký chirurgický zákrok", "price": "Bezplatne"},
+          { "name": "Doplnenie kosti s membránou alebo bez nej, podľa potreby aj so sinus liftom", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "bone-graft" },
+          { "name": "Poplatok za veľký chirurgický zákrok iba v rámci implantácie", "price": "Bezplatne" },
           {"name": "Hojivá skrutka", "price": "Bezplatne"},
           {"name": "Laboratórny analóg", "price": "Bezplatne"},
           {"name": "Digitálne skenovanie", "price": "Bezplatne"},
@@ -647,7 +646,7 @@
     "implantatum": {
       "heroBadge": "Prémiová služba",
       "heroTitle": "Zubné implantáty",
-      "heroDesc": "V Ostrihome stojí implantát Alpha Bio 180 000 Ft a DIO 240 000 Ft. Nadstavec stojí podľa typu 20 000 Ft alebo 43 000 Ft. Korunka sa účtuje osobitne.",
+      "heroDesc": "V Ostrihome stojí zavedenie implantátu Alpha Bio 180 000 Ft a DIO 240 000 Ft. Nadstavba a korunka sa účtujú osobitne.",
       "heroPriceLabel": "Cena implantátu od",
       "heroPriceValue": "180 000 Ft",
       "quoteAnalyzerBadge": "AI kalkulačka cien",
@@ -679,7 +678,7 @@
         { "title": "Odovzdanie", "desc": "Upevníme definitívnu korunku. Môžete ju používať ako váš pôvodný zub!", "time": "30 min" }
       ],
       "faqs": [
-        { "q": "Koľko stojí implantát?", "a": "Implantát Alpha Bio stojí 180 000 Ft a implantát DIO 240 000 Ft. Štandardný nadstavec stojí 20 000 Ft a nadstavec Multi-unit 43 000 Ft za kus. Typ nadstavca určuje liečebný plán. Korunka sa účtuje osobitne a stojí rovnako na implantáte ako na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus." },
+        { "q": "Koľko stojí implantát?", "a": "Zavedenie jedného implantátu Alpha Bio stojí 180 000 Ft a DIO 240 000 Ft. Na nadstavbu vám po vyšetrení pripravíme individuálnu cenovú ponuku. Korunka stojí rovnako na implantáte ako na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus." },
         { "q": "Bolí zavedenie?", "a": "Používame lokálnu anestéziu na minimalizáciu bolesti počas zákroku. Tlak a prechodné ťažkosti po zákroku sa môžu objaviť." },
         { "q": "Ako dlho trvá hojenie?", "a": "Oseointegrácia zvyčajne trvá 3–6 mesiacov." },
         { "q": "Prečo je Crown Dental lacnejší?", "a": "Pretože naše laboratórium je priamo v ordinácii, neplatíte sprostredkovateľské poplatky – táto úspora sa prenáša na vás." }
@@ -720,7 +719,7 @@
       "ctaTitle": "Rezervujte si termín ešte dnes!",
       "ctaDesc": "Príďte na špecialistickú konzultáciu a spoločne nájdeme správne protetické riešenie!",
       "faqs": [
-        { "q": "Ako sa vypočíta cena protézy na implantátoch?", "a": "K cene protézy za jednu čeľusť pripočítame cenu implantátov a nadstavcov uvedených v liečebnom pláne. Štandardný nadstavec stojí 20 000 Ft a nadstavec Multi-unit 43 000 Ft za kus. Za každý nadstavec účtujeme iba cenu použitého typu." },
+        { "q": "Ako sa vypočíta cena protézy na implantátoch?", "a": "K cene protézy za jednu čeľusť pripočítame cenu potrebných implantátov. Na nadstavby vám po vyšetrení pripravíme samostatnú cenovú ponuku." },
         { "q": "Môže snímateľná protéza vypadnúť počas reči alebo jedenia?", "a": "Prémiové protézy presne priliehajú vďaka sacím efektom. Ak je objem kosti nedostatočný, odporúčame protézu fixovanú na implantátoch." },
         { "q": "Ako dlho trvá zhotovenie celej protézy?", "a": "Keďže máme vlastné laboratórium, protéza vrátane skúšok je zvyčajne hotová za 1–2 týždne." },
         { "q": "Čo mám robiť, ak mi stará protéza povolila?", "a": "Naše laboratórium rýchlo vykoná podloženie, aby znovu presne a pevne priliehala." },
@@ -902,18 +901,19 @@
       "heroBadge": "Šetrná starostlivosť",
       "heroTitle": "Trhanie zuba",
       "heroDesc": "Jednoduchá a chirurgická extrakcia zuba v Ostrihome. Zistite, ako prebieha návšteva, koľko stojí zákrok a ako si dohodnúť termín.",
-      "heroPriceLabel": "Zákrok",
-      "heroPriceValue": "od 25 000 Ft",
+      "heroPriceLabel": "Jednoduchá extrakcia zuba",
+      "heroPriceValue": "35 000 Ft",
       "problemTitle": "Problém: Zuby, ktoré sa nedajú zachrániť",
       "problemDesc": "Silne zhryznuté, zlomené alebo pohyblivé zuby môžu spôsobovať neustály zápal a bolesť a ohrozovať okolité zdravé zuby.",
       "solutionTitle": "Riešenie: Šetrné odstránenie",
       "solutionDesc": "Vždy sa snažíme zachrániť zuby, ale keď to už nie je možné, zub odstraňujeme rýchlo a šetrne s najmodernejšími anestetikami.",
       "servicesBadge": "Zákroky",
-      "servicesTitle": "Naše extrakčné riešenia",
+      "servicesTitle": "Ceny extrakcie zubov",
       "services": [
-        { "title": "Jednoduchá extrakcia", "desc": "Bezbolestné a rýchle odstránenie pohyblivých alebo jednokoreňových ľahko vyberateľných zubov.", "price": "25 000–35 000 Ft" },
-        { "title": "Chirurgická extrakcia", "desc": "Odstránenie viackorenenných, zlomených alebo silne poškodených zubov chirurgickým prístupom.", "price": "55 000 Ft" },
-        { "title": "Odstránenie zuba múdrosti", "desc": "Odborné chirurgické odstránenie čiastočne alebo úplne zaklesnených zubov múdrosti.", "price": "55 000 Ft" }
+        { "title": "Jednoduchá extrakcia zuba", "desc": "Dobre prístupný zub môžeme vybrať bez narezenia ďasna.", "price": "35 000 Ft", "feeId": "simple-extraction" },
+        { "title": "Extrakcia zuba múdrosti bez operácie", "desc": "Prerezaný a dobre prístupný zub múdrosti možno vybrať bez narezenia ďasna.", "price": "55 000 Ft", "feeId": "simple-wisdom" },
+        { "title": "Komplikovaná chirurgická extrakcia zuba", "desc": "Ak sa zlomený zub alebo zvyšok koreňa nedá vybrať jednoduchou extrakciou, môže byť potrebný chirurgický zákrok.", "price": "Individuálna ponuka", "feeId": "surgical-extraction" },
+        { "title": "Chirurgická extrakcia zuba múdrosti", "desc": "Ak je potrebné chirurgické odstránenie zuba múdrosti, po vyšetrení vám pripravíme individuálnu cenovú ponuku.", "price": "Individuálna ponuka", "feeId": "surgical-wisdom" }
       ],
       "benefitsTitle": "Bezpečná extrakcia zuba",
       "benefitItems": [
@@ -1106,19 +1106,23 @@
       "heroBadge": "Bezpečnosť a odbornosť",
       "heroTitle": "Stomatochirurgia",
       "heroDesc": "Vyberanie zubov múdrosti, chirurgické extrakcie a resekcie koreňového hrotu v Ostrihome. Pozrite si ceny výkonov a dohodnite si vyšetrenie.",
-      "heroPriceLabel": "Extrakcia",
-      "heroPriceValue": "od 25 000 Ft",
+      "heroPriceLabel": "Extrakcia zuba múdrosti bez operácie",
+      "heroPriceValue": "55 000 Ft",
       "problemTitle": "Problém: Zápaly, bolestivé zuby",
       "problemDesc": "Čiastočne prederastené zuby múdrosti rastúce nesprávnym smerom, zaklinené korene alebo chronické zápaly môžu spôsobovať silnú bolesť a fokusové infekcie. Mnohí odkladajú zákrok zo strachu z bolesti.",
       "solutionTitle": "Riešenie: Odborná orálna chirurgia",
       "solutionDesc": "Používame lokálnu anestéziu a šetrné chirurgické techniky. Tlak počas zákroku a bolesť či opuch po ňom sa môžu u jednotlivých pacientov líšiť.",
       "servicesBadge": "Zákroky",
-      "servicesTitle": "Naše orálno-chirurgické riešenia",
+      "servicesTitle": "Chirurgické zákroky a ich ceny",
       "services": [
-        { "title": "Jednoduchá extrakcia", "desc": "Šetrné odstránenie silne poškodených, nezachrániteľných zubov v plnej anestéze.", "price": "od 25 000 Ft" },
-        { "title": "Odstránenie zuba múdrosti", "desc": "Odborné chirurgické odstránenie dokonca úplne zaklesnených zubov múdrosti.", "price": "55 000 Ft" },
+        { "title": "Jednoduchá extrakcia zuba", "desc": "Dobre prístupný zub môžeme vybrať bez narezenia ďasna.", "price": "35 000 Ft", "feeId": "simple-extraction" },
+        { "title": "Extrakcia zuba múdrosti bez operácie", "desc": "Prerezaný a dobre prístupný zub múdrosti možno vybrať bez narezenia ďasna.", "price": "55 000 Ft", "feeId": "simple-wisdom" },
+        { "title": "Komplikovaná chirurgická extrakcia zuba", "desc": "Ak sa zlomený zub alebo zvyšok koreňa nedá vybrať jednoduchou extrakciou, môže byť potrebný chirurgický zákrok.", "price": "Individuálna ponuka", "feeId": "surgical-extraction" },
+        { "title": "Chirurgická extrakcia zuba múdrosti", "desc": "Ak je potrebné chirurgické odstránenie zuba múdrosti, po vyšetrení vám pripravíme individuálnu cenovú ponuku.", "price": "Individuálna ponuka", "feeId": "surgical-wisdom" },
         { "title": "Resekcia koreňového hrotu", "desc": "Chirurgické odstránenie zapáleného koreňového hrotu, čím sa zachráni problematický zub.", "price": "55 000 Ft" },
-        { "title": "Kostná augmentácia (vrátane súvisiaceho sinus liftu)", "desc": "Pred-implantačná augmentácia kosti, keď čeľustná kosť nie je dostatočná pre implantát.", "price": "200 000 Ft" }
+        { "title": "Doplnenie kosti bez membrány", "desc": "Chýbajúcu kosť v mieste plánovaného implantátu doplníme kostným materiálom.", "price": "Individuálna ponuka", "feeId": "bone-graft" },
+        { "title": "Doplnenie kosti s membránou", "desc": "Kostný materiál prekryjeme ochrannou membránou.", "price": "Individuálna ponuka", "feeId": "bone-membrane" },
+        { "title": "Doplnenie kosti s membránou a zdvihnutím dna čeľustnej dutiny (sinus lift)", "desc": "V hornej čeľusti môže byť pri doplnení kosti potrebné aj zdvihnutie dna čeľustnej dutiny.", "price": "Individuálna ponuka", "feeId": "bone-membrane-sinus" }
       ],
       "benefitsTitle": "Bezpečná orálna chirurgia",
       "benefitItems": [

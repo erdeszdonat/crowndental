@@ -12,8 +12,6 @@ export function slovakImplantGuide<T extends Source>(post: T, categories: Catego
   const fee = (id: string) => items.find(item => item.feeId === id)?.price;
   const alpha = fee('alpha-implant');
   const dio = fee('dio-implant');
-  const abutment = fee('standard-abutment');
-  const multi = fee('multi-unit-abutment');
   const metal = fee('metal-ceramic-crown');
   const zirconia = fee('zirconia-crown');
   const summary = {
@@ -24,7 +22,7 @@ export function slovakImplantGuide<T extends Source>(post: T, categories: Catego
       ? `Alpha Bio stojí ${alpha}, DIO ${dio}. Nadstavba a korunka sa účtujú osobitne. Ako porovnať ponuky na náhradu jedného zuba v Ostrihome?`
       : 'Ako čítať cenovú ponuku na zubný implantát v Ostrihome? Porovnajte cenu implantátu, nadstavby a korunky a zistite, čo si overiť na konzultácii.',
     excerpt: 'Pri porovnávaní ponúk na náhradu jedného zuba si overte cenu troch samostatných položiek. Je v ponuke okrem implantátu aj nadstavba a korunka?',
-    _updatedAt: '2026-12-16T10:40:00Z',
+    _updatedAt: '2026-12-16T19:19:23Z',
   };
   if (!post.content) return summary;
   return {
@@ -36,12 +34,11 @@ export function slovakImplantGuide<T extends Source>(post: T, categories: Catego
         strong('Nadstavba a korunka sa účtujú osobitne.'), ' Celkovú cenu za náhradu jedného zuba vám vieme vyčísliť po vyšetrení.'),
       heading('Tri položky, ktoré hľadajte v ponuke'),
       paragraph(strong('Implantát. '), 'V cenníku nájdete sumu pri názve konkrétneho systému. Ak vám chýba jeden zub, pri porovnávaní ponúk si poznačte, ktorý systém vám lekár navrhol a čo zahŕňa cena za jeho zavedenie.'),
-      paragraph(strong('Nadstavba. '), 'Spája implantát so zubnou náhradou. Typ nadstavca určuje liečebný plán.',
-        abutment && multi ? ` Štandardný nadstavec stojí ${abutment} a nadstavec Multi-unit ${multi} za kus.` : ''),
+      paragraph(strong('Nadstavba. '), 'Spája implantát so zubnou náhradou. Na nadstavbu vám pripravíme individuálnu cenovú ponuku podľa liečebného plánu.'),
       paragraph(strong('Korunka. '), 'Cena korunky na implantáte je rovnaká ako na vlastnom zube.',
         metal && zirconia ? ` Kovokeramická korunka stojí ${metal} a zirkónová ${zirconia} za kus.` : '',
         ' Pri konzultácii sa môžete spýtať aj na cenu dočasnej náhrady, ak ju budete potrebovať.'),
-      paragraph(link('Aktuálny cenník implantátov a nadstavieb', '/sk/kezelesek#szajsebeszet'), ' · ', link('Korunky a zubné náhrady', '/sk/kezelesek#fogpotlas')),
+      paragraph(link('Aktuálny cenník implantátov', '/sk/kezelesek#szajsebeszet'), ' · ', link('Korunky a zubné náhrady', '/sk/kezelesek#fogpotlas')),
       heading('Ako porovnať dve cenové ponuky?'),
       paragraph('Predstavte si, že v prvej ponuke vidíte jedinú sumu za implantát. V druhej je uvedený implantát, nadstavba aj korunka. Kým nepoznáte cenu chýbajúcich položiek v prvej ponuke, nedá sa určiť, ktorá možnosť vyjde lacnejšie.'),
       paragraph('Požiadajte o rozpis ceny za vyšetrenie, snímky a prípadné ďalšie zákroky. Overte si tiež, či ponuka zahŕňa kontroly. Ak porovnávate ceny v eurách a vo forintoch, prepočítajte obe ponuky rovnakým kurzom k tomu istému dňu.'),

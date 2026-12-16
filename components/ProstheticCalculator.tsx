@@ -58,11 +58,19 @@ function EstimateRows({ selection, rate, locale }: { selection: EstimateSelectio
   }
 
   const names = estimateLabels[locale];
-  const single = fees.options.length === 1;
+  const item = fees.unpricedAbutment;
+  const itemized = fees.parts.length > 0;
   return <>
-    {fees.options.map(option => row(fees.count + ' × ' + option.name + ' ' + names.implant, option.base))}
+    {itemized && fees.options.map(option => row(fees.count + ' × ' + option.name + ' ' + names.implant, option.base))}
     {fees.parts.map(part => row(part.count + ' × ' + names[part.type], part.cost))}
-    {fees.options.map(option => row(single ? text.subtotal : option.name + ' · ' + text.subtotal, option.total, true))}
+    {item && <div className={styles.row}>
+      <span>{item.count} × {names[item.type]}</span>
+      <strong>{names.quote}</strong>
+    </div>}
+    {fees.options.map(option => {
+      const prefix = itemized ? (fees.options.length > 1 ? option.name + ' · ' : '') : fees.count + ' × ' + option.name + ' · ';
+      return row(prefix + names.subtotal, option.total, true);
+    })}
     <p>{selection.kind === 'fogsor' ? text.planNote : text.implantNote} {text.exclude}</p>
   </>;
 }
