@@ -16,8 +16,8 @@ const presets = [['today','Ma'],['yesterday','Tegnap'],['7d','Utolsó 7 nap'],['
 const tabs = [['sources','Források'],['campaigns','Kampányok'],['landingPages','Belépőoldalak'],['devices','Eszközök'],['languages','Nyelvek']];
 
 const discoveryTitle = 'A Google Cégprofilokról érkező látogatások';
-const discoveryHeaders = ['Belépési forrás', 'Mért honlaplátogatás', 'Kattintás telefonszámra', 'Időpontkérés', 'Visszaigazolt időpont'];
-const discoveryNote = 'A táblázat a mérőkódos linkkel érkező, méréshez hozzájáruló látogatók adatait összesíti. A kezelés helyszíne eltérhet a belépési forrástól. A honlapon a telefonszámra kattintásokat számoljuk. A hívások létrejöttét nem mérjük.';
+const discoveryHeaders = ['Belépési forrás', 'Mért honlaplátogatás', 'Kattintás telefonszámra', 'Időpontkérés', 'Időpontot kapott'];
+const discoveryNote = 'A táblázat a mérőkódos linkkel érkező, méréshez hozzájáruló látogatók adatait összesíti. A kezelés helyszíne eltérhet a belépési forrástól. Az utolsó oszlop csak az „Időpontot kapott” státuszt tartalmazza, a különleges egyeztetéseket kihagyja. A honlapon a telefonszámra kattintásokat számoljuk. A hívások létrejöttét nem mérjük.';
 const discoveryUnavailable = 'A Google Cégprofilok adatai most nem érhetők el.';
 function discoveryRow(row: ClinicDiscovery) {
   return [row.clinic === 'belvaros' ? 'Belváros · Petőfi utca' : 'Prímás-sziget', row.sessions, row.calls, row.requests, row.confirmed];
