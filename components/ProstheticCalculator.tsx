@@ -100,8 +100,8 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
     <div className={styles.wrap}>
       <section id="arkalkulator" aria-labelledby="estimate-heading" className={styles.calculator} data-cta-location="landing_offer">
         <div className={styles.photos}>
-          <div><Image src="/images/clinic/esztergom.webp" width={1179} height={690} unoptimized alt={text.alt} /></div>
-          <div><Image src="/images/clinic/primas-sziget.webp" width={1536} height={1024} unoptimized alt={text.island} /></div>
+          <div><Image src="/images/prosthetics/denture.webp" width={760} height={507} unoptimized alt={text.dentureAlt} /></div>
+          <div><Image src="/images/prosthetics/implant-model.webp" width={760} height={507} unoptimized alt={text.implantAlt} /></div>
         </div>
         <div className={styles.body}>
           <div className={styles.brand}><Crown size={20} aria-hidden="true" />Crown Dental</div>

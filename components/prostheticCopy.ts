@@ -12,7 +12,7 @@ export const prostheticCopy = {
     relineNote: 'Az árlista az általános alábélelést tartalmazza. Szilikonos alábélelésre külön díjat nem ad meg.',
     unsureNote: 'A konzultáción átbeszéljük, melyik megoldás jöhet szóba, és az mennyibe kerülhet.',
     priceList: 'Részletes árlista', action: 'Időpontkérés a becsléssel', privacy: 'Az árbecsléshez nem kell elérhetőség. A becslést a következő oldalon eltávolíthatja az időpontkérésből.',
-    alt: 'A Crown Dental esztergomi rendelője', island: 'A Crown Dental Prímás-szigeti rendelője',
+    dentureAlt: 'Kézben tartott kivehető fogsor', implantAlt: 'A fogimplantátum helyzetét bemutató szemléltető modell',
   },
   en: {
     title: 'How much could my tooth replacement cost?', kind: 'Type of tooth replacement', fogsor: 'Dentures', implantatum: 'Implants',
@@ -27,7 +27,7 @@ export const prostheticCopy = {
     relineNote: 'This is the standard relining fee. The price list has no separate fee for a silicone liner.',
     unsureNote: 'At your consultation we’ll discuss the options available to you and what each would cost.',
     priceList: 'Full price list', action: 'Request an appointment with this estimate', privacy: 'You can calculate without entering contact details. You can remove the estimate from your request on the next page.',
-    alt: 'Crown Dental’s clinic in central Esztergom', island: 'Crown Dental’s clinic on Prímás Island',
+    dentureAlt: 'Removable denture held in a hand', implantAlt: 'Dental model showing the position of an implant',
   },
   de: {
     title: 'Was könnte mein Zahnersatz kosten?', kind: 'Art des Zahnersatzes', fogsor: 'Prothese', implantatum: 'Implantat',
@@ -42,7 +42,7 @@ export const prostheticCopy = {
     relineNote: 'Der Preis gilt für die übliche Unterfütterung. Für eine Silikonunterfütterung ist kein eigener Preis angegeben.',
     unsureNote: 'Im Beratungsgespräch besprechen wir die Möglichkeiten und die jeweiligen Kosten.',
     priceList: 'Zur Preisliste', action: 'Termin mit Kostenschätzung anfragen', privacy: 'Für die Berechnung brauchen Sie keine Kontaktdaten. Auf der nächsten Seite können Sie die Schätzung aus Ihrer Anfrage entfernen.',
-    alt: 'Crown Dental im Zentrum von Esztergom', island: 'Crown Dental auf der Prímás-Insel',
+    dentureAlt: 'Herausnehmbarer Zahnersatz auf der Hand', implantAlt: 'Anschauungsmodell zur Lage eines Zahnimplantats',
   },
   sk: {
     title: 'Koľko môže stáť zubná náhrada?', kind: 'Typ zubnej náhrady', fogsor: 'Protéza', implantatum: 'Implantát',
@@ -57,6 +57,6 @@ export const prostheticCopy = {
     relineNote: 'Ide o štandardnú cenu podbitia. Cenník neuvádza samostatnú cenu za silikónové podbitie.',
     unsureNote: 'Na konzultácii preberieme vhodné možnosti a ich ceny.',
     priceList: 'Podrobný cenník', action: 'Požiadať o termín s odhadom ceny', privacy: 'Na výpočet nepotrebujete kontaktné údaje. Na ďalšej stránke môžete odhad zo žiadosti odstrániť.',
-    alt: 'Ambulancia Crown Dental v centre Ostrihomu', island: 'Ambulancia Crown Dental na ostrove Prímás',
+    dentureAlt: 'Snímateľná zubná protéza v ruke', implantAlt: 'Názorný model umiestnenia zubného implantátu',
   },
 };
