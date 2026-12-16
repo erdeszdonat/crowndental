@@ -65,7 +65,13 @@ try {
       assert.equal(noticeText, copy.beforeLink + copy.shortLink + copy.afterLink);
       assert.equal((await notice.locator('a').textContent()).trim(), copy.shortLink);
       assert.doesNotMatch(noticeText, /[0-9]|HUF|\bFt\b/i);
-      if (locale === 'hu') assert.equal(noticeText, 'A lemondási feltételek érvényesek.');
+      if (locale === 'hu') {
+        assert.equal(noticeText, 'Az időpontkéréssel elfogadom a lemondási feltételeket.');
+        assert.equal((await submit.textContent()).trim(), 'Időpontot kérek');
+      }
+      const noteBounds = await notice.boundingBox();
+      const buttonBounds = await submit.boundingBox();
+      assert.ok(noteBounds && buttonBounds && noteBounds.y + noteBounds.height <= buttonBounds.y, 'notice above request button');
       for (const width of [320, 390, 1280]) {
         await page.setViewportSize({ width, height: 860 });
         for (const element of [notice, submit]) {
