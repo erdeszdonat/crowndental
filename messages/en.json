@@ -517,7 +517,7 @@
           { "name": "Zirconia crown (metal-free)", "price": "65,000 HUF", "highlight": true, "slug": "koronak-hidak", "feeId": "zirconia-crown" },
           { "name": "Custom shade matching (per tooth)", "price": "15,000 HUF", "slug": "fogtechnikai-megoldasok" },
           { "name": "Removable denture for one jaw (composite)", "price": "110,000 HUF", "slug": "fogsor", "feeId": "composite-denture" },
-          { "name": "Metal-frame denture for one jaw", "price": "150,000 HUF", "slug": "fogsor" },
+          { "name": "Metal-frame denture for one jaw", "price": "200,000 HUF", "slug": "fogsor", "feeId": "metal-denture" },
           { "name": "Old bridge removal (per abutment tooth)", "price": "12,000 HUF", "slug": "koronak-hidak" },
           { "name": "Denture relining", "price": "25,000 HUF", "slug": "fogsor", "feeId": "denture-reline" }
         ]
@@ -529,10 +529,11 @@
           { "name": "Surgical tooth extraction", "price": "55,000 HUF", "slug": "szajsebeszet" },
           { "name": "Wisdom tooth removal", "price": "55,000 HUF", "slug": "szajsebeszet" },
           { "name": "Apical resection", "price": "55,000 HUF", "slug": "szajsebeszet" },
-          { "name": "DIO Implant", "price": "240,000 HUF", "highlight": true, "slug": "implantatum" },
-          { "name": "ALPHA BIO Implant", "price": "180,000 HUF", "slug": "implantatum" },
+          { "name": "DIO Implant", "price": "240,000 HUF", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
+          { "name": "ALPHA BIO Implant", "price": "180,000 HUF", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Bone graft (including the associated sinus lift)", "price": "200,000 HUF" },
-          {"name": "Implant abutment", "price": "15,000–30,000 HUF", "slug": "implantatum"},
+          {"name": "Implant abutment", "price": "20,000 HUF", "slug": "implantatum", "feeId": "standard-abutment"},
+          {"name": "Multi-unit abutment", "price": "43,000 HUF", "slug": "implantatum", "feeId": "multi-unit-abutment"},
           {"name": "Major surgical fee", "price": "Free of charge"},
           {"name": "Healing screw", "price": "Free of charge"},
           {"name": "Laboratory analog", "price": "Free of charge"},
@@ -646,8 +647,8 @@
     "implantatum": {
       "heroBadge": "Premium Service",
       "heroTitle": "Dental implants",
-      "heroDesc": "Compare Alpha Bio and DIO implant prices in Esztergom, Hungary. See the separate fee for the abutment and request a personal treatment plan.",
-      "heroPriceLabel": "Prices from",
+      "heroDesc": "In Esztergom, an Alpha Bio implant costs 180,000 HUF and DIO 240,000 HUF. Abutments cost 20,000 HUF or 43,000 HUF. Crowns are priced separately.",
+      "heroPriceLabel": "Implant prices from",
       "heroPriceValue": "180,000 HUF",
       "quoteAnalyzerBadge": "AI Price Calculator",
       "quoteAnalyzerTitle": "Think the quote is too expensive?",
@@ -678,7 +679,7 @@
         { "title": "Delivery", "desc": "We fix the final crown. Use it just like your original tooth!", "time": "30 min" }
       ],
       "faqs": [
-        { "q": "How much does an implant cost?", "a": "An Alpha Bio implant costs 180,000 HUF and a DIO implant 240,000 HUF. The abutment and restoration are priced separately. Your treatment plan sets out the total cost." },
+        { "q": "How much does an implant cost?", "a": "An Alpha Bio implant costs 180,000 HUF and a DIO implant costs 240,000 HUF. A standard abutment costs 20,000 HUF and a Multi-unit abutment costs 43,000 HUF each. Your treatment plan specifies the type. The crown is a separate item and costs the same on an implant as on a natural tooth. A metal-ceramic crown costs 55,000 HUF and a zirconia crown costs 65,000 HUF." },
         { "q": "Does the placement hurt?", "a": "We use local anaesthesia to minimise pain during the procedure. Pressure and temporary discomfort afterwards may occur." },
         { "q": "How long does healing take?", "a": "Osseointegration generally takes 3–6 months." },
         { "q": "Why is Crown Dental cheaper?", "a": "Because our lab is on-site, you don't pay intermediary fees — that saving is passed on to you." }
@@ -687,8 +688,8 @@
     "fogsor": {
       "heroBadge": "Own Dental Laboratory",
       "heroTitle": "Removable partial and complete dentures",
-      "heroDesc": "Explore partial and complete dentures made with our in-house laboratory. We discuss support, fitting appointments and adjustments at your consultation.",
-      "heroPriceLabel": "Premium quality",
+      "heroDesc": "A composite denture costs 110,000 HUF per jaw and a metal-frame denture costs 200,000 HUF. See how we price implant-retained dentures in Esztergom.",
+      "heroPriceLabel": "Dentures per jaw",
       "heroPriceValue": "from 110,000 HUF",
       "problemTitle": "The Problem: Partial or Complete Tooth Loss",
       "problemDesc": "Significant tooth loss is not just an aesthetic issue. It makes chewing difficult, distorts facial features, and reduces self-confidence. Ill-fitting dentures irritate the gums and cause discomfort.",
@@ -698,8 +699,8 @@
       "servicesTitle": "Our Prosthetic Solutions",
       "services": [
         { "title": "Full Removable Denture", "desc": "Complete prosthesis made with aesthetic premium composite teeth.", "price": "110,000 HUF / jaw" },
-        { "title": "Metal-Base Partial Denture", "desc": "Extremely stable, hidden-clasp prosthesis supported by remaining teeth.", "price": "from 150,000 HUF" },
-        { "title": "Implant-Retained Denture", "desc": "Maximum stability! Snap-on denture on 2 or 4 implants.", "price": "Individual quote" },
+        { "title": "Metal-Base Partial Denture", "desc": "Extremely stable, hidden-clasp prosthesis supported by remaining teeth.", "price": "200,000 HUF per jaw" },
+        { "title": "Implant-Retained Denture", "desc": "We add the cost of the implants, abutments and denture based on the type and number of each item in your treatment plan.", "price": "Itemised estimate" },
         { "title": "Denture Relining", "desc": "If your old denture has become loose, our lab quickly adjusts it to the new gum line.", "price": "25,000 HUF" }
       ],
       "benefitsTitle": "The Secret to a Comfortable Prosthesis",
@@ -719,12 +720,13 @@
       "ctaTitle": "Book an Appointment Today!",
       "ctaDesc": "Come in for a specialist consultation and let us find the right prosthetic solution together!",
       "faqs": [
+        { "q": "How much does an implant-retained denture cost?", "a": "Start with the denture fee per jaw, then add the implants and abutments in your treatment plan. A standard abutment costs 20,000 HUF and a Multi-unit abutment costs 43,000 HUF. Each abutment is charged once at the price for its type." },
         { "q": "Can a removable denture fall out during speech or eating?", "a": "Premium-quality dentures fit precisely thanks to suction. If bone volume is low, we recommend implant-retained dentures." },
         { "q": "How long does a full denture take?", "a": "Because we have our own dental lab, the prosthesis including try-ins is typically finished within 1–2 weeks." },
         { "q": "What should I do if my old denture is loose?", "a": "Our lab can reline the denture quickly so it fits snugly and stably again." },
         { "q": "Will the denture look natural?", "a": "Yes! Our laboratory works with premium, lifelike teeth matched to your facial features in colour and shape." }
       ],
-      "metaDescription": "Explore partial and complete dentures made with our in-house laboratory. We discuss support, fitting appointments and adjustments at your consultation."
+      "metaDescription": "A composite denture costs 110,000 HUF per jaw and a metal-frame denture costs 200,000 HUF. See how we price implant-retained dentures in Esztergom."
     },
     "koronak-hidak": {
       "heroBadge": "Own Dental Laboratory",
@@ -756,6 +758,7 @@
       "ctaTitle": "Book an Appointment Today!",
       "ctaDesc": "Come in for an assessment and find out which restoration is best for you.",
       "faqs": [
+        { "q": "Does a crown cost more on an implant?", "a": "A crown costs the same on an implant as on a natural tooth. A metal-ceramic crown costs 55,000 HUF and a zirconia crown costs 65,000 HUF. The implant and abutment are priced separately." },
         { "q": "Should I choose metal-ceramic or zirconia?", "a": "Zirconia is metal-free and natural-looking — we recommend it for front teeth. Metal-ceramic is extremely strong and excellent for molars." },
         { "q": "Is tooth preparation painful?", "a": "No. We perform it under local anaesthesia, so you won't feel anything during the process." },
         { "q": "Will I have a tooth while waiting for the final restoration?", "a": "Yes! We fit a temporary crown immediately, so you won't leave with a gap." },

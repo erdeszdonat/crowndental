@@ -748,8 +748,9 @@
           },
           {
             "name": "Metallrahmenprothese für einen Kiefer",
-            "price": "150.000 HUF",
-            "slug": "fogsor"
+            "price": "200.000 HUF",
+            "slug": "fogsor",
+            "feeId": "metal-denture"
           },
           {
             "name": "Entfernung alter Brücken (pro Pfeilerzahn)",
@@ -787,18 +788,21 @@
             "name": "DIO Implantat",
             "price": "240.000 HUF",
             "highlight": true,
-            "slug": "implantatum"
+            "slug": "implantatum",
+            "feeId": "dio-implant"
           },
           {
             "name": "ALPHA BIO Implantat",
             "price": "180.000 HUF",
-            "slug": "implantatum"
+            "slug": "implantatum",
+            "feeId": "alpha-implant"
           },
           {
             "name": "Knochenaufbau (einschließlich zugehörigem Sinuslift)",
             "price": "200.000 HUF"
           },
-          {"name": "Implantataufbau", "price": "15.000–30.000 HUF", "slug": "implantatum"},
+          {"name": "Implantataufbau", "price": "20.000 HUF", "slug": "implantatum", "feeId": "standard-abutment"},
+          {"name": "Multi-unit-Aufbau", "price": "43.000 HUF", "slug": "implantatum", "feeId": "multi-unit-abutment"},
           {"name": "Zusätzliche Gebühr für große Operationen", "price": "Kostenfrei"},
           {"name": "Heilungsschraube", "price": "Kostenfrei"},
           {"name": "Laboranalog", "price": "Kostenfrei"},
@@ -1012,8 +1016,8 @@
     "implantatum": {
       "heroBadge": "Premium-Service",
       "heroTitle": "Zahnimplantate",
-      "heroDesc": "Vergleichen Sie die Kosten für Alpha Bio und DIO in Esztergom. Der Preis für den Implantataufbau ist separat aufgeführt. Jetzt Beratung anfragen.",
-      "heroPriceLabel": "Preise ab",
+      "heroDesc": "In Esztergom kostet ein Alpha Bio Implantat 180.000 HUF, ein DIO Implantat 240.000 HUF. Der Aufbau kostet 20.000 oder 43.000 HUF. Die Krone kommt hinzu.",
+      "heroPriceLabel": "Implantatpreis ab",
       "heroPriceValue": "180.000 HUF",
       "quoteAnalyzerBadge": "KI-Preisrechner",
       "quoteAnalyzerTitle": "Denken Sie, dass das Angebot zu teuer ist?",
@@ -1084,7 +1088,7 @@
       "faqs": [
         {
           "q": "Wie viel kostet ein Implantat?",
-          "a": "Ein Alpha Bio Implantat kostet 180.000 HUF, ein DIO Implantat 240.000 HUF. Aufbau und Zahnersatz werden gesondert berechnet. Die Gesamtkosten stehen im Behandlungsplan."
+          "a": "Ein Alpha Bio Implantat kostet 180.000 HUF, ein DIO Implantat 240.000 HUF. Der Standardaufbau kostet 20.000 HUF, der Multi-unit-Aufbau 43.000 HUF pro Stück. Welcher Aufbau vorgesehen ist, steht im Behandlungsplan. Die Krone wird separat berechnet und kostet auf einem Implantat genauso viel wie auf einem natürlichen Zahn. Eine Metallkeramikkrone kostet 55.000 HUF, eine Zirkonoxidkrone 65.000 HUF."
         },
         {
           "q": "Tut die Platzierung weh?",
@@ -1103,8 +1107,8 @@
     "fogsor": {
       "heroBadge": "Eigenes Dentallabor",
       "heroTitle": "Herausnehmbare Teil- und Vollprothesen",
-      "heroDesc": "Teil- und Vollprothesen aus unserem eigenen Dentallabor. Im Beratungsgespräch klären wir Befestigung, Anproben und spätere Anpassungen.",
-      "heroPriceLabel": "Premium-Qualität",
+      "heroDesc": "Eine Kompositprothese kostet 110.000 HUF pro Kiefer, eine Metallrahmenprothese 200.000 HUF. So berechnen wir implantatgetragenen Zahnersatz in Esztergom.",
+      "heroPriceLabel": "Prothese pro Kiefer",
       "heroPriceValue": "ab 110.000 HUF",
       "problemTitle": "Das Problem: Teilweiser oder vollständiger Zahnverlust",
       "problemDesc": "Ein erheblicher Zahnverlust ist nicht nur ein ästhetisches Problem. Es erschwert das Kauen, verzerrt die Gesichtszüge und verringert das Selbstvertrauen. Schlecht sitzender Zahnersatz reizt das Zahnfleisch und verursacht Beschwerden.",
@@ -1116,17 +1120,17 @@
         {
           "title": "Vollständige herausnehmbare Prothese",
           "desc": "Komplettprothese aus ästhetisch hochwertigen Kompositzähnen.",
-          "price": "110.000 HUF / Backe"
+          "price": "110.000 HUF pro Kiefer"
         },
         {
           "title": "Teilprothese auf Metallbasis",
           "desc": "Äußerst stabile, verdeckte Klammerprothese, die von den verbleibenden Zähnen getragen wird.",
-          "price": "ab 150.000 HUF"
+          "price": "200.000 HUF pro Kiefer"
         },
         {
           "title": "Implantatgetragener Zahnersatz",
-          "desc": "Maximale Stabilität! Schnappprothese auf 2 oder 4 Implantaten.",
-          "price": "Individuelles Angebot"
+          "desc": "Wir addieren die Einzelpreise für Implantate, Aufbauten und Prothese nach Art und Anzahl im Behandlungsplan.",
+          "price": "Einzelpreise laut Plan"
         },
         {
           "title": "Prothesenunterfütterung",
@@ -1183,6 +1187,7 @@
       "ctaTitle": "Buchen Sie noch heute einen Termin!",
       "ctaDesc": "Kommen Sie zu einer fachärztlichen Beratung vorbei und lassen Sie uns gemeinsam die passende prothetische Lösung finden!",
       "faqs": [
+        { "q": "Wie viel kostet eine implantatgetragene Prothese?", "a": "Zum Preis der Prothese pro Kiefer kommen die Implantate und Aufbauten aus Ihrem Behandlungsplan hinzu. Ein Standardaufbau kostet 20.000 HUF, ein Multi-unit-Aufbau 43.000 HUF. Für jeden Aufbau berechnen wir nur den Preis des verwendeten Typs." },
         {
           "q": "Kann eine herausnehmbare Prothese beim Sprechen oder Essen herausfallen?",
           "a": "Hochwertiger Zahnersatz sitzt dank Saugkraft präzise. Bei geringem Knochenvolumen empfehlen wir implantatgetragenen Zahnersatz."
@@ -1200,7 +1205,7 @@
           "a": "Ja! Unser Labor arbeitet mit hochwertigen, naturgetreuen Zähnen, die in Farbe und Form auf Ihre Gesichtszüge abgestimmt sind."
         }
       ],
-      "metaDescription": "Teil- und Vollprothesen aus unserem eigenen Dentallabor. Im Beratungsgespräch klären wir Befestigung, Anproben und spätere Anpassungen."
+      "metaDescription": "Eine Kompositprothese kostet 110.000 HUF pro Kiefer, eine Metallrahmenprothese 200.000 HUF. So berechnen wir implantatgetragenen Zahnersatz in Esztergom."
     },
     "koronak-hidak": {
       "heroBadge": "Eigenes Dentallabor",
@@ -1270,6 +1275,7 @@
       "ctaTitle": "Buchen Sie noch heute einen Termin!",
       "ctaDesc": "Lassen Sie sich beraten und finden Sie heraus, welche Sanierung für Sie am besten geeignet ist.",
       "faqs": [
+        { "q": "Kostet eine Krone auf einem Implantat mehr?", "a": "Eine Krone kostet auf einem Implantat genauso viel wie auf einem natürlichen Zahn. Eine Metallkeramikkrone kostet 55.000 HUF, eine Zirkonoxidkrone 65.000 HUF. Implantat und Aufbau werden separat berechnet." },
         {
           "q": "Sollte ich mich für Metallkeramik oder Zirkonoxid entscheiden?",
           "a": "Zirkonoxid ist metallfrei und sieht natürlich aus – wir empfehlen es für die Frontzähne. Metallkeramik ist extrem stark und eignet sich hervorragend für Backenzähne."

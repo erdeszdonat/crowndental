@@ -81,20 +81,34 @@ try {
     await select.nth(1).selectOption('both');
     assert.match(await price(), /220000/);
     await select.first().selectOption('metal');
-    assert.match(await price(), /300000/);
+    assert.match(await price(), /400000/);
     await select.first().selectOption('reline');
     assert.equal(await select.count(), 1);
     assert.match(await price(), /25000/);
     for (const material of ['unsure', 'retained']) {
       await select.first().selectOption(material);
-      assert.equal(await select.count(), 1);
+      assert.equal(await select.count(), material === 'retained' ? 5 : 1);
       assert.doesNotMatch(await price(), /\d/);
     }
+    await select.nth(1).selectOption('upper');
+    await select.nth(2).selectOption('metal');
+    assert.doesNotMatch(await price(), /\d/);
+    await select.nth(4).selectOption('2');
+    assert.match(await price(), /600000/);
+    await select.nth(5).selectOption('multi');
+    assert.match(await price(), /646000/);
+    await select.nth(1).selectOption('both');
+    assert.match(await price(), /846000/);
+    await select.nth(6).selectOption('1');
+    assert.match(await price(), /803000/);
+    await select.nth(2).selectOption('composite');
+    assert.match(await price(), /623000/);
+    await screenshot(locale + '-retained-mobile');
     await card.locator('button[aria-pressed]').nth(1).click();
     await select.first().selectOption('compare');
     await select.nth(1).selectOption('4');
-    assert.match(await price(), /780000–840000/);
-    assert.match(await price(), /1020000–1080000/);
+    assert.match(await price(), /800000/);
+    assert.match(await price(), /1040000/);
     const euro = card.locator('button:not([aria-pressed])');
     const before = rates;
     offline = true;
@@ -104,9 +118,9 @@ try {
     offline = false;
     await euro.click();
     await card.locator('time[datetime="2026-12-15"]').waitFor();
-    assert.match(await price(), /1950–2100€/);
-    assert.match(await price(), /2550–2700€/);
-    assert.match(await price(), /780000–840000/);
+    assert.match(await price(), /2000€/);
+    assert.match(await price(), /2600€/);
+    assert.match(await price(), /800000/);
     await fit(locale);
     await euro.click();
     assert.doesNotMatch(await price(), /€/);
@@ -115,10 +129,23 @@ try {
     await open(base + '/kezelesek/implantatum#arkalkulator');
     assert.equal(await card.locator('a[href$="#kalkulacio"]').getAttribute('href'), base + '/idopont?kezeles=implantatum#kalkulacio');
     assert.equal(await card.locator('a[href$="#szajsebeszet"]').getAttribute('href'), base + '/kezelesek#szajsebeszet');
-    assert.match(await price(), /195000–210000/);
+    assert.match(await price(), /200000/);
+    await select.nth(4).selectOption('ceramic');
+    assert.match(await price(), /255000/);
+    await select.nth(4).selectOption('zirconia');
+    assert.match(await price(), /265000/);
+    await select.nth(2).selectOption('multi');
+    assert.match(await price(), /288000/);
+    await select.nth(5).selectOption('2');
+    assert.match(await price(), /353000/);
+    await screenshot(locale + '-crowns-mobile');
+    await select.nth(2).selectOption('skip');
+    assert.match(await price(), /310000/);
+    await select.nth(2).selectOption('standard');
+    await select.nth(4).selectOption('none');
     await select.first().selectOption('dio');
     await select.nth(1).selectOption('2');
-    assert.match(await price(), /510000–540000/);
+    assert.match(await price(), /520000/);
     await open(base + '/kezelesek#fogpotlas');
     assert.equal(await page.locator('#fogpotlas a[href$="#arkalkulator"]').getAttribute('href'), base + '/kezelesek/fogsor#arkalkulator');
     assert.equal(await page.locator('#szajsebeszet a[href$="#arkalkulator"]').getAttribute('href'), base + '/kezelesek/implantatum#arkalkulator');
@@ -136,13 +163,25 @@ try {
         if (value === 'retained' || value === 'compare') {
           const kind = value === 'compare' ? 'implantatum' : 'fogsor';
           const target = base + '/idopont?kezeles=' + kind + '#kalkulacio';
+          if (value === 'retained') {
+            assert.doesNotMatch(await price(), /\d/);
+            await select.nth(2).selectOption('metal');
+            await select.nth(4).selectOption('2');
+            await select.nth(5).selectOption('multi');
+            assert.match(await price(), /646000/);
+          } else {
+            await select.nth(4).selectOption('ceramic');
+            assert.match(await price(), /255000/);
+            assert.match(await price(), /315000/);
+          }
           await card.locator('a[href="' + target + '"]').click();
           const shared = page.locator('section[aria-labelledby="booking-estimate"] p');
           await shared.waitFor();
           assert.equal(page.url(), origin + target);
           assert.equal(await page.locator('#booking-name').inputValue(), '');
-          if (value === 'retained') assert.doesNotMatch(await shared.innerText(), /[0-9]/);
-          else assert.match(await shared.innerText(), /Alpha Bio.*DIO/);
+          const details = (await shared.innerText()).replace(/[.,\s]/g, '');
+          if (value === 'retained') assert.match(details, /Multi-unit.*646000/);
+          else assert.match(details, /AlphaBio.*255000.*DIO.*315000/);
         }
       }
     }

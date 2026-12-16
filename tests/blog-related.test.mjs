@@ -171,7 +171,13 @@ test('Slovak implant prices follow the public fees and never shadow a newer CMS 
   const post = { language: 'sk', slug: implantGuideSlug, _updatedAt: '2026-09-12T16:51:10Z', content: [] };
   const rendered = slovakImplantGuide(post, categories);
   const text = rendered.content.flatMap(block => block.children.map(span => span.text)).join('');
-  for (const price of ['180 000 Ft', '240 000 Ft', '15 000–30 000 Ft']) assert.ok(text.includes(price));
+  for (const price of ['180 000 Ft', '240 000 Ft', '20 000 Ft', '43 000 Ft', '55 000 Ft', '65 000 Ft']) assert.ok(text.includes(price));
+  assert.match(text, /Multi-unit 43 000 Ft/);
+  assert.doesNotMatch(text, /15 000–30 000 Ft/);
+  const renamed = categories.map(category => ({ ...category, items: category.items.map(item => ({
+    ...item, name: 'Renamed', price: item.feeId === 'multi-unit-abutment' ? '46 000 Ft' : item.price,
+  })) }));
+  assert.match(JSON.stringify(slovakImplantGuide(post, renamed)), /Multi-unit 46 000 Ft/);
   assert.match(text, /Nadstavba a korunka sa účtujú osobitne/);
   const card = slovakImplantGuide({ ...post, content: undefined }, categories);
   assert.equal(card.title, rendered.title);

@@ -34,6 +34,14 @@ function load(file, imports = {}, globals = {}) {
 
 const denture = { kind: 'fogsor', material: 'composite', jaw: 'both' };
 const implant = { kind: 'implantatum', brand: 'compare', count: 2 };
+const retained = {
+  kind: 'fogsor', material: 'retained', base: 'metal', jaw: 'upper',
+  brand: 'alpha', count: 2, abutment: 'multi', abutmentCount: 2,
+};
+const withCrown = {
+  kind: 'implantatum', brand: 'alpha', count: 1,
+  abutment: 'standard', abutmentCount: 1, crown: 'ceramic', crownCount: 1,
+};
 const { estimateSummary } = load('lib/prostheticEstimate.ts');
 const { parseCallbackWindow, callbackLabels, bookingOptionsCopy } = load('lib/bookingCallback.ts');
 const locales = ['hu', 'sk', 'en', 'de'];
@@ -143,7 +151,7 @@ function fixture({ insertError, markerError } = {}) {
 }
 
 test('the server recomputes the estimate in Hungarian and keeps it out of mail, analytics, logs and responses', async () => {
-  for (const locale of locales) for (const selection of [denture, implant]) {
+  for (const locale of locales) for (const selection of [denture, implant, retained, withCrown]) {
     const e = fixture();
     const res = await e.send({
       locale, treatmentId: selection.kind, treatment: 'forged-price',
@@ -153,6 +161,10 @@ test('the server recomputes the estimate in Hungarian and keeps it out of mail, 
     assert.equal(res.status, 200);
     const [row] = e.rows;
     assert.deepEqual(row.prosthetic_estimate, { selection, summaryHu: estimateSummary(selection, 'hu') });
+    const summary = row.prosthetic_estimate.summaryHu.replace(/\s/g, '');
+    if (selection === retained) assert.match(summary, /646000Ft/);
+    if (selection === withCrown) assert.match(summary, /255000Ft/);
+    assert.ok(Buffer.byteLength(JSON.stringify(row.prosthetic_estimate)) < 4096);
     assert.equal(row.callback_window, 'late');
     assert.equal(row.treatment, JSON.parse(read('messages/' + locale + '.json')).booking.treatments[selection.kind]);
     assert.equal(row.requested_clinic_id, undefined);
@@ -160,7 +172,7 @@ test('the server recomputes the estimate in Hungarian and keeps it out of mail, 
     assert.equal(e.emails.length, 1);
     assert.equal(e.marketing.length, 1);
     const outgoing = JSON.stringify([e.emails, e.marketing, e.analytics, e.logs, await res.json()]);
-    assert.doesNotMatch(outgoing, /forged-|estimate|summaryHu|callbackWindow|reviewOptIn|review_opt_in_at|callback_window|Alpha Bio|DIO|composite/i);
+    assert.doesNotMatch(outgoing, /forged-|estimate|summaryHu|callbackWindow|reviewOptIn|review_opt_in_at|callback_window|Alpha Bio|DIO|composite|Multi-unit|abutmentCount|crownCount/i);
     assert.ok(!outgoing.includes(row.prosthetic_estimate.summaryHu));
   }
 });
@@ -198,6 +210,10 @@ test('bad callback codes, partial or tampered estimates and treatment mismatches
     { treatmentId: 'fogsor', prostheticEstimate: { ...denture, price: 1 } },
     { treatmentId: 'fogsor', prostheticEstimate: { kind: 'fogsor' } },
     { treatmentId: 'implantatum', prostheticEstimate: { ...implant, count: 40 } },
+    { treatmentId: 'implantatum', prostheticEstimate: { ...withCrown, crownCount: -1 } },
+    { treatmentId: 'implantatum', prostheticEstimate: { ...withCrown, fee: 1 } },
+    { treatmentId: 'fogsor', prostheticEstimate: { ...retained, abutment: 'invalid' } },
+    { treatmentId: 'fogsor', prostheticEstimate: { ...retained, total: 1 } },
     { treatmentId: 'fogsor', prostheticEstimate: implant },
     { treatmentId: 'fogsor', treatment: 'Panoráma röntgen', prostheticEstimate: denture },
     { treatmentId: 'cbct', prostheticEstimate: denture }, { treatmentId: 'apdt', prostheticEstimate: implant },

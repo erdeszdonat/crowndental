@@ -517,7 +517,7 @@
           { "name": "Zirkónová korunka (bez kovu)", "price": "65 000 Ft", "highlight": true, "slug": "koronak-hidak", "feeId": "zirconia-crown" },
           { "name": "Individuálne tieňovanie (za zub)", "price": "15 000 Ft", "slug": "fogtechnikai-megoldasok" },
           { "name": "Snímateľná protéza na jednu čeľusť (kompozitná)", "price": "110 000 Ft", "slug": "fogsor", "feeId": "composite-denture" },
-          { "name": "Protéza s kovovou platničkou na jednu čeľusť", "price": "150 000 Ft", "slug": "fogsor" },
+          { "name": "Protéza s kovovou platničkou na jednu čeľusť", "price": "200 000 Ft", "slug": "fogsor", "feeId": "metal-denture" },
           { "name": "Odstránenie starého mosta (za pilierový zub)", "price": "12 000 Ft", "slug": "koronak-hidak" },
           { "name": "Podbitie protézy", "price": "25 000 Ft", "slug": "fogsor", "feeId": "denture-reline" }
         ]
@@ -529,10 +529,11 @@
           { "name": "Chirurgická extrakcia zuba", "price": "55 000 Ft", "slug": "szajsebeszet" },
           { "name": "Odstránenie múdrosti", "price": "55 000 Ft", "slug": "szajsebeszet" },
           { "name": "Resekcia koreňového hrotu", "price": "55 000 Ft", "slug": "szajsebeszet" },
-          { "name": "DIO Implantát", "price": "240 000 Ft", "highlight": true, "slug": "implantatum" },
-          { "name": "ALPHA BIO Implantát", "price": "180 000 Ft", "slug": "implantatum" },
+          { "name": "DIO Implantát", "price": "240 000 Ft", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
+          { "name": "ALPHA BIO Implantát", "price": "180 000 Ft", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Kostná augmentácia (vrátane súvisiaceho sinus liftu)", "price": "200 000 Ft" },
-          {"name": "Implantátový nadstavec", "price": "15 000–30 000 Ft", "slug": "implantatum"},
+          {"name": "Implantátový nadstavec", "price": "20 000 Ft", "slug": "implantatum", "feeId": "standard-abutment"},
+          {"name": "Nadstavec Multi-unit", "price": "43 000 Ft", "slug": "implantatum", "feeId": "multi-unit-abutment"},
           {"name": "Poplatok za veľký chirurgický zákrok", "price": "Bezplatne"},
           {"name": "Hojivá skrutka", "price": "Bezplatne"},
           {"name": "Laboratórny analóg", "price": "Bezplatne"},
@@ -646,8 +647,8 @@
     "implantatum": {
       "heroBadge": "Prémiová služba",
       "heroTitle": "Zubné implantáty",
-      "heroDesc": "Porovnajte ceny implantátov Alpha Bio a DIO v Ostrihome. V cenníku nájdete aj samostatnú cenu nadstavby a možnosť objednať sa na konzultáciu.",
-      "heroPriceLabel": "Ceny od",
+      "heroDesc": "V Ostrihome stojí implantát Alpha Bio 180 000 Ft a DIO 240 000 Ft. Nadstavec stojí podľa typu 20 000 Ft alebo 43 000 Ft. Korunka sa účtuje osobitne.",
+      "heroPriceLabel": "Cena implantátu od",
       "heroPriceValue": "180 000 Ft",
       "quoteAnalyzerBadge": "AI kalkulačka cien",
       "quoteAnalyzerTitle": "Zdá sa vám cenová ponuka príliš vysoká?",
@@ -678,7 +679,7 @@
         { "title": "Odovzdanie", "desc": "Upevníme definitívnu korunku. Môžete ju používať ako váš pôvodný zub!", "time": "30 min" }
       ],
       "faqs": [
-        { "q": "Koľko stojí implantát?", "a": "Implantát Alpha Bio stojí 180 000 Ft a implantát DIO 240 000 Ft. Nadstavba a zubná náhrada sa účtujú samostatne. Celkovú cenu uvedieme v liečebnom pláne." },
+        { "q": "Koľko stojí implantát?", "a": "Implantát Alpha Bio stojí 180 000 Ft a implantát DIO 240 000 Ft. Štandardný nadstavec stojí 20 000 Ft a nadstavec Multi-unit 43 000 Ft za kus. Typ nadstavca určuje liečebný plán. Korunka sa účtuje osobitne a stojí rovnako na implantáte ako na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus." },
         { "q": "Bolí zavedenie?", "a": "Používame lokálnu anestéziu na minimalizáciu bolesti počas zákroku. Tlak a prechodné ťažkosti po zákroku sa môžu objaviť." },
         { "q": "Ako dlho trvá hojenie?", "a": "Oseointegrácia zvyčajne trvá 3–6 mesiacov." },
         { "q": "Prečo je Crown Dental lacnejší?", "a": "Pretože naše laboratórium je priamo v ordinácii, neplatíte sprostredkovateľské poplatky – táto úspora sa prenáša na vás." }
@@ -687,8 +688,8 @@
     "fogsor": {
       "heroBadge": "Vlastné zubnotechnické laboratórium",
       "heroTitle": "Čiastočné a celkové snímateľné náhrady",
-      "heroDesc": "Snímateľné zubné náhrady pripravujeme s naším laboratóriom. Preberieme spôsob upevnenia, skúšky aj možnosti následnej úpravy.",
-      "heroPriceLabel": "Prémiová kvalita",
+      "heroDesc": "Kompozitná protéza stojí 110 000 Ft a protéza s kovovou platničkou 200 000 Ft za jednu čeľusť. Ako počítame cenu protézy na implantátoch v Ostrihome?",
+      "heroPriceLabel": "Protéza na jednu čeľusť",
       "heroPriceValue": "od 110 000 Ft",
       "problemTitle": "Problém: Čiastočná alebo úplná strata zubov",
       "problemDesc": "Výrazná strata zubov nie je len estetickou otázkou. Sťažuje žuvanie, deformuje rysy tváre a znižuje sebavedomie. Zle priliehajúce zubné náhrady dráždia ďasná a spôsobujú nepohodlie.",
@@ -698,8 +699,8 @@
       "servicesTitle": "Naše protetické riešenia",
       "services": [
         { "title": "Úplná snímateľná protéza", "desc": "Kompletná protéza zhotovená z estetických prémiových kompozitných zubov.", "price": "110 000 Ft / čeľusť" },
-        { "title": "Kovová čiastočná protéza", "desc": "Mimoriadne stabilná protéza so skrytými háčikmi, opierajúca sa o zostávajúce zuby.", "price": "od 150 000 Ft" },
-        { "title": "Protéza fixovaná na implantátoch", "desc": "Maximálna stabilita! Protéza uchytená na 2 alebo 4 implantátoch.", "price": "Individuálna ponuka" },
+        { "title": "Kovová čiastočná protéza", "desc": "Mimoriadne stabilná protéza so skrytými háčikmi, opierajúca sa o zostávajúce zuby.", "price": "200 000 Ft za čeľusť" },
+        { "title": "Protéza fixovaná na implantátoch", "desc": "Cenu vypočítame podľa počtu a typu implantátov, nadstavcov a protéz uvedených v liečebnom pláne.", "price": "Rozpis podľa položiek" },
         { "title": "Podloženie protézy", "desc": "Ak vaša stará protéza povolila, naše laboratórium ju rýchlo upraví na nový tvar ďasiel.", "price": "25 000 Ft" }
       ],
       "benefitsTitle": "Tajomstvo pohodlnej protézy",
@@ -719,12 +720,13 @@
       "ctaTitle": "Rezervujte si termín ešte dnes!",
       "ctaDesc": "Príďte na špecialistickú konzultáciu a spoločne nájdeme správne protetické riešenie!",
       "faqs": [
+        { "q": "Ako sa vypočíta cena protézy na implantátoch?", "a": "K cene protézy za jednu čeľusť pripočítame cenu implantátov a nadstavcov uvedených v liečebnom pláne. Štandardný nadstavec stojí 20 000 Ft a nadstavec Multi-unit 43 000 Ft za kus. Za každý nadstavec účtujeme iba cenu použitého typu." },
         { "q": "Môže snímateľná protéza vypadnúť počas reči alebo jedenia?", "a": "Prémiové protézy presne priliehajú vďaka sacím efektom. Ak je objem kosti nedostatočný, odporúčame protézu fixovanú na implantátoch." },
         { "q": "Ako dlho trvá zhotovenie celej protézy?", "a": "Keďže máme vlastné laboratórium, protéza vrátane skúšok je zvyčajne hotová za 1–2 týždne." },
         { "q": "Čo mám robiť, ak mi stará protéza povolila?", "a": "Naše laboratórium rýchlo vykoná podloženie, aby znovu presne a pevne priliehala." },
         { "q": "Bude protéza vyzerať prirodzene?", "a": "Áno! V laboratóriu pracujeme s prémiovými, životnými zubmi, prispôsobenými vašim rysm tváre farbou aj tvarom." }
       ],
-      "metaDescription": "Snímateľné zubné náhrady pripravujeme s naším laboratóriom. Preberieme spôsob upevnenia, skúšky aj možnosti následnej úpravy."
+      "metaDescription": "Kompozitná protéza stojí 110 000 Ft a protéza s kovovou platničkou 200 000 Ft za jednu čeľusť. Ako počítame cenu protézy na implantátoch v Ostrihome?"
     },
     "koronak-hidak": {
       "heroBadge": "Vlastné zubnotechnické laboratórium",
@@ -756,6 +758,7 @@
       "ctaTitle": "Rezervujte si termín ešte dnes!",
       "ctaDesc": "Príďte na posúdenie a zistite, ktorá náhrada je pre vás najlepšia.",
       "faqs": [
+        { "q": "Stojí korunka na implantáte viac?", "a": "Cena korunky je rovnaká na implantáte aj na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus. Implantát a nadstavec sa účtujú osobitne." },
         { "q": "Mám si vybrať kovovo-keramickú alebo zirkónovú korunku?", "a": "Zirkón je bez kovu a vyzerá prirodzene – odporúčame ho na predné zuby. Kovová keramika je mimoriadne pevná a vynikajúca na stoličky." },
         { "q": "Bolí brúsenie zuba?", "a": "Nie. Robíme to v lokálnej anestéze, takže počas celého procesu nič necítite." },
         { "q": "Budem mať zub počas čakania na definitívnu náhradu?", "a": "Áno! Ihneď nasadíme dočasnú korunku, takže neodídete s medzerou." },

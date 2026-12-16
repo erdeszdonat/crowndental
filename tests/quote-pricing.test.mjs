@@ -7,10 +7,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 function compile(source, imports = {}, globals = {}) {
-  const module = { exports: {} };
+  const compiled = { exports: {} };
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  vm.runInNewContext(code, { module, exports: module.exports, require: name => imports[name] ?? require(name), Request, Response, File, Buffer, console, ...globals });
-  return module.exports;
+  vm.runInNewContext(code, { module: compiled, exports: compiled.exports, require: name => imports[name] ?? require(name), Request, Response, File, Buffer, console, ...globals });
+  return compiled.exports;
 }
 const pricing = compile(read('lib/quotePricing.ts'));
 const copy = compile(read('lib/quoteCopy.ts'));
@@ -24,9 +24,9 @@ const comparison = compile(read('components/QuoteComparison.tsx'), { '@/lib/quot
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
-test('supplied example totals 555–570k with 164–179k difference and five free fees', () => {
-  assert.equal(result.ourTotalMin, 555000); assert.equal(result.ourTotalMax, 570000);
-  assert.equal(result.competitorTotal, 734000); assert.equal(result.savingsMin, 164000); assert.equal(result.savingsMax, 179000);
+test('supplied example totals 560k with a 174k difference and five free fees', () => {
+  assert.equal(result.ourTotalMin, 560000); assert.equal(result.ourTotalMax, 560000);
+  assert.equal(result.competitorTotal, 734000); assert.equal(result.savingsMin, 174000); assert.equal(result.savingsMax, 174000);
   assert.equal(result.requiresManualReview, false);
   assert.equal(result.items.filter(item => item.ourPriceMax === 0).length, 5);
   assert.equal(result.items[1].ourPriceMax, 40000);
@@ -34,6 +34,29 @@ test('supplied example totals 555–570k with 164–179k difference and five fre
   const restored = pricing.validateStoredQuoteResult(JSON.stringify(result.items));
   assert.deepEqual(JSON.parse(JSON.stringify(restored)), JSON.parse(JSON.stringify(result)));
   assert.ok(browser.isQuoteAnalysisResult(restored));
+});
+
+test('implant restorations use the listed abutment type and the ordinary crown or denture fee, each at its own quantity', () => {
+  const line = (priceListKey, quantity = 1) => ({ name: priceListKey, quantity, priceListKey, competitorPrice: 100000 });
+  const alpha = line('ALPHA BIO Implantátum');
+  const standard = line('Implantátumfelépítmény');
+  const multi = line('Multi-unit felépítmény', 2);
+  const metal = line('Fémlemezes fogsor');
+  for (const [items, expected] of [
+    [[alpha, standard, line('Fémkerámia korona')], 255000],
+    [[alpha, standard, line('Cirkónium korona (fémmentes)')], 265000],
+    [[{ ...alpha, quantity: 2 }, multi, metal], 646000],
+    [[line('DIO Implantátum', 2), multi, line('Fémkerámia korona', 3)], 731000],
+    [[{ ...metal, quantity: 2 }], 400000],
+  ]) {
+    const priced = pricing.validateQuoteResult({ currency: 'HUF', items });
+    assert.equal(priced.ourTotalMin, expected);
+    assert.equal(priced.ourTotalMax, expected);
+    assert.equal(priced.requiresManualReview, false);
+  }
+  const bundle = pricing.validateQuoteResult({ currency: 'HUF', items: [{ ...line(''), name: 'Implant + abutment + crown' }] });
+  assert.equal(bundle.requiresManualReview, true);
+  assert.equal(bundle.ourTotalMax, null);
 });
 
 test('sinus lift is included only for the same site, in either line order and with correct quantities', () => {
@@ -71,6 +94,23 @@ test('rejects malformed amounts, document total mismatches, non-HUF and tampered
 });
 
 for (const locale of ['hu','en','sk','de']) {
+  test(locale + ': treatment pages and their FAQ schema match the price list for implant restorations', () => {
+    const { treatments, treatmentPages: pages } = JSON.parse(read('messages/' + locale + '.json'));
+    const fees = new Map(treatments.priceCategories.flatMap(c => c.items).map(i => [i.feeId, i.price]));
+    const normalized = value => value.replace(/[.,\s]/g, '');
+    const includes = (copy, ids) => {
+      for (const id of ids) assert.ok(normalized(copy).includes(normalized(fees.get(id))), locale + ': ' + id);
+    };
+    const abutments = ['standard-abutment', 'multi-unit-abutment'];
+    const crowns = ['metal-ceramic-crown', 'zirconia-crown'];
+    includes(pages.implantatum.heroDesc, ['alpha-implant', 'dio-implant']);
+    includes(pages.implantatum.faqs.map(item => item.a).join(' '), [...abutments, ...crowns]);
+    includes(pages['koronak-hidak'].faqs.map(item => item.a).join(' '), crowns);
+    includes(pages.fogsor.faqs.map(item => item.a).join(' '), abutments);
+    includes(pages.fogsor.metaDescription, ['composite-denture', 'metal-denture']);
+    includes(pages.fogsor.services.map(item => item.price).join(' '), ['composite-denture', 'metal-denture']);
+  });
+
   test(locale + ': page, PDF and published tariff include free fees, disclosure and localized consultation CTA', () => {
     const c = copy.quoteResultCopy[locale];
     const markup = renderToStaticMarkup(React.createElement(comparison,{result,locale,heading:'Test',treatmentLabel:'Treatment',originalLabel:'Other'}));
@@ -104,9 +144,9 @@ test('API persists correct ranges and emails the same free fees and CTA, includi
   const request=()=>{const data=new FormData();data.set('file',new File(['%PDF-fixture'], 'quote.pdf',{type:'application/pdf'}));for(const [key,value]of Object.entries({name:'Test <script>',email:'test@example.invalid',locale:'hu',acceptedTerms:'true',aiProcessingConsent:'true'}))data.set(key,value);return new Request('https://example.invalid/api/analyze-quote',{method:'POST',body:data});};
   for(let i=0;i<2;i++) {
     const response=await api.POST(request());assert.equal(response.status,200);const payload=await response.json();
-    assert.equal(payload.result.ourTotalMin,555000);assert.equal(payload.result.savingsMax,179000);assert.equal(payload.emailSent,true);
+    assert.equal(payload.result.ourTotalMin,560000);assert.equal(payload.result.savingsMax,174000);assert.equal(payload.emailSent,true);
     assert.ok(email.html.includes(copy.quoteResultCopy.hu.disclaimer));assert.ok(email.html.includes('Díjmentes'));assert.ok(email.html.includes('https://www.crowndental.hu/idopont'));assert.ok(email.html.includes('&lt;script&gt;'));
-    assert.equal(stored.crown_total_max,570000);assert.equal(stored.new_total,null);assert.equal(stored.requires_manual_review,false);
+    assert.equal(stored.crown_total_max,560000);assert.equal(stored.new_total,560000);assert.equal(stored.savings,174000);assert.equal(stored.requires_manual_review,false);
   }
   assert.equal(calls,1,'retry must reuse the saved zero-price result without rerunning AI');
 });

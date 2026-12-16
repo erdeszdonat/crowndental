@@ -42,3 +42,9 @@ article .wrap { padding-inline: 0; }
   .price small { text-align: left; }
   .result { font-size: .87rem; }
 }
+.fields + .fields { margin-top: -.35rem; }
+@container (min-width: 776px) {
+  .photos { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .photos div { overflow: hidden; }
+  .photos div:last-child img { object-position: center; }
+}

@@ -1,14 +1,25 @@
 import { priceListRange } from './quotePricing';
 
-export type EstimateSelection =
-  | { kind: 'fogsor'; material: 'composite' | 'metal'; jaw: 'upper' | 'lower' | 'both' }
-  | { kind: 'fogsor'; material: 'reline' | 'retained' | 'unsure' }
-  | { kind: 'implantatum'; brand: 'alpha' | 'dio' | 'compare'; count: number };
-
 export const implantCounts = [1, 2, 3, 4] as const;
-export const dentureMaterials = ['composite', 'metal', 'reline', 'retained', 'unsure'] as const;
+export const retainedCounts = [...implantCounts, 5, 6, 7, 8] as const;
+export const crownCounts = [...retainedCounts, 9, 10, 11, 12, 13, 14, 15, 16] as const;
+export const bases = ['composite', 'metal'] as const;
+export const dentureMaterials = [...bases, 'reline', 'retained', 'unsure'] as const;
 export const jaws = ['upper', 'lower', 'both'] as const;
 export const implantBrands = ['alpha', 'dio', 'compare'] as const;
+export const abutments = ['standard', 'multi', 'skip'] as const;
+export const crowns = ['none', 'ceramic', 'zirconia'] as const;
+
+type Jaw = typeof jaws[number];
+type Base = typeof bases[number];
+type Implants = { brand: typeof implantBrands[number]; count: number };
+export type ImplantParts = Implants & { abutment: typeof abutments[number]; abutmentCount: number };
+export type EstimateSelection =
+  | { kind: 'fogsor'; material: Base; jaw: Jaw }
+  | { kind: 'fogsor'; material: 'reline' | 'retained' | 'unsure' }
+  | ({ kind: 'fogsor'; material: 'retained'; base: Base; jaw: Jaw } & ImplantParts)
+  | ({ kind: 'implantatum' } & Implants)
+  | ({ kind: 'implantatum'; crown: typeof crowns[number]; crownCount: number } & ImplantParts);
 
 function oneOf<T extends string | number>(options: readonly T[], value: unknown): value is T {
   return options.some(option => option === value);
@@ -16,44 +27,69 @@ function oneOf<T extends string | number>(options: readonly T[], value: unknown)
 
 // Accept only the choices a patient can make. All prices are recomputed in HUF.
 export function parseEstimate(value: unknown): EstimateSelection | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, 'kind')) return null;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const keys = Object.keys(value);
-  const { kind, material, jaw, brand, count } = value as Record<string, unknown>;
-  if (kind === 'fogsor' && keys.includes('material') && oneOf(dentureMaterials, material)) {
-    if (material === 'composite' || material === 'metal') {
-      return keys.length === 3 && keys.includes('jaw') && oneOf(jaws, jaw) ? { kind, material, jaw } : null;
+  const exact = (...fields: string[]) => fields.length === keys.length && fields.every(field => keys.includes(field));
+  const { kind, material, jaw, base, brand, count, abutment, abutmentCount, crown, crownCount } = value as Record<string, unknown>;
+  if (kind === 'fogsor') {
+    if (oneOf(bases, material)) {
+      return exact('kind', 'material', 'jaw') && oneOf(jaws, jaw) ? { kind, material, jaw } : null;
     }
-    return keys.length === 2 ? { kind, material } : null;
+    if ((material === 'reline' || material === 'unsure' || material === 'retained') && exact('kind', 'material')) {
+      return { kind, material };
+    }
+    if (material !== 'retained') return null;
+  } else if (kind !== 'implantatum') return null;
+
+  const counts = kind === 'fogsor' ? retainedCounts : implantCounts;
+  if (!oneOf(implantBrands, brand) || !oneOf(counts, count)) return null;
+  // Existing article defaults and earlier transfers include a standard abutment per implant.
+  if (kind === 'implantatum' && exact('kind', 'brand', 'count')) return { kind, brand, count };
+  const shared = ['kind', 'brand', 'count', 'abutment', 'abutmentCount'];
+  if (!oneOf(abutments, abutment) || typeof abutmentCount !== 'number'
+    || (abutment === 'skip' ? abutmentCount !== 0 : !oneOf(counts, abutmentCount))) return null;
+  const parts = { brand, count, abutment, abutmentCount };
+  if (kind === 'fogsor' && material === 'retained' && exact(...shared, 'material', 'base', 'jaw')
+    && oneOf(bases, base) && oneOf(jaws, jaw)) return { kind, material, base, jaw, ...parts };
+  if (kind === 'implantatum' && exact(...shared, 'crown', 'crownCount') && oneOf(crowns, crown)
+    && typeof crownCount === 'number' && (crown === 'none' ? crownCount === 0 : oneOf(crownCounts, crownCount))) {
+    return { kind, ...parts, crown, crownCount };
   }
-  if (kind === 'implantatum' && keys.length === 3 && keys.includes('brand') && keys.includes('count')
-    && oneOf(implantBrands, brand) && oneOf(implantCounts, count)) return { kind, brand, count };
   return null;
 }
 
-const labels = {
+export const estimateLabels = {
   hu: {
     composite: 'Kompozit fogsor', metal: 'Fémlemezes fogsor', reline: 'Fogsor alábélelése',
     retained: 'Implantátumon rögzített fogsor', unsure: 'Fogsor kiválasztása',
-    upper: 'felső', lower: 'alsó', both: 'felső és alsó', implant: 'implantátum felépítménnyel',
-    excludes: 'korona és más fogpótlás nélkül', quote: 'Egyedi ajánlat', from: (price: string) => price + '-tól',
+    upper: 'felső', lower: 'alsó', both: 'felső és alsó', implant: 'implantátum',
+    standard: 'Standard felépítmény', multi: 'Multi-unit felépítmény', skip: 'Felépítmény nélkül',
+    ceramic: 'Fémkerámia korona', zirconia: 'Cirkónium korona', none: 'Korona nélkül',
+    quote: 'Egyedi ajánlat',
   },
   en: {
     composite: 'Composite denture', metal: 'Metal-frame denture', reline: 'Denture relining',
     retained: 'Implant-retained denture', unsure: 'Help choosing a denture',
-    upper: 'upper', lower: 'lower', both: 'upper and lower', implant: 'implant with abutment',
-    excludes: 'excluding crowns and other restorations', quote: 'Individual quote', from: (price: string) => 'from ' + price,
+    upper: 'upper', lower: 'lower', both: 'upper and lower', implant: 'implant',
+    standard: 'Standard abutment', multi: 'Multi-unit abutment', skip: 'Exclude abutments',
+    ceramic: 'Metal-ceramic crown', zirconia: 'Zirconia crown', none: 'Exclude crowns',
+    quote: 'Individual quote',
   },
   de: {
     composite: 'Kompositprothese', metal: 'Metallrahmenprothese', reline: 'Prothesenunterfütterung',
     retained: 'Implantatgetragene Prothese', unsure: 'Beratung zur Prothesenwahl',
-    upper: 'Oberkiefer', lower: 'Unterkiefer', both: 'Ober- und Unterkiefer', implant: 'Implantat mit Aufbau',
-    excludes: 'ohne Krone oder weiteren Zahnersatz', quote: 'Individuelles Angebot', from: (price: string) => 'ab ' + price,
+    upper: 'Oberkiefer', lower: 'Unterkiefer', both: 'Ober- und Unterkiefer', implant: 'Implantat',
+    standard: 'Standardaufbau', multi: 'Multi-unit-Aufbau', skip: 'Ohne Aufbau',
+    ceramic: 'Metallkeramikkrone', zirconia: 'Zirkonkrone', none: 'Ohne Krone',
+    quote: 'Individuelles Angebot',
   },
   sk: {
     composite: 'Kompozitná protéza', metal: 'Protéza s kovovou platničkou', reline: 'Podbitie protézy',
     retained: 'Protéza na implantátoch', unsure: 'Pomoc s výberom protézy',
-    upper: 'horná', lower: 'dolná', both: 'horná aj dolná', implant: 'implantát s nadstavbou',
-    excludes: 'bez korunky a inej zubnej náhrady', quote: 'Individuálna ponuka', from: (price: string) => 'od ' + price,
+    upper: 'horná', lower: 'dolná', both: 'horná aj dolná', implant: 'implantát',
+    standard: 'Štandardná nadstavba', multi: 'Nadstavba Multi-unit', skip: 'Bez nadstavby',
+    ceramic: 'Kovokeramická korunka', zirconia: 'Zirkónová korunka', none: 'Bez korunky',
+    quote: 'Individuálna ponuka',
   },
 };
 
@@ -67,57 +103,81 @@ function multiply(unit: PriceRange, count: number) {
   return { min: unit.min * count, max: unit.max * count };
 }
 
-export function estimateFees(selection: EstimateSelection) {
-  if (selection.kind === 'fogsor') {
+const feeKeys = {
+  composite: 'Kivehető fogsor (kompozit)', metal: 'Fémlemezes fogsor', reline: 'Fogsor alábélelés',
+  standard: 'Implantátumfelépítmény', multi: 'Multi-unit felépítmény',
+  ceramic: 'Fémkerámia korona', zirconia: 'Cirkónium korona (fémmentes)',
+};
+
+export function estimateFees(input: EstimateSelection) {
+  const selection = parseEstimate(input);
+  if (!selection) return null;
+  if (selection.kind === 'fogsor' && !('base' in selection)) {
     const { material } = selection;
     if (material === 'retained' || material === 'unsure') return null;
-    const unit = priceListRange({
-      composite: 'Kivehető fogsor (kompozit)', metal: 'Fémlemezes fogsor', reline: 'Fogsor alábélelés',
-    }[material]);
+    const unit = priceListRange(feeKeys[material]);
     if (!unit) return null;
     // The clinic lists a single relining fee, without an arch multiplier.
     const count = 'jaw' in selection && selection.jaw === 'both' ? 2 : 1;
-    return { kind: 'fogsor' as const, unit, count, total: multiply(unit, count), startingAt: material === 'metal' };
+    return { kind: 'fogsor' as const, unit, count, total: multiply(unit, count) };
   }
 
   const { brand, count } = selection;
-  const abutment = priceListRange('Implantátumfelépítmény');
-  if (!abutment || !oneOf(implantCounts, count)) return null;
-  const support = multiply(abutment, count);
+  const { abutment, abutmentCount } = 'abutment' in selection
+    ? selection : { abutment: 'standard' as const, abutmentCount: count };
+  const parts: { type: keyof typeof feeKeys; count: number; cost: PriceRange }[] = [];
+  if (abutment !== 'skip') {
+    const unit = priceListRange(feeKeys[abutment]);
+    if (!unit) return null;
+    parts.push({ type: abutment, count: abutmentCount, cost: multiply(unit, abutmentCount) });
+  }
+  // Implants and abutments are quantities for the whole plan. Only the denture
+  // is priced per jaw. A crown and a denture are never charged together.
+  if (selection.kind === 'fogsor') {
+    const unit = priceListRange(feeKeys[selection.base]);
+    if (!unit) return null;
+    const arches = selection.jaw === 'both' ? 2 : 1;
+    parts.push({ type: selection.base, count: arches, cost: multiply(unit, arches) });
+  } else if ('crown' in selection && selection.crown !== 'none') {
+    const unit = priceListRange(feeKeys[selection.crown]);
+    if (!unit) return null;
+    parts.push({ type: selection.crown, count: selection.crownCount, cost: multiply(unit, selection.crownCount) });
+  }
   const options = [];
   for (const id of ['alpha', 'dio'] as const) {
     if (brand !== 'compare' && brand !== id) continue;
     const unit = priceListRange(id === 'alpha' ? 'ALPHA BIO Implantátum' : 'DIO Implantátum');
     if (!unit) return null;
     const base = multiply(unit, count);
-    options.push({
-      name: id === 'alpha' ? 'Alpha Bio' : 'DIO', base,
-      total: { min: base.min + support.min, max: base.max + support.max },
-    });
+    const total = parts.reduce((sum, part) => ({ min: sum.min + part.cost.min, max: sum.max + part.cost.max }), base);
+    options.push({ name: id === 'alpha' ? 'Alpha Bio' : 'DIO', base, total });
   }
-  return { kind: 'implantatum' as const, count, support, options };
+  return { kind: 'implantatum' as const, count, parts, options };
 }
 
-export function estimatePrice(range: PriceRange, locale: string, startingAt = false) {
+export function estimatePrice(range: PriceRange, locale: string) {
   const language = estimateLocale(locale);
   const format = new Intl.NumberFormat(language, { maximumFractionDigits: 0 });
   const amount = (huf: number) => format.format(huf);
   const numbers = range.min === range.max ? amount(range.min) : amount(range.min) + '–' + amount(range.max);
   const currency = language === 'hu' || language === 'sk' ? 'Ft' : 'HUF';
-  const price = numbers + ' ' + currency;
-  return startingAt ? labels[language].from(price) : price;
+  return numbers + ' ' + currency;
 }
 
 export function estimateSummary(selection: EstimateSelection, locale: string): string {
-  const text = labels[estimateLocale(locale)];
+  const text = estimateLabels[estimateLocale(locale)];
   const fees = estimateFees(selection);
-  if (selection.kind === 'fogsor') {
+  if (!fees || fees.kind === 'fogsor') {
+    if (selection.kind !== 'fogsor') return text.quote;
     const jaw = 'jaw' in selection ? ' · ' + text[selection.jaw] : '';
-    const price = fees?.kind === 'fogsor' ? estimatePrice(fees.total, locale, fees.startingAt) : text.quote;
-    return text[selection.material] + jaw + ' · ' + price;
+    return text[selection.material] + jaw + ' · ' + (fees ? estimatePrice(fees.total, locale) : text.quote);
   }
-  const prices = fees?.kind === 'implantatum'
-    ? fees.options.map(option => option.name + ' ' + estimatePrice(option.total, locale)).join(' / ')
-    : text.quote;
-  return selection.count + ' × ' + text.implant + ' · ' + prices + ' · ' + text.excludes;
+  const details = [];
+  if ('base' in selection) details.push(text.retained + ' · ' + text[selection.jaw]);
+  details.push(fees.count + ' × ' + text.implant);
+  if ('abutment' in selection && selection.abutment === 'skip') details.push(text.skip);
+  for (const part of fees.parts) details.push(part.count + ' × ' + text[part.type]);
+  if (selection.kind === 'implantatum' && (!('crown' in selection) || selection.crown === 'none')) details.push(text.none);
+  details.push(fees.options.map(option => option.name + ' ' + estimatePrice(option.total, locale)).join(' / '));
+  return details.join(' · ');
 }

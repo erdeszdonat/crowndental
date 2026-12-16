@@ -2,17 +2,20 @@ import { heading, link, paragraph, strong } from './patientGuideBlocks';
 
 export const implantGuideSlug = 'zubny-implantat-v-madarsku-cena-a-vyhody';
 type Source = { language: string; slug?: string; _updatedAt?: string; content?: unknown[] };
-type Category = { id: string; items: { name: string; price: string }[] };
+type Category = { id: string; items: { feeId?: string; price: string }[] };
 
 // This correction applies only to the audited CMS revision. A newer editorial
 // version must take precedence, on the index, in the article and in the sitemap.
 export function slovakImplantGuide<T extends Source>(post: T, categories: Category[]) {
   if (post.language !== 'sk' || post.slug !== implantGuideSlug || post._updatedAt !== '2026-09-12T16:51:10Z') return post;
-  const items = categories.find(c => c.id === 'szajsebeszet')?.items ?? [];
-  const fee = (name: string) => items.find(i => i.name === name)?.price;
-  const alpha = fee('ALPHA BIO Implantát');
-  const dio = fee('DIO Implantát');
-  const abutment = fee('Implantátový nadstavec');
+  const items = categories.flatMap(category => category.items);
+  const fee = (id: string) => items.find(item => item.feeId === id)?.price;
+  const alpha = fee('alpha-implant');
+  const dio = fee('dio-implant');
+  const abutment = fee('standard-abutment');
+  const multi = fee('multi-unit-abutment');
+  const metal = fee('metal-ceramic-crown');
+  const zirconia = fee('zirconia-crown');
   const summary = {
     ...post,
     title: 'Koľko stojí zubný implantát v Maďarsku a čo zahŕňa cena?',
@@ -33,8 +36,11 @@ export function slovakImplantGuide<T extends Source>(post: T, categories: Catego
         strong('Nadstavba a korunka sa účtujú osobitne.'), ' Celkovú cenu za náhradu jedného zuba vám vieme vyčísliť po vyšetrení.'),
       heading('Tri položky, ktoré hľadajte v ponuke'),
       paragraph(strong('Implantát. '), 'V cenníku nájdete sumu pri názve konkrétneho systému. Ak vám chýba jeden zub, pri porovnávaní ponúk si poznačte, ktorý systém vám lekár navrhol a čo zahŕňa cena za jeho zavedenie.'),
-      paragraph(strong('Nadstavba. '), 'Spája implantát s korunkou. V našom cenníku ju nájdete pod názvom „Implantátový nadstavec“', abutment ? ` za ${abutment}.` : '.'),
-      paragraph(strong('Korunka. '), 'Je to viditeľná časť náhrady. V ponuke si skontrolujte jej materiál a cenu za kus. Pri konzultácii sa môžete spýtať aj na cenu dočasnej náhrady, ak ju budete potrebovať.'),
+      paragraph(strong('Nadstavba. '), 'Spája implantát so zubnou náhradou. Typ nadstavca určuje liečebný plán.',
+        abutment && multi ? ` Štandardný nadstavec stojí ${abutment} a nadstavec Multi-unit ${multi} za kus.` : ''),
+      paragraph(strong('Korunka. '), 'Cena korunky na implantáte je rovnaká ako na vlastnom zube.',
+        metal && zirconia ? ` Kovokeramická korunka stojí ${metal} a zirkónová ${zirconia} za kus.` : '',
+        ' Pri konzultácii sa môžete spýtať aj na cenu dočasnej náhrady, ak ju budete potrebovať.'),
       paragraph(link('Aktuálny cenník implantátov a nadstavieb', '/sk/kezelesek#szajsebeszet'), ' · ', link('Korunky a zubné náhrady', '/sk/kezelesek#fogpotlas')),
       heading('Ako porovnať dve cenové ponuky?'),
       paragraph('Predstavte si, že v prvej ponuke vidíte jedinú sumu za implantát. V druhej je uvedený implantát, nadstavba aj korunka. Kým nepoznáte cenu chýbajúcich položiek v prvej ponuke, nedá sa určiť, ktorá možnosť vyjde lacnejšie.'),
