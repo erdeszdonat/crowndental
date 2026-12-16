@@ -5,7 +5,7 @@ function cleanText(value: unknown, maxLength: number): string {
 
 export const PRICE_LIST: Record<string, string> = {
   'Elő-vizsgálat, írásos vélemény, góckutatás, kezelési terv': '10 000 Ft', 'Tömés': '30 000–35 000 Ft',
-  'Foghúzás': '25 000–35 000 Ft', 'Röntgen felvétel (kisröntgen)': '5 000 Ft', 'Panoráma röntgen': '8 000 Ft',
+  'Foghúzás': '35 000 Ft', 'Röntgen felvétel (kisröntgen)': '5 000 Ft', 'Panoráma röntgen': '8 000 Ft',
   'Teleröntgen': '10 000 Ft', '3D CT felvétel': '20 000 Ft', 'Gyökértömés (egy gyökerű)': '25 000 Ft', 'Gyökértömés (két gyökerű)': '30 000 Ft',
   'Gyökértömés (három gyökerű)': '33 000 Ft', 'Gyökértömés eltávolítása': '20 000 Ft', 'Gyökérkezelés alkalmanként': '10 000 Ft',
   'Fogkőeltávolítás (állcsontonként)': '15 000 Ft',
@@ -14,10 +14,10 @@ export const PRICE_LIST: Record<string, string> = {
   'Fogfehérítés rendelői lámpás (fogívenként)': '45 000 Ft', 'Ideiglenes korona (rövidtávú)': '6 000 Ft',
   'Ideiglenes korona (hosszútávú)': '15 000 Ft', 'Fémkerámia korona': '55 000 Ft', 'Cirkónium korona (fémmentes)': '65 000 Ft',
   'Egyéni fogszínek készítése (foganként)': '15 000 Ft', 'Kivehető fogsor (kompozit)': '110 000 Ft', 'Fémlemezes fogsor': '200 000 Ft',
-  'Régi híd eltávolítása (pillérenként)': '12 000 Ft', 'Fogsor alábélelés': '25 000 Ft', 'Foghúzás műtéttel': '55 000 Ft',
-  'Bölcsességfog eltávolítása': '55 000 Ft', 'Gyökércsúcs rezekció': '55 000 Ft', 'DIO Implantátum': '240 000 Ft',
-  'ALPHA BIO Implantátum': '180 000 Ft', 'Csontpótlás': '200 000 Ft', 'Arcüregemelés (sinus lift)': '200 000 Ft',
-  'Implantátumfelépítmény': '20 000 Ft', 'Multi-unit felépítmény': '43 000 Ft',
+  'Régi híd eltávolítása (pillérenként)': '12 000 Ft', 'Fogsor alábélelés': '25 000 Ft',
+  'Egyszerű bölcsességfog-eltávolítás': '55 000 Ft',
+  'Gyökércsúcs rezekció': '55 000 Ft', 'DIO Implantátum': '240 000 Ft',
+  'ALPHA BIO Implantátum': '180 000 Ft',
   'Nagy műtéti díj': 'Díjmentes', 'Gyógyulási csavar': 'Díjmentes', 'Technikai analóg': 'Díjmentes',
   'Digitális szkennelés': 'Díjmentes', 'Csavarfurat fedése': 'Díjmentes', 'Tömés tejfogakba': '15 000 Ft',
   'Barázdazárás': '15 000 Ft', 'Rögzített készülék': '190 000–285 000 Ft', 'Kivehető készülék': '65 000–155 000 Ft',
@@ -42,7 +42,7 @@ export type QuoteResult = {
   savingsMax: number | null;
   requiresManualReview: boolean;
 };
-type ExtractedQuoteItem = { name: string; competitorPrice: number; quantity: number; priceListKey: string; boneGraftGroup?: string };
+type ExtractedQuoteItem = { name: string; competitorPrice: number; quantity: number; priceListKey: string };
 
 export function priceListRange(key: string): { min: number; max: number } | null {
   const configured = Object.hasOwn(PRICE_LIST, key) ? PRICE_LIST[key] : undefined;
@@ -81,14 +81,34 @@ function buildQuoteResult(items: QuoteItem[]): QuoteResult | null {
   };
 }
 
+// Archived comparisons may still use the former public keys. A consultation
+// item must not leak its old fee through line items, savings or the total.
+const consultationOnly = new Set([
+  'Implantátumfelépítmény', 'Multi-unit felépítmény', 'Bölcsességfog eltávolítása',
+  'Foghúzás műtéttel', 'Műtéti bölcsességfog-eltávolítás', 'Csontpótlás', 'Csontpótlás membránnal',
+  'Csontpótlás membránnal és sinus lifttel', 'Membrán', 'Arcüregemelés (sinus lift)',
+]);
+
+function individualQuote(name: string, key: string) {
+  if (consultationOnly.has(key)) return true;
+  // Do not let an ambiguous or misclassified wisdom tooth use the ordinary
+  // extraction rate. Distinguish an explicitly non-surgical removal.
+  const text = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/csontpotlas|membran|sinus[ -]?lift|arcuregemel|bone graft|knochenaufbau|kostn[aey] augment|doplnenie kosti/.test(text)) return true;
+  if (key !== 'Gyógyulási csavar' && /felepitmeny|multi[ -]?unit|implantatum fej|implantataufbau|standardaufbau|nadstavb|nadstavec|abutment(?! (?:tooth|teeth))/.test(text)) return true;
+  const wisdom = /bolcsesseg|wisdom|weisheits|mudrosti|osmick/.test(text);
+  if (wisdom && key !== 'Egyszerű bölcsességfog-eltávolítás') return true;
+  if (!wisdom && key !== 'Foghúzás' && key !== 'Egyszerű bölcsességfog-eltávolítás') return false;
+  const method = text.replace(/mutet nelkul|non[ -]?surgical|ohne (?:operation|op)|nicht[ -]?chirurgisch|bez (?:operacie|chirurgickeho zakroku)/g, '');
+  return /mutet|sebesz|feltaras|surg|chirurg|operati|operaci|impakt|impact|retinier|komplikalt|complicated|complex/.test(method);
+}
+
 export function validateQuoteResult(value: unknown): QuoteResult | null {
   if (!value || typeof value !== 'object') return null;
   const candidate = value as { items?: unknown; currency?: unknown; documentTotal?: unknown };
   if (typeof candidate.currency !== 'string' || candidate.currency.trim().toUpperCase() !== 'HUF') return null;
   if (!Array.isArray(candidate.items) || candidate.items.length < 1 || candidate.items.length > 100) return null;
   const items: QuoteItem[] = [];
-  // Only explicitly matched treatment sites share a package. Independent sites remain chargeable.
-  const boneGroups = new Map<string, { bone: number; sinus: number }>();
   for (const raw of candidate.items) {
     if (!raw || typeof raw !== 'object') return null;
     const item = raw as Partial<ExtractedQuoteItem>;
@@ -97,22 +117,12 @@ export function validateQuoteResult(value: unknown): QuoteResult | null {
     const quantity = item.quantity;
     const priceListKey = cleanText(item.priceListKey, 160);
     if (!name || typeof competitorPrice !== 'number' || !Number.isSafeInteger(competitorPrice) || competitorPrice < 0 || competitorPrice > 100_000_000 || typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) return null;
-    const unitRange = priceListRange(priceListKey);
-    let chargeableQuantity = quantity;
-    const group = cleanText(item.boneGraftGroup, 80);
-    if (group && (priceListKey === 'Csontpótlás' || priceListKey === 'Arcüregemelés (sinus lift)')) {
-      const counts = boneGroups.get(group) || { bone: 0, sinus: 0 };
-      const kind = priceListKey === 'Csontpótlás' ? 'bone' : 'sinus';
-      const other = kind === 'bone' ? 'sinus' : 'bone';
-      chargeableQuantity = Math.max(0, quantity - Math.max(0, counts[other] - counts[kind]));
-      counts[kind] += quantity;
-      boneGroups.set(group, counts);
-    }
-    const ourPriceMin = unitRange ? unitRange.min * chargeableQuantity : null;
-    const ourPriceMax = unitRange ? unitRange.max * chargeableQuantity : null;
+    const unitRange = individualQuote(name, priceListKey) ? null : priceListRange(priceListKey);
+    const ourPriceMin = unitRange ? unitRange.min * quantity : null;
+    const ourPriceMax = unitRange ? unitRange.max * quantity : null;
     if ((ourPriceMin !== null && ourPriceMin > 100_000_000) || (ourPriceMax !== null && ourPriceMax > 100_000_000)) return null;
     items.push({ name, competitorPrice, ourPriceMin, ourPriceMax, manualReview: unitRange === null, priceListKey,
-      includedInPackage: chargeableQuantity === 0 });
+      includedInPackage: false });
   }
   const result = buildQuoteResult(items);
   if (candidate.documentTotal !== null && candidate.documentTotal !== undefined
@@ -159,14 +169,17 @@ export function validateStoredQuoteResult(value: unknown): QuoteResult | null {
       || (ourPriceMin === null) !== (ourPriceMax === null)
       || (typeof ourPriceMin === 'number' && typeof ourPriceMax === 'number' && ourPriceMin > ourPriceMax)
     ) return null;
+    // Recompute the public result without modifying the historical record.
+    const priceListKey = cleanText(item.priceListKey, 160);
+    const privateFee = individualQuote(name, priceListKey) || item.includedInPackage === true;
     items.push({
       name,
       competitorPrice,
-      ourPriceMin: typeof ourPriceMin === 'number' ? ourPriceMin : null,
-      ourPriceMax: typeof ourPriceMax === 'number' ? ourPriceMax : null,
-      manualReview: ourPriceMin === null,
-      includedInPackage: item.includedInPackage === true && ourPriceMax === 0,
-      priceListKey: cleanText(item.priceListKey, 160),
+      ourPriceMin: !privateFee && typeof ourPriceMin === 'number' ? ourPriceMin : null,
+      ourPriceMax: !privateFee && typeof ourPriceMax === 'number' ? ourPriceMax : null,
+      manualReview: privateFee || ourPriceMin === null,
+      includedInPackage: false,
+      priceListKey,
     });
   }
   return buildQuoteResult(items);

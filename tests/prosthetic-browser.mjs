@@ -65,6 +65,14 @@ try {
   };
   for (const locale of ['hu', 'sk', 'en', 'de']) {
     const base = locale === 'hu' ? '' : '/' + locale;
+    const quote = { hu: 'Egyedi ajánlat', en: 'Individual quote', de: 'Individuelles Angebot', sk: 'Individuálna ponuka' }[locale];
+    const subtotal = { hu: 'Részösszeg a felépítmények díja nélkül', en: 'Subtotal excluding abutments',
+      de: 'Zwischensumme ohne Aufbauten', sk: 'Medzisúčet bez nadstavieb' }[locale];
+    const verifyQuote = async () => {
+      const row = output.getByText(quote, { exact: true }).locator('..');
+      assert.doesNotMatch(await row.innerText(), /Ft|HUF|€|EUR/);
+      assert.ok((await output.textContent()).includes(subtotal));
+    };
     await open(base + '/kezelesek/fogsor#arkalkulator');
     assert.equal(await card.count(), 1);
     const illustrations = card.locator('img');
@@ -94,21 +102,22 @@ try {
     await select.nth(2).selectOption('metal');
     assert.doesNotMatch(await price(), /\d/);
     await select.nth(4).selectOption('2');
-    assert.match(await price(), /600000/);
+    assert.match(await price(), /560000/);
     await select.nth(5).selectOption('multi');
-    assert.match(await price(), /646000/);
+    assert.match(await price(), /560000/);
     await select.nth(1).selectOption('both');
-    assert.match(await price(), /846000/);
+    assert.match(await price(), /760000/);
     await select.nth(6).selectOption('1');
-    assert.match(await price(), /803000/);
+    assert.match(await price(), /760000/);
     await select.nth(2).selectOption('composite');
-    assert.match(await price(), /623000/);
+    assert.match(await price(), /580000/);
+    await verifyQuote();
     await screenshot(locale + '-retained-mobile');
     await card.locator('button[aria-pressed]').nth(1).click();
     await select.first().selectOption('compare');
     await select.nth(1).selectOption('4');
-    assert.match(await price(), /800000/);
-    assert.match(await price(), /1040000/);
+    assert.match(await price(), /720000/);
+    assert.match(await price(), /960000/);
     const euro = card.locator('button:not([aria-pressed])');
     const before = rates;
     offline = true;
@@ -118,9 +127,10 @@ try {
     offline = false;
     await euro.click();
     await card.locator('time[datetime="2026-12-15"]').waitFor();
-    assert.match(await price(), /2000€/);
-    assert.match(await price(), /2600€/);
-    assert.match(await price(), /800000/);
+    assert.match(await price(), /1800€/);
+    assert.match(await price(), /2400€/);
+    await verifyQuote();
+    assert.match(await price(), /720000/);
     await fit(locale);
     await euro.click();
     assert.doesNotMatch(await price(), /€/);
@@ -129,23 +139,25 @@ try {
     await open(base + '/kezelesek/implantatum#arkalkulator');
     assert.equal(await card.locator('a[href$="#kalkulacio"]').getAttribute('href'), base + '/idopont?kezeles=implantatum#kalkulacio');
     assert.equal(await card.locator('a[href$="#szajsebeszet"]').getAttribute('href'), base + '/kezelesek#szajsebeszet');
-    assert.match(await price(), /200000/);
+    assert.match(await price(), /180000/);
     await select.nth(4).selectOption('ceramic');
-    assert.match(await price(), /255000/);
+    assert.match(await price(), /235000/);
     await select.nth(4).selectOption('zirconia');
-    assert.match(await price(), /265000/);
+    assert.match(await price(), /245000/);
     await select.nth(2).selectOption('multi');
-    assert.match(await price(), /288000/);
+    assert.match(await price(), /245000/);
     await select.nth(5).selectOption('2');
-    assert.match(await price(), /353000/);
+    assert.match(await price(), /310000/);
+    await verifyQuote();
     await screenshot(locale + '-crowns-mobile');
     await select.nth(2).selectOption('skip');
+    assert.equal(await output.getByText(quote, { exact: true }).count(), 0);
     assert.match(await price(), /310000/);
     await select.nth(2).selectOption('standard');
     await select.nth(4).selectOption('none');
     await select.first().selectOption('dio');
     await select.nth(1).selectOption('2');
-    assert.match(await price(), /520000/);
+    assert.match(await price(), /480000/);
     await open(base + '/kezelesek#fogpotlas');
     assert.equal(await page.locator('#fogpotlas a[href$="#arkalkulator"]').getAttribute('href'), base + '/kezelesek/fogsor#arkalkulator');
     assert.equal(await page.locator('#szajsebeszet a[href$="#arkalkulator"]').getAttribute('href'), base + '/kezelesek/implantatum#arkalkulator');
@@ -168,20 +180,22 @@ try {
             await select.nth(2).selectOption('metal');
             await select.nth(4).selectOption('2');
             await select.nth(5).selectOption('multi');
-            assert.match(await price(), /646000/);
+            assert.match(await price(), /560000/);
           } else {
             await select.nth(4).selectOption('ceramic');
-            assert.match(await price(), /255000/);
-            assert.match(await price(), /315000/);
+            assert.match(await price(), /235000/);
+            assert.match(await price(), /295000/);
           }
           await card.locator('a[href="' + target + '"]').click();
           const shared = page.locator('section[aria-labelledby="booking-estimate"] p');
           await shared.waitFor();
           assert.equal(page.url(), origin + target);
           assert.equal(await page.locator('#booking-name').inputValue(), '');
+          assert.ok((await shared.innerText()).includes(subtotal));
+          assert.ok((await shared.innerText()).includes(quote));
           const details = (await shared.innerText()).replace(/[.,\s]/g, '');
-          if (value === 'retained') assert.match(details, /Multi-unit.*646000/);
-          else assert.match(details, /AlphaBio.*255000.*DIO.*315000/);
+          if (value === 'retained') assert.match(details, /Multi-unit.*560000/);
+          else assert.match(details, /AlphaBio.*235000.*DIO.*295000/);
         }
       }
     }

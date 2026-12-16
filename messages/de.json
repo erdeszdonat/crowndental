@@ -220,9 +220,9 @@
           "slug": "esztetikai-fogaszat"
         },
         {
-          "title": "Chirurgie und Implantate",
-          "subtitle": "Extraktionen, Premium-Implantate",
-          "price": "Ab 55.000 HUF",
+          "title": "Oralchirurgie und Implantate",
+          "subtitle": "Entfernung eines Weisheitszahns ohne Operation",
+          "price": "55.000 HUF",
           "slug": "szajsebeszet"
         },
         {"title": "Kinderzahnmedizin", "subtitle": "Milchzahnfüllungen und Fissurenversiegelung", "price": "Ab 15.000 HUF", "slug": "gyerekfogaszat"}
@@ -628,11 +628,6 @@
             "slug": "fogtomes"
           },
           {
-            "name": "Zahnextraktion",
-            "price": "25.000 – 35.000 HUF",
-            "slug": "foghuzas"
-          },
-          {
             "name": "Röntgen (kleiner / einzelner Zahn)",
             "diagnostic": "kisrontgen",
             "price": "5.000 HUF"
@@ -770,14 +765,28 @@
         "title": "Oralchirurgie und Implantologie",
         "items": [
           {
-            "name": "Chirurgische Zahnextraktion",
-            "price": "55.000 HUF",
-            "slug": "szajsebeszet"
+            "name": "Einfache Zahnentfernung",
+            "price": "35.000 HUF",
+            "slug": "foghuzas",
+            "feeId": "simple-extraction"
           },
           {
-            "name": "Weisheitszahnentfernung",
+            "name": "Entfernung eines Weisheitszahns ohne Operation",
             "price": "55.000 HUF",
-            "slug": "szajsebeszet"
+            "slug": "foghuzas",
+            "feeId": "simple-wisdom"
+          },
+          {
+            "name": "Komplexe operative Zahnentfernung",
+            "price": "Individuelles Angebot",
+            "slug": "szajsebeszet",
+            "feeId": "surgical-extraction"
+          },
+          {
+            "name": "Operative Entfernung eines Weisheitszahns",
+            "price": "Individuelles Angebot",
+            "slug": "szajsebeszet",
+            "feeId": "surgical-wisdom"
           },
           {
             "name": "Apikale Resektion",
@@ -798,12 +807,12 @@
             "feeId": "alpha-implant"
           },
           {
-            "name": "Knochenaufbau (einschließlich zugehörigem Sinuslift)",
-            "price": "200.000 HUF"
+            "name": "Knochenaufbau mit oder ohne Membran, bei Bedarf mit Sinuslift",
+            "price": "Individuelles Angebot",
+            "slug": "szajsebeszet",
+            "feeId": "bone-graft"
           },
-          {"name": "Implantataufbau", "price": "20.000 HUF", "slug": "implantatum", "feeId": "standard-abutment"},
-          {"name": "Multi-unit-Aufbau", "price": "43.000 HUF", "slug": "implantatum", "feeId": "multi-unit-abutment"},
-          {"name": "Zusätzliche Gebühr für große Operationen", "price": "Kostenfrei"},
+          { "name": "Zusätzliche OP-Gebühr nur im Rahmen einer Implantation", "price": "Kostenfrei" },
           {"name": "Heilungsschraube", "price": "Kostenfrei"},
           {"name": "Laboranalog", "price": "Kostenfrei"},
           {"name": "Digitaler Scan", "price": "Kostenfrei"},
@@ -1016,7 +1025,7 @@
     "implantatum": {
       "heroBadge": "Premium-Service",
       "heroTitle": "Zahnimplantate",
-      "heroDesc": "In Esztergom kostet ein Alpha Bio Implantat 180.000 HUF, ein DIO Implantat 240.000 HUF. Der Aufbau kostet 20.000 oder 43.000 HUF. Die Krone kommt hinzu.",
+      "heroDesc": "In Esztergom kostet das Einsetzen eines Implantats von Alpha Bio 180.000 HUF, von DIO 240.000 HUF. Aufbau und Krone werden separat berechnet.",
       "heroPriceLabel": "Implantatpreis ab",
       "heroPriceValue": "180.000 HUF",
       "quoteAnalyzerBadge": "KI-Preisrechner",
@@ -1088,7 +1097,7 @@
       "faqs": [
         {
           "q": "Wie viel kostet ein Implantat?",
-          "a": "Ein Alpha Bio Implantat kostet 180.000 HUF, ein DIO Implantat 240.000 HUF. Der Standardaufbau kostet 20.000 HUF, der Multi-unit-Aufbau 43.000 HUF pro Stück. Welcher Aufbau vorgesehen ist, steht im Behandlungsplan. Die Krone wird separat berechnet und kostet auf einem Implantat genauso viel wie auf einem natürlichen Zahn. Eine Metallkeramikkrone kostet 55.000 HUF, eine Zirkonoxidkrone 65.000 HUF."
+          "a": "Das Einsetzen eines Implantats kostet bei Alpha Bio 180.000 HUF und bei DIO 240.000 HUF pro Implantat. Für den Aufbau erhalten Sie nach der Untersuchung ein individuelles Angebot. Eine Krone kostet auf einem Implantat genauso viel wie auf einem natürlichen Zahn. Eine Metallkeramikkrone kostet 55.000 HUF, eine Zirkonoxidkrone 65.000 HUF."
         },
         {
           "q": "Tut die Platzierung weh?",
@@ -1187,7 +1196,7 @@
       "ctaTitle": "Buchen Sie noch heute einen Termin!",
       "ctaDesc": "Kommen Sie zu einer fachärztlichen Beratung vorbei und lassen Sie uns gemeinsam die passende prothetische Lösung finden!",
       "faqs": [
-        { "q": "Wie viel kostet eine implantatgetragene Prothese?", "a": "Zum Preis der Prothese pro Kiefer kommen die Implantate und Aufbauten aus Ihrem Behandlungsplan hinzu. Ein Standardaufbau kostet 20.000 HUF, ein Multi-unit-Aufbau 43.000 HUF. Für jeden Aufbau berechnen wir nur den Preis des verwendeten Typs." },
+        { "q": "Wie viel kostet eine implantatgetragene Prothese?", "a": "Zum Preis der Prothese pro Kiefer kommen die Kosten für die benötigten Implantate hinzu. Für die Aufbauten erhalten Sie nach der Untersuchung ein separates Angebot." },
         {
           "q": "Kann eine herausnehmbare Prothese beim Sprechen oder Essen herausfallen?",
           "a": "Hochwertiger Zahnersatz sitzt dank Saugkraft präzise. Bei geringem Knochenvolumen empfehlen wir implantatgetragenen Zahnersatz."
@@ -1605,29 +1614,38 @@
       "heroBadge": "Sanfte Pflege",
       "heroTitle": "Zahnentfernung",
       "heroDesc": "Einfache und operative Zahnentfernung in Esztergom. Informieren Sie sich über die Untersuchung, den Ablauf und die Kosten der einzelnen Eingriffe.",
-      "heroPriceLabel": "Verfahren",
-      "heroPriceValue": "ab 25.000 HUF",
+      "heroPriceLabel": "Einfache Zahnentfernung",
+      "heroPriceValue": "35.000 HUF",
       "problemTitle": "Das Problem: Zähne sind nicht mehr zu retten",
       "problemDesc": "Stark kariöse, abgebrochene oder bewegliche Zähne können zu ständigen Entzündungen und Schmerzen führen und die umliegenden gesunden Zähne gefährden.",
       "solutionTitle": "Die Lösung: Schonende Entfernung",
       "solutionDesc": "Unser Ziel ist immer zunächst die Erhaltung der Zähne, doch wenn das nicht mehr möglich ist, entfernen wir den Zahn schnell und schonend mit modernsten Anästhetika.",
       "servicesBadge": "Verfahren",
-      "servicesTitle": "Unsere Extraktionslösungen",
+      "servicesTitle": "Kosten einer Zahnentfernung",
       "services": [
         {
-          "title": "Einfache Extraktion",
-          "desc": "Schmerzfreie und schnelle Entfernung beweglicher oder einwurzeliger Zähne, die leicht zu extrahieren sind.",
-          "price": "25.000–35.000 HUF"
+          "title": "Einfache Zahnentfernung",
+          "desc": "Ein gut zugänglicher Zahn lässt sich ohne Schnitt ins Zahnfleisch ziehen.",
+          "price": "35.000 HUF",
+          "feeId": "simple-extraction"
         },
         {
-          "title": "Chirurgische Extraktion",
-          "desc": "Entfernung mehrwurzeliger, retinierter oder stark geschädigter Zähne mit chirurgischem Zugang.",
-          "price": "55.000 HUF"
+          "title": "Entfernung eines Weisheitszahns ohne Operation",
+          "desc": "Einen durchgebrochenen, gut erreichbaren Weisheitszahn können wir ohne Schnitt ins Zahnfleisch entfernen.",
+          "price": "55.000 HUF",
+          "feeId": "simple-wisdom"
         },
         {
-          "title": "Weisheitszahnentfernung",
-          "desc": "Fachmännische chirurgische Entfernung teilweise oder vollständig retinierter Weisheitszähne.",
-          "price": "55.000 HUF"
+          "title": "Komplexe operative Zahnentfernung",
+          "desc": "Wenn sich ein abgebrochener Zahn oder ein Wurzelrest nicht einfach ziehen lässt, kann ein operativer Eingriff nötig sein.",
+          "price": "Individuelles Angebot",
+          "feeId": "surgical-extraction"
+        },
+        {
+          "title": "Operative Entfernung eines Weisheitszahns",
+          "desc": "Muss ein Weisheitszahn operativ entfernt werden, erhalten Sie nach der Untersuchung ein individuelles Angebot.",
+          "price": "Individuelles Angebot",
+          "feeId": "surgical-wisdom"
         }
       ],
       "benefitsTitle": "Sichere Zahnextraktion",
@@ -2046,24 +2064,38 @@
       "heroBadge": "Sicherheit und Fachwissen",
       "heroTitle": "Oralchirurgie",
       "heroDesc": "Weisheitszahnentfernung, operative Zahnentfernung und Wurzelspitzenresektion in Esztergom. Preise vergleichen und Untersuchung anfragen.",
-      "heroPriceLabel": "Extraktion",
-      "heroPriceValue": "ab 25.000 HUF",
+      "heroPriceLabel": "Entfernung eines Weisheitszahns ohne Operation",
+      "heroPriceValue": "55.000 HUF",
       "problemTitle": "Das Problem: Infektionen, schmerzhafte Zähne",
       "problemDesc": "Teilweise durchgebrochene Weisheitszähne, die in die falsche Richtung wachsen, impaktierte Wurzeln oder chronische Entzündungen können starke Schmerzen und fokale Infektionen verursachen. Viele Menschen verschieben die Behandlung aus Angst vor Schmerzen.",
       "solutionTitle": "Die Lösung: Fachgerechte Oralchirurgie",
       "solutionDesc": "Wir verwenden örtliche Betäubung und schonende Operationstechniken. Druck während des Eingriffs sowie Schmerzen oder Schwellungen danach können individuell auftreten.",
       "servicesBadge": "Verfahren",
-      "servicesTitle": "Unsere Lösungen für die Oralchirurgie",
+      "servicesTitle": "Oralchirurgische Eingriffe und Kosten",
       "services": [
         {
-          "title": "Einfache Extraktion",
-          "desc": "Schonende Entfernung stark geschädigter, nicht mehr zu rettender Zähne unter Vollnarkose.",
-          "price": "ab 25.000 HUF"
+          "title": "Einfache Zahnentfernung",
+          "desc": "Ein gut zugänglicher Zahn lässt sich ohne Schnitt ins Zahnfleisch ziehen.",
+          "price": "35.000 HUF",
+          "feeId": "simple-extraction"
         },
         {
-          "title": "Weisheitszahnentfernung",
-          "desc": "Fachmännische chirurgische Entfernung selbst vollständig retinierter Weisheitszähne.",
-          "price": "55.000 HUF"
+          "title": "Entfernung eines Weisheitszahns ohne Operation",
+          "desc": "Einen durchgebrochenen, gut erreichbaren Weisheitszahn können wir ohne Schnitt ins Zahnfleisch entfernen.",
+          "price": "55.000 HUF",
+          "feeId": "simple-wisdom"
+        },
+        {
+          "title": "Komplexe operative Zahnentfernung",
+          "desc": "Wenn sich ein abgebrochener Zahn oder ein Wurzelrest nicht einfach ziehen lässt, kann ein operativer Eingriff nötig sein.",
+          "price": "Individuelles Angebot",
+          "feeId": "surgical-extraction"
+        },
+        {
+          "title": "Operative Entfernung eines Weisheitszahns",
+          "desc": "Muss ein Weisheitszahn operativ entfernt werden, erhalten Sie nach der Untersuchung ein individuelles Angebot.",
+          "price": "Individuelles Angebot",
+          "feeId": "surgical-wisdom"
         },
         {
           "title": "Apikale Resektion",
@@ -2071,9 +2103,22 @@
           "price": "55.000 HUF"
         },
         {
-          "title": "Knochenaufbau (einschließlich zugehörigem Sinuslift)",
-          "desc": "Knochenaufbau vor der Implantation, wenn der Kieferknochen für ein Implantat nicht ausreicht.",
-          "price": "200.000 HUF"
+          "title": "Knochenaufbau ohne Membran",
+          "desc": "An der geplanten Implantatstelle ergänzen wir fehlenden Knochen mit Knochenersatzmaterial.",
+          "price": "Individuelles Angebot",
+          "feeId": "bone-graft"
+        },
+        {
+          "title": "Knochenaufbau mit Membran",
+          "desc": "Wir decken das Knochenersatzmaterial mit einer schützenden Membran ab.",
+          "price": "Individuelles Angebot",
+          "feeId": "bone-membrane"
+        },
+        {
+          "title": "Knochenaufbau mit Membran und Sinuslift",
+          "desc": "Im Oberkiefer kann zusätzlich zum Knochenaufbau ein Sinuslift erforderlich sein.",
+          "price": "Individuelles Angebot",
+          "feeId": "bone-membrane-sinus"
         }
       ],
       "benefitsTitle": "Sichere Oralchirurgie",

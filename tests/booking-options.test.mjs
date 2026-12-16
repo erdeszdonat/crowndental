@@ -164,8 +164,8 @@ test('the server recomputes the estimate in Hungarian and keeps it out of mail, 
     const [row] = e.rows;
     assert.deepEqual(row.prosthetic_estimate, { selection, summaryHu: estimateSummary(selection, 'hu') });
     const summary = row.prosthetic_estimate.summaryHu.replace(/\s/g, '');
-    if (selection === retained) assert.match(summary, /646000Ft/);
-    if (selection === withCrown) assert.match(summary, /255000Ft/);
+    if (selection === retained) assert.match(summary, /560000Ft/);
+    if (selection === withCrown) assert.match(summary, /235000Ft/);
     assert.ok(Buffer.byteLength(JSON.stringify(row.prosthetic_estimate)) < 4096);
     assert.equal(row.callback_window, 'late');
     assert.equal(row.treatment, JSON.parse(read('messages/' + locale + '.json')).booking.treatments[selection.kind]);

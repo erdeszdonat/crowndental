@@ -1,7 +1,7 @@
 // The same anchors are rendered in each language, including on direct visits.
 const sections: Readonly<Record<string, string>> = {
   allapotfelmeres: 'diagnosztika', fogtomes: 'diagnosztika', gockutatas: 'diagnosztika',
-  foghuzas: 'diagnosztika', gyokerkezeles: 'gyokerkezeles',
+  foghuzas: 'szajsebeszet', gyokerkezeles: 'gyokerkezeles',
   fogfeherites: 'esztetika', 'esztetikai-fogaszat': 'esztetika',
   fogko: 'esztetika', 'air-polishing': 'esztetika', itop: 'esztetika',
   'itop-kontroll': 'esztetika', 'premium-biofilm-terapia': 'esztetika',

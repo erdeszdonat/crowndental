@@ -65,7 +65,7 @@ export const estimateLabels = {
     upper: 'felső', lower: 'alsó', both: 'felső és alsó', implant: 'implantátum',
     standard: 'Standard felépítmény', multi: 'Multi-unit felépítmény', skip: 'Felépítmény nélkül',
     ceramic: 'Fémkerámia korona', zirconia: 'Cirkónium korona', none: 'Korona nélkül',
-    quote: 'Egyedi ajánlat',
+    quote: 'Egyedi ajánlat', subtotal: 'Részösszeg a felépítmények díja nélkül',
   },
   en: {
     composite: 'Composite denture', metal: 'Metal-frame denture', reline: 'Denture relining',
@@ -73,7 +73,7 @@ export const estimateLabels = {
     upper: 'upper', lower: 'lower', both: 'upper and lower', implant: 'implant',
     standard: 'Standard abutment', multi: 'Multi-unit abutment', skip: 'Exclude abutments',
     ceramic: 'Metal-ceramic crown', zirconia: 'Zirconia crown', none: 'Exclude crowns',
-    quote: 'Individual quote',
+    quote: 'Individual quote', subtotal: 'Subtotal excluding abutments',
   },
   de: {
     composite: 'Kompositprothese', metal: 'Metallrahmenprothese', reline: 'Prothesenunterfütterung',
@@ -81,7 +81,7 @@ export const estimateLabels = {
     upper: 'Oberkiefer', lower: 'Unterkiefer', both: 'Ober- und Unterkiefer', implant: 'Implantat',
     standard: 'Standardaufbau', multi: 'Multi-unit-Aufbau', skip: 'Ohne Aufbau',
     ceramic: 'Metallkeramikkrone', zirconia: 'Zirkonkrone', none: 'Ohne Krone',
-    quote: 'Individuelles Angebot',
+    quote: 'Individuelles Angebot', subtotal: 'Zwischensumme ohne Aufbauten',
   },
   sk: {
     composite: 'Kompozitná protéza', metal: 'Protéza s kovovou platničkou', reline: 'Podbitie protézy',
@@ -89,7 +89,7 @@ export const estimateLabels = {
     upper: 'horná', lower: 'dolná', both: 'horná aj dolná', implant: 'implantát',
     standard: 'Štandardná nadstavba', multi: 'Nadstavba Multi-unit', skip: 'Bez nadstavby',
     ceramic: 'Kovokeramická korunka', zirconia: 'Zirkónová korunka', none: 'Bez korunky',
-    quote: 'Individuálna ponuka',
+    quote: 'Individuálna ponuka', subtotal: 'Medzisúčet bez nadstavieb',
   },
 };
 
@@ -105,7 +105,6 @@ function multiply(unit: PriceRange, count: number) {
 
 const feeKeys = {
   composite: 'Kivehető fogsor (kompozit)', metal: 'Fémlemezes fogsor', reline: 'Fogsor alábélelés',
-  standard: 'Implantátumfelépítmény', multi: 'Multi-unit felépítmény',
   ceramic: 'Fémkerámia korona', zirconia: 'Cirkónium korona (fémmentes)',
 };
 
@@ -125,14 +124,11 @@ export function estimateFees(input: EstimateSelection) {
   const { brand, count } = selection;
   const { abutment, abutmentCount } = 'abutment' in selection
     ? selection : { abutment: 'standard' as const, abutmentCount: count };
+  // Keep the requested type and quantity for the consultation. This item is
+  // quoted individually and must never affect public HUF or EUR subtotals.
+  const unpricedAbutment = abutment === 'skip' ? null : { type: abutment, count: abutmentCount };
   const parts: { type: keyof typeof feeKeys; count: number; cost: PriceRange }[] = [];
-  if (abutment !== 'skip') {
-    const unit = priceListRange(feeKeys[abutment]);
-    if (!unit) return null;
-    parts.push({ type: abutment, count: abutmentCount, cost: multiply(unit, abutmentCount) });
-  }
-  // Implants and abutments are quantities for the whole plan. Only the denture
-  // is priced per jaw. A crown and a denture are never charged together.
+  // Only the denture is priced per jaw. A crown and a denture are never charged together.
   if (selection.kind === 'fogsor') {
     const unit = priceListRange(feeKeys[selection.base]);
     if (!unit) return null;
@@ -152,7 +148,7 @@ export function estimateFees(input: EstimateSelection) {
     const total = parts.reduce((sum, part) => ({ min: sum.min + part.cost.min, max: sum.max + part.cost.max }), base);
     options.push({ name: id === 'alpha' ? 'Alpha Bio' : 'DIO', base, total });
   }
-  return { kind: 'implantatum' as const, count, parts, options };
+  return { kind: 'implantatum' as const, count, unpricedAbutment, parts, options };
 }
 
 export function estimatePrice(range: PriceRange, locale: string) {
@@ -175,9 +171,10 @@ export function estimateSummary(selection: EstimateSelection, locale: string): s
   const details = [];
   if ('base' in selection) details.push(text.retained + ' · ' + text[selection.jaw]);
   details.push(fees.count + ' × ' + text.implant);
-  if ('abutment' in selection && selection.abutment === 'skip') details.push(text.skip);
+  const item = fees.unpricedAbutment;
+  details.push(item ? item.count + ' × ' + text[item.type] + ' (' + text.quote + ')' : text.skip);
   for (const part of fees.parts) details.push(part.count + ' × ' + text[part.type]);
   if (selection.kind === 'implantatum' && (!('crown' in selection) || selection.crown === 'none')) details.push(text.none);
-  details.push(fees.options.map(option => option.name + ' ' + estimatePrice(option.total, locale)).join(' / '));
+  details.push(text.subtotal, fees.options.map(option => option.name + ' ' + estimatePrice(option.total, locale)).join(' / '));
   return details.join(' · ');
 }
