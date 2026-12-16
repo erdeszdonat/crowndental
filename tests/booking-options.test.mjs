@@ -249,3 +249,17 @@ test('only an explicit current cancellation policy acceptance gets recorded, sep
     assert.equal(e.marketing.length, 0);
   }
 });
+
+test('submit acceptance is identifiable and previous checkbox submissions keep their original method', async () => {
+  assert.equal(policy.CANCELLATION_POLICY_VERSION, '2026-12-16-v2');
+  for (const version of ['2026-12-16-v1', '2026-12-16-v2']) {
+    const e = fixture();
+    const res = await e.send({ cancellationPolicyVersion: version });
+    assert.equal(res.status, 200);
+    assert.equal(e.rows[0].cancellation_policy_version, version);
+    assert.ok(policy.hasCancellationAcceptance(e.rows[0]));
+    assert.ok(!policy.hasCancellationAcceptance({ ...e.rows[0], cancellation_accepted_at: null }));
+    assert.equal(e.marketing.length, 0);
+  }
+  assert.ok(!policy.hasCancellationAcceptance({ cancellation_policy_version: 'unrecognised', cancellation_accepted_at: new Date().toISOString() }));
+});

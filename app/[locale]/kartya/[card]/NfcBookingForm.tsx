@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import CancellationPolicyAcceptance, { readCancellationAcceptance } from "@/components/CancellationPolicyAcceptance";
+import { readCancellationAcceptance, useCancellationSubmit } from "@/components/CancellationPolicyAcceptance";
 import {
   getHygienist,
   getCardBookingClinic,
@@ -28,6 +28,7 @@ export default function NfcBookingForm({
   locale: Locale;
 }) {
   const copy = nfcCopy[locale];
+  const cancellation = useCancellationSubmit(locale);
   // Prevent a native GET with contact details before consent validation is available.
   const interactive = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const clinic = getCardBookingClinic(card);
@@ -68,7 +69,7 @@ export default function NfcBookingForm({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lock.current || done) return;
-    const cancellationPolicyVersion = readCancellationAcceptance(event.currentTarget);
+    const cancellationPolicyVersion = readCancellationAcceptance(event);
     if (!cancellationPolicyVersion) return;
     lock.current = true;
     setBusy(true);
@@ -281,18 +282,15 @@ export default function NfcBookingForm({
                   </a>
                 </span>
               </label>
-              <CancellationPolicyAcceptance
-                key={`${locale}-${treatment}-${person}`}
-                locale={locale}
-                onChange={() => setError("")}
-              />
               {error && (
                 <p role="alert" className="text-sm text-red-700">
                   {error}
                 </p>
               )}
+              {cancellation.notice}
               <button
                 type="submit"
+                {...cancellation.buttonProps}
                 className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-4 font-bold text-white transition-colors hover:bg-sky-700"
               >
                 {busy ? (
@@ -301,7 +299,7 @@ export default function NfcBookingForm({
                     {copy.busy}
                   </>
                 ) : (
-                  copy.submit
+                  cancellation.label
                 )}
               </button>
             </fieldset>
