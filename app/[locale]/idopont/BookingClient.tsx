@@ -1,7 +1,7 @@
 'use client';
 
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
-import CancellationPolicyAcceptance, { readCancellationAcceptance } from '@/components/CancellationPolicyAcceptance';
+import { readCancellationAcceptance, useCancellationSubmit } from '@/components/CancellationPolicyAcceptance';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { getSiteCopy } from '@/lib/siteCopy';
@@ -142,6 +142,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const t = useTranslations('booking');
   const locale = useLocale();
   const safeLocale = normalizeLocale(locale);
+  const cancellation = useCancellationSubmit(safeLocale);
   const veneerLabels = veneerBookingLabels(safeLocale);
   const router = useRouter();
   const p = safeLocale === 'hu' ? '' : `/${safeLocale}`;
@@ -313,7 +314,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
       return;
     }
-    const cancellationPolicyVersion = readCancellationAcceptance(form);
+    const cancellationPolicyVersion = readCancellationAcceptance(e);
     if (!cancellationPolicyVersion) {
       setSubmitError(null);
       trackSiteEvent('booking_validation_error', safeLocale, { step, error: 'validation' });
@@ -557,20 +558,16 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                 </span>
               </label>
               {!diagnosticClinic && <p className="crown-booking-note">{copy.location}</p>}
-              <CancellationPolicyAcceptance
-                key={JSON.stringify([safeLocale, selectedTreatment, laserVisit?.id, countLabel])}
-                locale={safeLocale}
-                onChange={() => { idempotencyKeyRef.current = null; setSubmitError(null); }}
-              />
           </>}
           {submitError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <p>{submitError}</p>
             <ClinicPhoneLinks tone="light" clinic={diagnosticClinic?.id} showDistrict={Boolean(diagnosticClinic)} />
           </div>}
-          <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3">
+          {step === 2 && cancellation.notice}
+          <div className="flex flex-col-reverse sm:flex-row gap-3">
             {step > 1 && !scan && !laser && <button type="button" onClick={editTreatment} className="crown-button crown-button-secondary"><ArrowLeft size={18} />{isSmileTreatment(selectedTreatment) ? t('treatment') : t('prevStep')}</button>}
-            <button type="submit" className="crown-button flex-1" disabled={isSubmitting}>
-              {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('submitting')}</> : <>{t(step === 2 ? 'submit' : 'nextStep')}<ArrowRight size={18} aria-hidden="true" /></>}
+            <button type="submit" {...(step === 2 ? cancellation.buttonProps : {})} className="crown-button min-w-0 flex-1" disabled={isSubmitting}>
+              {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('submitting')}</> : <>{step === 2 ? cancellation.label : t('nextStep')}<ArrowRight size={18} aria-hidden="true" /></>}
             </button>
           </div>
         </fieldset>

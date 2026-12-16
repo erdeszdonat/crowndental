@@ -1,4 +1,4 @@
-import { CANCELLATION_POLICY_VERSION, cancellationCopy, cancellationNotice, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
+import { isCancellationVersion, cancellationCopy, cancellationNotice, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
 import { isItopVisit, itopPractitioner } from "@/lib/itop";
 import { resolveNfcBooking, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
@@ -157,12 +157,13 @@ export async function POST(request: Request) {
       return noStoreJson({ error: 'A budapesti rendelő jelenleg még nem foglalható.' }, { status: 400 });
     }
 
-    if (body.cancellationPolicyVersion !== CANCELLATION_POLICY_VERSION) {
+    if (!isCancellationVersion(body.cancellationPolicyVersion)) {
       releaseIdempotency('booking', idempotencyKey);
       return noStoreJson({ error: cancellationCopy(locale).required }, { status: 400 });
     }
     const acceptance = {
-      cancellation_policy_version: CANCELLATION_POLICY_VERSION,
+      // A still-open checkbox form can finish against the new API without being relabelled.
+      cancellation_policy_version: body.cancellationPolicyVersion,
       cancellation_accepted_at: new Date().toISOString(),
     };
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

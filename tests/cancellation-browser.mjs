@@ -36,8 +36,6 @@ try {
     const response = await page.goto(origin + path, { waitUntil: 'load' });
     assert.equal(response.status(), 200, path);
   };
-  const box = page.locator('input[name="cancellationPolicyVersion"]');
-  const section = page.locator('section[aria-labelledby]').filter({ has: box }).last();
   for (const locale of ['hu', 'en', 'de', 'sk']) {
     const prefix = locale === 'hu' ? '' : '/' + locale;
     const copy = cancellationCopy(locale);
@@ -47,48 +45,62 @@ try {
       const form = page.locator(nfc ? '#konzultacio form' : '.crown-booking-panel form');
       const submit = form.locator('button[type="submit"]');
       await form.locator('fieldset:enabled').waitFor();
+      const link = page.locator(`a[href="${prefix}/aszf#idopont"]`);
+      const notice = form.locator('p').filter({ has: link });
       if (nfc) {
         await form.locator('#nfc-treatment').selectOption('konzultacio');
-        await form.locator('input[name=privacy]').check();
       } else {
+        assert.equal(await submit.getAttribute('name'), null);
+        assert.equal(await notice.count(), 0);
         await submit.click();
       }
-      await box.waitFor();
-      assert.equal(await box.isChecked(), false);
-      assert.equal(await box.getAttribute('required') !== null, true);
-      assert.equal(await box.getAttribute('value'), CANCELLATION_POLICY_VERSION);
-      assert.equal(await section.locator('a').getAttribute('href'), prefix + '/aszf#idopont');
-      assert.ok((await section.textContent()).includes(copy.request));
-      assert.ok((await section.textContent()).includes(copy.summary));
+      await notice.waitFor();
+      assert.equal(captured.length, initialCount);
+      assert.equal(await form.locator('input[name=cancellationPolicyVersion]').count(), 0);
+      assert.equal(await submit.getAttribute('name'), 'cancellationPolicyVersion');
+      assert.equal(await submit.getAttribute('value'), CANCELLATION_POLICY_VERSION);
+      assert.equal(await submit.getAttribute('aria-describedby'), await notice.getAttribute('id'));
+      assert.equal((await submit.textContent()).trim(), copy.submit);
+      assert.equal((await notice.textContent()).trim(), copy.shortRule + ' ' + copy.shortLink);
+      assert.match(copy.shortRule.replace(/[.,\s]/g, ''), /15000/);
+      assert.match(copy.shortRule, /24/);
       for (const width of [320, 390, 1280]) {
         await page.setViewportSize({ width, height: 860 });
-        assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
-          el.getBoundingClientRect().right <= innerWidth + 1), locale + ' overflow at ' + width);
+        for (const element of [notice, submit]) {
+          assert.ok(await element.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+            el.getBoundingClientRect().right <= innerWidth + 1), locale + ' overflow at ' + width);
+        }
       }
       await page.setViewportSize({ width: 390, height: 860 });
+      await submit.click();
+      assert.equal(captured.length, initialCount);
       await form.locator('input[name=name]').fill('Example Test');
       await form.locator('input[name=phone]').fill('+36000000000');
       await form.locator('input[name=email]').fill('test@example.invalid');
-      await submit.click();
-      await section.locator('[role=alert]').waitFor();
-      assert.equal(await section.locator('[role=alert]').textContent(), copy.required);
-      assert.equal(await box.evaluate(el => el === document.activeElement), true);
-      assert.equal(captured.length, initialCount);
-      await box.check();
-      assert.equal(await section.locator('[role=alert]').count(), 0);
       if (nfc) {
+        const privacy = form.locator('input[name=privacy]');
+        assert.equal(await privacy.isChecked(), false);
+        await submit.click();
+        assert.equal(await privacy.evaluate(el => el.validity.valueMissing), true);
+        assert.equal(captured.length, initialCount);
+        await privacy.check();
         await form.locator('#nfc-treatment').selectOption('fogkoleszedes');
-        assert.equal(await form.locator('input[name=privacy]').isChecked(), true);
+        assert.equal(await privacy.isChecked(), true);
       } else {
         assert.equal(await form.locator('#booking-review-opt-in').isChecked(), false);
         assert.equal(await form.locator('#booking-marketing-opt-in').isChecked(), false);
         await form.locator('button.crown-button-secondary').click();
         await form.locator('#booking-treatment').selectOption('fogszabalyozas');
+        assert.equal(await submit.getAttribute('name'), null);
         await submit.click();
+        await notice.waitFor();
       }
-      assert.equal(await box.isChecked(), false);
-      await box.check();
-      await submit.click();
+      // A submit event without the acceptance button must not produce a request.
+      await form.evaluate(el => el.requestSubmit());
+      assert.equal(await submit.evaluate(el => el === document.activeElement), true);
+      assert.equal(captured.length, initialCount);
+      if (locale === 'hu' || locale === 'sk') await submit.click();
+      else await form.locator('input[name=email]').press('Enter');
       if (nfc) await page.locator('#konzultacio [role=status]').waitFor();
       else await page.waitForURL(origin + prefix + '/idopont/sikeres');
       assert.equal(captured.length, initialCount + 1);
@@ -105,7 +117,7 @@ try {
     const terms = page.locator('#idopont');
     await terms.waitFor();
     assert.match((await terms.innerText()).replace(/[.,\s]/g, ''), /15000/);
-    console.log(locale, 'booking and NFC validation, reset, consent payload, localized terms and responsive fit passed');
+    console.log(locale, 'booking and NFC validation, final-action acceptance, localized terms and responsive fit passed');
   }
   assert.deepEqual(errors, []);
   console.log(captured.length, 'mocked requests, no network submissions');
