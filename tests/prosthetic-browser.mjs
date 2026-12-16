@@ -67,7 +67,13 @@ try {
     const base = locale === 'hu' ? '' : '/' + locale;
     await open(base + '/kezelesek/fogsor#arkalkulator');
     assert.equal(await card.count(), 1);
-    assert.equal(await card.locator('img').count(), 2);
+    const illustrations = card.locator('img');
+    assert.equal(await illustrations.count(), 2);
+    await card.scrollIntoViewIfNeeded();
+    assert.deepEqual(await illustrations.evaluateAll(images => Promise.all(images.map(async image => {
+      await image.decode();
+      return [image.getAttribute('src'), image.naturalWidth, Boolean(image.alt)];
+    }))), [['/images/prosthetics/denture.webp', 760, true], ['/images/prosthetics/implant-model.webp', 760, true]]);
     assert.equal(await card.locator('a[href$="#kalkulacio"]').getAttribute('href'), base + '/idopont?kezeles=fogsor#kalkulacio');
     assert.equal(await card.locator('a[href$="#fogpotlas"]').getAttribute('href'), base + '/kezelesek#fogpotlas');
     assert.match(await price(), /110000/);
