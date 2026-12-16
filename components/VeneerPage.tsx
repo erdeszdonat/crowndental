@@ -122,7 +122,7 @@ export default function VeneerPage({ slug, locale = 'hu' }: { slug?: VeneerSlug;
         <div className={styles.related}>
           {slug && detail && <><Link className={styles.textLink} href={local('/hollywood-mosoly')}>{ui.comparison}<ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className={styles.textLink} href={local(VENEERS[detail.otherSlug].path)}>{slug === 'direkt-hej' ? copy.indirectTitle : copy.directTitle}<ArrowRight size={16} aria-hidden="true" /></Link></>}
-          <Link className={styles.textLink} href={local('/kezelesek#arlista')}>{ui.treatments}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className={styles.textLink} href={local('/kezelesek#hejak')}>{ui.treatments}<ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       </div></section>
     </main>

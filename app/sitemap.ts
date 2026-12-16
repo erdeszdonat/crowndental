@@ -1,9 +1,7 @@
 import { laserSlugs } from '@/lib/laserPrices';
 import { voucherShopPath } from '@/lib/vouchers/storefront';
-import { siteBlogPosts } from '@/lib/siteBlogPosts';
+import { getBlogCards } from '@/lib/blogCatalog';
 import type { MetadataRoute } from 'next';
-import { normalizeBlogLanguage } from '@/lib/blogConfig';
-import { canonicalBlogSlug, isMergedBlogSource } from '@/lib/blogConsolidation';
 import { blogLanguageAlternates } from '@/lib/blogTranslations';
 import {
   HREFLANG_BY_LOCALE,
@@ -13,27 +11,6 @@ import {
   SUPPORTED_LOCALES,
   TREATMENT_SLUGS,
 } from '@/lib/seo';
-
-type SanityPost = {
-  slug?: string;
-  _updatedAt?: string;
-  language?: string;
-};
-
-const fetchSanityPosts = async (): Promise<SanityPost[]> => {
-  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'h68mmabs';
-  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
-  const query = encodeURIComponent(
-    `*[_type == "post" && !(_id in path("drafts.**")) && defined(slug.current) && defined(title)]{ "slug": slug.current, _updatedAt, "language": coalesce(language, "hu") }`,
-  );
-  const url = `https://${projectId}.api.sanity.io/v2024-03-08/data/query/${dataset}?query=${query}`;
-
-  const response = await fetch(url, { next: { revalidate } });
-  if (!response.ok) throw new Error(`Sanity sitemap request failed (${response.status})`);
-  const data = await response.json();
-  if (!Array.isArray(data.result)) throw new Error('Missing Sanity sitemap result');
-  return data.result;
-};
 
 const staticPaths = [
   '',
@@ -93,23 +70,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  const sanityPosts = [...siteBlogPosts, ...(await fetchSanityPosts()).filter(post => !siteBlogPosts.some(opening => opening.slug === post.slug))];
-  const dynamicBlogRoutes: MetadataRoute.Sitemap = sanityPosts
-    .filter((post) => post.slug)
-    .filter((post) => !isMergedBlogSource(post.slug!))
-    .filter((post) => SUPPORTED_LOCALES.includes(normalizeBlogLanguage(post.language)))
-    .map((post) => {
-      const language = normalizeBlogLanguage(post.language);
-      const slug = canonicalBlogSlug(post.slug!);
-      const alternates = blogLanguageAlternates(slug);
-      return {
-        url: localizedUrl(language, `blog/${slug}`),
-        lastModified: post._updatedAt ? new Date(post._updatedAt) : undefined,
-        changeFrequency: 'monthly' as const,
-        priority: 0.7,
-        ...(alternates ? { alternates: { languages: alternates } } : {}),
-      };
-    });
+  // The article route has dynamicParams=false. Use exactly the same published
+  // translations and merged slugs as generateStaticParams and the blog index.
+  const cards = await getBlogCards();
+  const dynamicBlogRoutes: MetadataRoute.Sitemap = cards.map(({ slug, language, _updatedAt }) => {
+    const alternates = blogLanguageAlternates(slug);
+    return {
+      url: localizedUrl(language, `blog/${slug}`),
+      lastModified: _updatedAt ? new Date(_updatedAt) : undefined,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      ...(alternates ? { alternates: { languages: alternates } } : {}),
+    };
+  });
 
   const veneerRoutes: MetadataRoute.Sitemap = ['kezelesek/direkt-hej', 'kezelesek/indirekt-hej', 'hollywood-mosoly'].flatMap((path) =>
     SUPPORTED_LOCALES.map((locale) => ({

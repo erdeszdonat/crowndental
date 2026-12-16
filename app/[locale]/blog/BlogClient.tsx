@@ -1,51 +1,33 @@
 'use client';
 
-import { blogCoverProjection } from '@/lib/blogConfig';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, BookOpen, Globe2, Layers3 } from 'lucide-react';
+import type { BlogCard } from '@/lib/blogCatalog';
+import { useState } from 'react';
+import { Clock, BookOpen, Globe2, Layers3, Search } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import {
   BLOG_CATEGORIES,
-  BLOG_LANGUAGES,
+  matchesBlogSearch,
   normalizeBlogCategory,
   normalizeBlogLanguage,
   type BlogCategory,
   type BlogLanguage,
 } from '@/lib/blogConfig';
-import { canonicalBlogSlug, isMergedBlogSource } from '@/lib/blogConsolidation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { INTERNATIONAL_PATIENT_PATHS } from '@/lib/internationalPaths';
 import { sanityImageLoader } from '@/lib/sanityImage';
 
-type BlogPost = {
-  _id: string;
-  title: string;
-  slug: string;
-  publishedAt?: string;
-  excerpt?: string;
-  imageUrl?: string;
-  imageAlt?: string;
-  language?: string;
-  category?: string;
-};
-
-type NormalizedPost = BlogPost & {
-  language: BlogLanguage;
-  category: BlogCategory;
-};
-
 type SelectedCategory = BlogCategory | 'all';
-
-const EMPTY_BLOG_POSTS: BlogPost[] = [];
 
 const copyByLocale = {
   hu: {
     languageTitle: 'Nyelv szerint',
     categoryTitle: 'Tartalomtípus',
-    emptyTitle: 'Ebben a válogatásban még nincs cikk.',
-    emptyText: 'Válasszon másik nyelvet vagy kategóriát, hamarosan ide is kerül friss tartalom.',
-    future: 'később',
+    search: 'Keresés a cikkekben',
+    example: 'Például fogsor, korona vagy fogszabályozás',
+    results: 'Találatok',
+    emptyTitle: 'Nem találtunk ilyen cikket.',
+    emptyText: 'Próbáljon rövidebb keresőkifejezést, vagy válasszon másik kategóriát.',
     languages: {
       hu: 'Magyar',
       sk: 'Szlovák',
@@ -54,8 +36,7 @@ const copyByLocale = {
     },
     allCategory: {
       title: 'Összes cikk',
-      shortLabel: 'Összes',
-      description: 'Minden bejegyzés egyben, így a régi és az újonnan kategorizált cikkek sem tűnnek el.',
+      description: 'Kezelési útmutatók és hírek a rendelőből.',
     },
     categories: {
       professional: {
@@ -71,9 +52,11 @@ const copyByLocale = {
   en: {
     languageTitle: 'By language',
     categoryTitle: 'Content type',
-    emptyTitle: 'No articles in this selection yet.',
-    emptyText: 'Choose another language or category — fresh content is coming here soon.',
-    future: 'later',
+    search: 'Search articles',
+    example: 'Try dentures, crowns or braces',
+    results: 'Results',
+    emptyTitle: 'No articles found.',
+    emptyText: 'Try a shorter search term or choose another category.',
     languages: {
       hu: 'Hungarian',
       sk: 'Slovak',
@@ -82,8 +65,7 @@ const copyByLocale = {
     },
     allCategory: {
       title: 'All articles',
-      shortLabel: 'All',
-      description: 'All posts in one place, so older and newly categorized articles stay easy to find.',
+      description: 'Treatment guides and news from our clinics.',
     },
     categories: {
       professional: {
@@ -99,9 +81,11 @@ const copyByLocale = {
   sk: {
     languageTitle: 'Podľa jazyka',
     categoryTitle: 'Typ obsahu',
-    emptyTitle: 'V tomto výbere zatiaľ nie sú články.',
-    emptyText: 'Vyberte iný jazyk alebo kategóriu, nový obsah sem čoskoro pribudne.',
-    future: 'neskôr',
+    search: 'Hľadať v článkoch',
+    example: 'Napríklad protézy, korunky alebo strojček',
+    results: 'Výsledky',
+    emptyTitle: 'Nenašli sme žiadny článok.',
+    emptyText: 'Skúste kratší výraz alebo si vyberte inú kategóriu.',
     languages: {
       hu: 'Maďarčina',
       sk: 'Slovenčina',
@@ -110,8 +94,7 @@ const copyByLocale = {
     },
     allCategory: {
       title: 'Všetky články',
-      shortLabel: 'Všetky',
-      description: 'Všetky príspevky na jednom mieste, aby staršie aj novo kategorizované články zostali ľahko dostupné.',
+      description: 'Informácie o ošetreniach a novinky z našich ambulancií.',
     },
     categories: {
       professional: {
@@ -127,9 +110,11 @@ const copyByLocale = {
   de: {
     languageTitle: 'Nach Sprache',
     categoryTitle: 'Inhaltstyp',
-    emptyTitle: 'In dieser Auswahl sind noch keine Artikel verfügbar.',
-    emptyText: 'Wählen Sie eine andere Sprache oder Kategorie. Neue Inhalte folgen in Kürze.',
-    future: 'später',
+    search: 'Artikel durchsuchen',
+    example: 'Zum Beispiel Zahnersatz, Kronen oder Zahnspangen',
+    results: 'Treffer',
+    emptyTitle: 'Keine Artikel gefunden.',
+    emptyText: 'Versuchen Sie einen kürzeren Suchbegriff oder wählen Sie eine andere Kategorie.',
     languages: {
       hu: 'Ungarisch',
       sk: 'Slowakisch',
@@ -138,8 +123,7 @@ const copyByLocale = {
     },
     allCategory: {
       title: 'Alle Artikel',
-      shortLabel: 'Alle',
-      description: 'Alle Beiträge an einem Ort – ältere und neu kategorisierte Artikel bleiben leicht auffindbar.',
+      description: 'Ratgeber zu Behandlungen und Neuigkeiten aus der Praxis.',
     },
     categories: {
       professional: {
@@ -183,93 +167,25 @@ function getDateLocale(language: BlogLanguage) {
   return 'hu-HU';
 }
 
-export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initialPosts?: BlogPost[] }) {
+export default function BlogClient({ posts, languages }: {
+  posts: BlogCard[];
+  languages: Array<{ id: BlogLanguage; count: number }>;
+}) {
   const t = useTranslations('blog');
-  const locale = useLocale();
-  const localeCopy = copyByLocale[locale as keyof typeof copyByLocale] ?? copyByLocale.hu;
-  const initialLanguage = normalizeBlogLanguage(locale);
-  const [selectedLanguage, setSelectedLanguage] = useState<BlogLanguage>(initialLanguage);
+  const locale = normalizeBlogLanguage(useLocale());
+  const localeCopy = copyByLocale[locale];
   const [selectedCategory, setSelectedCategory] = useState<SelectedCategory>('all');
-  const [clientPosts, setClientPosts] = useState<BlogPost[]>(initialPosts);
-  const [loading, setLoading] = useState(initialPosts.length === 0);
-
-  useEffect(() => {
-    if (initialPosts.length > 0) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const fetchPosts = async () => {
-      try {
-        const id = 'h68mmabs';
-        const dataSet = 'production';
-        const query = encodeURIComponent(`*[_type == "post"] | order(publishedAt desc) { _id, title, "slug": slug.current, publishedAt, excerpt, "imageUrl": ${blogCoverProjection}, "language": coalesce(language, "hu"), "category": coalesce(category, "professional") }`);
-        const url = `https://${id}.api.sanity.io/v2024-03-08/data/query/${dataSet}?query=${query}`;
-        const response = await fetch(url, { cache: 'no-store' });
-        const data = await response.json();
-
-        if (!cancelled && data.result) {
-          setClientPosts(
-            data.result
-              .filter((post: BlogPost) => post.slug && !isMergedBlogSource(post.slug))
-              .map((post: BlogPost) => ({ ...post, slug: canonicalBlogSlug(post.slug) })),
-          );
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    fetchPosts();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [initialPosts.length]);
-
-  const posts = useMemo<NormalizedPost[]>(
-    () =>
-      clientPosts.map((post) => ({
-        ...post,
-        language: normalizeBlogLanguage(post.language),
-        category: normalizeBlogCategory(post.category),
-      })),
-    [clientPosts]
-  );
-
-  const languageCounts = useMemo(
-    () =>
-      BLOG_LANGUAGES.map((language) => ({
-        ...language,
-        count: posts.filter((post) => post.language === language.id).length,
-      })),
-    [posts]
-  );
-
-  const categoryCounts = useMemo(
-    () =>
-      [
-        {
-          id: 'all' as const,
-          ...localeCopy.allCategory,
-          count: posts.filter((post) => post.language === selectedLanguage).length,
-        },
-        ...BLOG_CATEGORIES.map((category) => ({
-          ...category,
-          count: posts.filter((post) => post.language === selectedLanguage && post.category === category.id).length,
-        })),
-      ],
-    [localeCopy.allCategory, posts, selectedLanguage]
-  );
-
-  const filteredPosts = useMemo(
-    () => posts
-      .filter((post) => post.language === selectedLanguage && (selectedCategory === 'all' || post.category === selectedCategory))
-      .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')),
-    [posts, selectedCategory, selectedLanguage]
+  const [query, setQuery] = useState('');
+  const categoryCounts = [
+    { id: 'all' as const, ...localeCopy.allCategory, count: posts.length },
+    ...BLOG_CATEGORIES.map(category => ({
+      ...category,
+      count: posts.filter(post => normalizeBlogCategory(post.category) === category.id).length,
+    })),
+  ];
+  const filteredPosts = posts.filter(post =>
+    (selectedCategory === 'all' || normalizeBlogCategory(post.category) === selectedCategory)
+    && matchesBlogSearch(post, query),
   );
 
   return (
@@ -278,7 +194,7 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
         <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-sky-100/80 text-sky-700 rounded-full font-bold uppercase text-sm mb-6 border border-sky-200 shadow-sm">
           <BookOpen className="w-4 h-4" /> {t('badge')}
         </div>
-        <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight">
+        <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight [overflow-wrap:anywhere]">
           {t('mainTitle')} <span className="text-sky-600">{t('mainTitleHighlight')}</span>
         </h1>
 
@@ -295,7 +211,7 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
               <h2 className="text-2xl font-black">{internationalCtaByLocale[locale as keyof typeof internationalCtaByLocale].title}</h2>
               <p className="mt-2 max-w-3xl leading-7 text-slate-300">{internationalCtaByLocale[locale as keyof typeof internationalCtaByLocale].text}</p>
             </div>
-            <Link href={`/${locale}/${INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS]}`} className="shrink-0 rounded-full bg-sky-500 px-6 py-3 text-center font-black transition hover:bg-sky-400">
+            <Link href={`/${locale}/${INTERNATIONAL_PATIENT_PATHS[locale as keyof typeof INTERNATIONAL_PATIENT_PATHS]}`} className="max-w-full self-start rounded-full bg-sky-500 [overflow-wrap:anywhere] md:self-center px-6 py-3 text-center font-black transition hover:bg-sky-400">
               {internationalCtaByLocale[locale as keyof typeof internationalCtaByLocale].label}
             </Link>
           </div>
@@ -311,24 +227,25 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
                 {localeCopy.languageTitle}
               </div>
               <div className="flex flex-wrap gap-2">
-                {languageCounts.map((language) => {
-                  const isFutureLanguage = language.id === 'de' && language.count === 0;
+                {languages.map((language) => {
                   return (
-                    <button
+                    <Link
                       key={language.id}
-                      type="button"
-                      onClick={() => setSelectedLanguage(language.id)}
+                      prefetch={false}
+                      href={language.id === 'hu' ? '/blog' : '/' + language.id + '/blog'}
+                      hrefLang={language.id}
+                      aria-current={locale === language.id ? 'page' : undefined}
                       className={`rounded-full px-4 py-2 text-sm font-black transition-all border ${
-                        selectedLanguage === language.id
+                        locale === language.id
                           ? 'bg-sky-600 text-white border-sky-600 shadow-lg shadow-sky-600/20'
                           : 'bg-sky-50 text-sky-800 border-sky-100 hover:bg-sky-100'
                       }`}
                     >
                       {localeCopy.languages[language.id]}
-                      <span className={`ml-2 text-xs ${selectedLanguage === language.id ? 'text-sky-100' : 'text-sky-500'}`}>
-                        {isFutureLanguage ? localeCopy.future : language.count}
+                      <span className={`ml-2 text-xs ${locale === language.id ? 'text-sky-100' : 'text-sky-500'}`}>
+                        {language.count}
                       </span>
-                    </button>
+                    </Link>
                   );
                 })}
               </div>
@@ -339,13 +256,14 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
                 <Layers3 className="w-4 h-4 text-sky-600" />
                 {localeCopy.categoryTitle}
               </div>
-              <div className="grid md:grid-cols-2 gap-3">
+              <div className="grid md:grid-cols-3 gap-3 [overflow-wrap:anywhere]">
                 {categoryCounts.map((category) => {
                   const categoryText = category.id === 'all' ? category : localeCopy.categories[category.id];
                   return (
                     <button
                       key={category.id}
                       type="button"
+                      aria-pressed={selectedCategory === category.id}
                       onClick={() => setSelectedCategory(category.id)}
                       className={`text-left rounded-3xl p-4 border transition-all ${
                         selectedCategory === category.id
@@ -371,15 +289,23 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
         </div>
       </section>
 
-      <section className="py-12 container mx-auto px-4 max-w-6xl flex-1">
-        {loading ? (
-          <div className="text-center py-20 flex flex-col items-center gap-4">
-            <div className="w-10 h-10 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin"></div>
-          </div>
-        ) : filteredPosts.length > 0 ? (
+      <section className="pt-6 pb-12 container mx-auto px-4 max-w-6xl flex-1">
+        <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <label className="relative min-w-0 flex-[1_1_28rem]">
+            <Search aria-hidden="true" className="absolute left-4 top-4 h-5 w-5 text-sky-800" />
+            <span className="sr-only">{localeCopy.search}</span>
+            <input
+              type="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)}
+              placeholder={localeCopy.example}
+              className="w-full rounded-2xl border border-sky-200 bg-white py-3.5 pl-12 pr-4 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-sky-700"
+            />
+          </label>
+          <span role="status" className="text-sm font-bold text-slate-700">{localeCopy.results} · {filteredPosts.length}</span>
+        </div>
+        {filteredPosts.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredPosts.map((post) => (
-              <Link prefetch={false} href={getPostPath(post.language, post.slug)} key={post._id} className="group flex flex-col bg-white rounded-[2rem] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-100">
+              <Link prefetch={false} href={getPostPath(post.language, post.slug)} key={post._id} className="group min-w-0 flex flex-col bg-white rounded-[2rem] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-100">
                 <div className="relative h-56 w-full overflow-hidden bg-gray-100">
                   {post.imageUrl && (
                     <Image
@@ -394,12 +320,12 @@ export default function BlogClient({ initialPosts = EMPTY_BLOG_POSTS }: { initia
                     />
                   )}
                 </div>
-                <div className="p-8 flex flex-col flex-1">
+                <div className="p-5 sm:p-7 flex flex-col flex-1">
                   <div className="flex items-center gap-2 text-sky-600 text-sm font-bold mb-4 bg-sky-50 self-start px-3 py-1 rounded-full">
                     <Clock className="w-4 h-4" />
-                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString(getDateLocale(post.language)) : t('freshPost')}
+                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString(getDateLocale(post.language), { timeZone: 'Europe/Budapest' }) : t('freshPost')}
                   </div>
-                  <h2 className="text-2xl font-extrabold text-gray-900 mb-4 line-clamp-2 leading-tight group-hover:text-sky-600 transition-colors">
+                  <h2 className="text-xl font-extrabold text-gray-900 mb-4 leading-tight [overflow-wrap:anywhere] group-hover:text-sky-600 transition-colors">
                     {post.title}
                   </h2>
                   <p className="text-gray-500 line-clamp-3 mb-6 font-medium flex-1">{post.excerpt}</p>

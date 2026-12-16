@@ -1,5 +1,8 @@
 import { socialImage } from '@/lib/socialImage';
 import { blogCoverProjection } from '@/lib/blogConfig';
+import { getBlogCards } from '@/lib/blogCatalog';
+import { correctBlogClinics } from '@/lib/blogClinicCorrections';
+import { blogTreatmentOptions, relatedBlogCards } from '@/lib/blogRelated';
 import { siteBlogPosts } from '@/lib/siteBlogPosts';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -9,10 +12,11 @@ import { laserGuideSlugs } from '@/lib/laserGuides';
 import { laserNavigation } from '@/lib/laserNavigation';
 import { laserBookingPath } from '@/lib/laserPrices';
 import { upperDenturePriceGuideSlug } from '@/lib/patientGuideLinks';
+import { crownGuideContent, crownGuideFees, crownQuoteGuideSlug, priceGuideMetadata } from '@/lib/blogPriceGuides';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createClient } from 'next-sanity';
 import { dataset, projectId } from '@/sanity/env';
-import BlogPostClient from './BlogPostClient';
+import BlogPostClient, { type BlogPost } from './BlogPostClient';
 import { buildBlogPostingJsonLd } from '@/lib/faqSchema';
 import {
   blogLanguageAlternates,
@@ -38,32 +42,6 @@ type BlogPostPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-type BlogPost = {
-  slug?: string;
-  title: string;
-  seoTitle?: string;
-  seoDescription?: string;
-  publishedAt?: string;
-  _updatedAt?: string;
-  excerpt?: string;
-  language: string;
-  category: string;
-  imageUrl?: string;
-  mainImage?: {
-    alt?: string;
-    caption?: string;
-    sourceName?: string;
-    sourceUrl?: string;
-  };
-  content?: unknown[];
-  authorName?: string;
-  authorRole?: string;
-  authorProfileUrl?: string;
-  medicalReviewerName?: string;
-  medicalReviewerRole?: string;
-  medicalReviewedAt?: string;
-};
-
 const client = createClient({
   projectId,
   dataset,
@@ -71,32 +49,14 @@ const client = createClient({
   useCdn: false,
 });
 
-// Only build slugs returned by Sanity. This prevents bots from creating an
+// Only build published article paths. This prevents bots from creating an
 // unbounded number of ISR entries for arbitrary /blog/[slug] URLs.
 export const dynamicParams = false;
 export const revalidate = 604800;
 
 export async function generateStaticParams(): Promise<Array<{ locale: string; slug: string }>> {
-  try {
-    const posts = await client.fetch<Array<{ slug?: string; locale?: string }>>(
-      `*[_type == "post" && !(_id in path("drafts.**")) && defined(slug.current) && defined(title)]{
-        "slug": slug.current,
-        "locale": coalesce(language, "hu")
-      }`,
-      {},
-      { next: { revalidate } },
-    );
-    const supportedLocales = new Set(['hu', 'en', 'sk', 'de']);
-    const unique = new Map<string, { locale: string; slug: string }>();
-    for (const post of posts) {
-      if (!post.slug || !post.locale || !supportedLocales.has(post.locale) || mergedBlogTarget(post.slug)) continue;
-      const slug = canonicalBlogSlug(post.slug);
-      unique.set(`${post.locale}/${slug}`, { locale: post.locale, slug });
-    }
-    return [...unique.values(), ...siteBlogPosts.map(post => ({ locale: post.language, slug: post.slug }))];
-  } catch (error) {
-    throw new Error('A publikált cikkek útvonalai nem tölthetők be.', { cause: error });
-  }
+  const cards = await getBlogCards();
+  return cards.map(({ slug, language }) => ({ slug, locale: language }));
 }
 
 const postFields = `
@@ -141,7 +101,7 @@ async function getConsolidatedPost(locale: string, slug: string): Promise<BlogPo
   const sourceSlug = mergedBlogSource(slug);
   if (!sourceSlug) {
     const post = await getPost(locale, slug);
-    return post ? { ...post, slug } : null;
+    return post ? correctBlogClinics(slug, { ...post, slug }) : null;
   }
 
   const [post, sourcePost] = await Promise.all([
@@ -176,8 +136,11 @@ export async function generateMetadata(props: BlogPostPageProps): Promise<Metada
   }
 
   const canonical = localizedUrl(locale, `blog/${canonicalSlug}`);
-  const title = post.seoTitle || `${post.title} | Crown Dental`;
+  const priceGuide = priceGuideMetadata(locale, canonicalSlug,
+    locale === 'en' && canonicalSlug === crownQuoteGuideSlug ? await getCrownFees() : undefined);
+  const title = priceGuide?.title || post.seoTitle || `${post.title} | Crown Dental`;
   const description =
+    priceGuide?.description ||
     post.seoDescription ||
     post.excerpt ||
     (locale === 'sk'
@@ -217,6 +180,37 @@ export async function generateMetadata(props: BlogPostPageProps): Promise<Metada
   };
 }
 
+const getCrownFees = cache(async () => {
+  const t = await getTranslations({ locale: 'en', namespace: 'treatments' });
+  return crownGuideFees(t.raw('priceCategories'));
+});
+
+async function CrownPriceSummary() {
+  const fees = await getCrownFees();
+  if (!fees) return null;
+  return (
+    <section aria-labelledby="crown-fees" className="mb-8 rounded-2xl border border-[#d4ddd6] bg-[#f2f5ef] p-5 text-[#18372e] sm:p-6" data-cta-location="landing_offer">
+      <h2 id="crown-fees" className="text-xl font-semibold">Dental crown prices per tooth in Esztergom</h2>
+      <dl className="my-3 divide-y divide-[#d4ddd6]">
+        {[fees.metal, fees.zirconia].map(fee => (
+          <div key={fee.feeId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+            <dt>{fee.name}</dt>
+            <dd className="shrink-0 font-semibold">{fee.price}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mb-3 text-sm leading-relaxed">
+        Your final dental crown quote depends on the examination. Ask whether it includes a temporary crown, X-rays or any treatment needed first.
+      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <Link prefetch={false} href="/en/idopont?kezeles=koronak-hidak" className="inline-flex min-h-11 items-center rounded-xl bg-[#214438] px-4 py-2 text-sm font-semibold text-white">Request a crown consultation</Link>
+        <Link prefetch={false} href="/en/kezelesek#fogpotlas" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Full crown price list</Link>
+        <Link prefetch={false} href="/en/kapcsolat" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Ask about a quote</Link>
+      </div>
+    </section>
+  );
+}
+
 async function DenturePriceSummary() {
   const t = await getTranslations({ locale: 'hu', namespace: 'treatments' });
   const categories = t.raw('priceCategories') as Array<{ id: string; items: Array<{ feeId?: string; price: string }> }>;
@@ -241,7 +235,7 @@ async function DenturePriceSummary() {
         <Link href="/idopont?kezeles=fogsor" className="inline-flex min-h-11 items-center rounded-xl bg-[#214438] px-4 py-2 text-sm font-semibold text-white">Időpontot kérek fogsorkonzultációra</Link>
         <Link prefetch={false} href="/kezelesek/fogsor" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Fogsorkészítés menete</Link>
       </div>
-      <p className="mt-3 text-sm leading-relaxed">Puha, szilikonos alábélelésre az <Link prefetch={false} className="underline underline-offset-2" href="/kezelesek#arlista">árlista</Link> külön díjat nem közöl. Vizsgálat után tételes ajánlatot kap.</p>
+      <p className="mt-3 text-sm leading-relaxed"><strong>Mennyibe kerül a szilikonos alábélelés?</strong> Az <Link prefetch={false} className="underline underline-offset-2" href="/kezelesek#fogpotlas">árlistán</Link> erre nincs külön díj feltüntetve. A fenti összeg az általános alábélelésre vonatkozik. Vizsgálat után kérhet tételes ajánlatot.</p>
     </section>
   );
 }
@@ -281,22 +275,30 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
     notFound();
   }
 
+  const isCrownQuote = locale === 'en' && canonicalSlug === crownQuoteGuideSlug;
+  const article = isCrownQuote ? { ...post, content: crownGuideContent(post.content) } : post;
   const aphtha = canonicalSlug === laserGuideSlugs.afta[locale] ? laserNavigation(locale) : null;
   const beforeCover = aphtha ? (
     <aside className="mb-7 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--crown-line)] py-4">
       <strong className="text-[var(--crown-evergreen)]">{aphtha.afta}</strong>
       <Link prefetch={false} href={localePrefix(locale) + laserBookingPath('afta')} className="crown-button">{aphtha.action}</Link>
     </aside>
-  ) : locale === 'hu' && canonicalSlug === upperDenturePriceGuideSlug ? <DenturePriceSummary /> : undefined;
+  ) : isCrownQuote ? <CrownPriceSummary />
+    : locale === 'hu' && canonicalSlug === upperDenturePriceGuideSlug ? <DenturePriceSummary /> : undefined;
 
+  const related = relatedBlogCards(await getBlogCards(), locale, canonicalSlug, post.content);
   const blogJsonLd = buildBlogPostingJsonLd({ ...post, slug: canonicalSlug, language: locale });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(locale, `blog/${canonicalSlug}`, post.title);
+  // Sanity has both the clinic and its editorial team as organisational bylines.
+  const articleSchema = post.authorName === 'Crown Dental szerkesztőség'
+    ? { ...blogJsonLd, author: { '@type': 'Organization', name: post.authorName, url: SITE_URL } }
+    : blogJsonLd;
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(blogJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
-      <BlogPostClient post={post} beforeCover={beforeCover} />
+      <BlogPostClient post={article} beforeCover={beforeCover} related={related} treatmentOptions={blogTreatmentOptions(canonicalSlug)} />
     </>
   );
 }

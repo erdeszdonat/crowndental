@@ -239,12 +239,6 @@ export function buildTreatmentMetadata(locale: string, slug: TreatmentSlug): Met
     sk: `${treatment.heroTitle} v Ostrihome | Crown Dental`,
     de: `${treatment.heroTitle} in Esztergom | Crown Dental`,
   };
-  const localLead: Record<SupportedLocale, string> = {
-    hu: `${treatment.heroTitle} Esztergomban, a Crown Dental saját fogtechnikai laborral működő rendelőjében.`,
-    en: `${treatment.heroTitle} at Crown Dental Esztergom, supported by our in-house dental laboratory.`,
-    sk: `${treatment.heroTitle} v Crown Dental Ostrihom, s podporou vlastného zubnotechnického laboratória.`,
-    de: `${treatment.heroTitle} bei Crown Dental Esztergom, unterstützt durch unser eigenes Dentallabor.`,
-  };
   const keywordBase: Record<SupportedLocale, string[]> = {
     hu: [`${treatment.heroTitle} Esztergom`, 'fogorvos Esztergom', 'fogászat Esztergom'],
     en: [`${treatment.heroTitle} Esztergom`, 'dentist Esztergom', 'dental clinic Hungary'],
@@ -256,7 +250,7 @@ export function buildTreatmentMetadata(locale: string, slug: TreatmentSlug): Met
     locale: normalizedLocale,
     path: `kezelesek/${slug}`,
     title: localTitle[normalizedLocale],
-    description: treatment.metaDescription ?? `${localLead[normalizedLocale]} ${treatment.heroDesc}`,
+    description: treatment.metaDescription ?? treatment.heroDesc,
     keywords: keywordBase[normalizedLocale],
   });
 }
@@ -269,15 +263,15 @@ export function buildTreatmentJsonLd(locale: string, slug: TreatmentSlug) {
   const serviceAtBothClinics = slug === 'fogszabalyozas' || slug === 'fogtomes';
   return {
     '@context': 'https://schema.org',
-    '@type': serviceAtBothClinics ? 'Service' : 'MedicalProcedure',
+    '@type': 'Service',
     '@id': `${url}#procedure`,
     name: treatment.heroTitle,
     description: treatment.heroDesc,
     url,
-    inLanguage: normalizedLocale,
+    areaServed: { '@type': 'City', name: 'Esztergom' },
     provider: serviceAtBothClinics
       ? [{ '@id': `${SITE_URL}/esztergom#dentist` }, { '@id': `${SITE_URL}/primas-sziget#dentist` }]
-      : { '@id': `${SITE_URL}/esztergom#dentist` },
+      : { '@id': `${SITE_URL}/#organization` },
     mainEntityOfPage: { '@id': url },
   };
 }

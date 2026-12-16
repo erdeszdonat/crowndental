@@ -19,12 +19,50 @@ const laserBooking = load('lib/laserBooking.ts', { './laserPrices': laserPrices 
 const laserGuides = load('lib/laserGuides.ts');
 const diagnostics = load('lib/diagnosticBooking.ts');
 const imagingGuides = load('lib/imagingGuides.ts');
+const guides = load('lib/patientGuideLinks.ts', { './hygiene': load('lib/hygiene.ts'), './imagingGuides': imagingGuides });
 const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } =
-  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides, './laserGuides': laserGuides });
+  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides, './laserGuides': laserGuides, './patientGuideLinks': guides });
+
+test('one contact check returns every invalid field in focus order with localized corrections', () => {
+  const { bookingContactErrors, bookingContactFields, invalidBookingContacts } =
+    load('lib/bookingContact.ts', { './contactValidation': load('lib/contactValidation.ts') });
+  const fixture = { name: 'Example', phone: '+421 900 000 000', email: 'user@example.invalid' };
+  assert.deepEqual([...invalidBookingContacts(fixture, false)], []);
+  const allInvalid = invalidBookingContacts({ name: '  ', phone: '123', email: 'user@domain' }, false);
+  assert.deepEqual([...allInvalid], ['name', 'phone', 'email']);
+  assert.deepEqual([...allInvalid], [...bookingContactFields].map(field => field.name));
+  assert.deepEqual([...invalidBookingContacts(fixture, true)], ['email']);
+  assert.deepEqual([...invalidBookingContacts({ ...fixture, phone: 'not a number' }, false)], ['phone']);
+  for (const locale of ['hu', 'sk', 'en', 'de']) {
+    for (const field of allInvalid) assert.ok(bookingContactErrors[locale][field]);
+  }
+});
+
+test('mobile and article links offer the same visit as the published guide, even for comparisons', () => {
+  const { patientGuidePosts } = load('lib/patientGuidePosts.ts', {
+    './patientGuideLinks': guides, './patientGuideBlocks': load('lib/patientGuideBlocks.ts'),
+  });
+  for (const [key, expected] of Object.entries({
+    chippedTooth: 'allapotfelmeres', orthodontics: 'fogszabalyozas', itop: 'itop',
+    sensitiveCleaning: 'fogko', filling: 'fogtomes', dentures: 'fogsor',
+  })) {
+    const { slug, title, content } = patientGuidePosts.find(post => post.slug === guides.patientGuideLinks[key].slug);
+    const target = '/idopont?kezeles=' + expected;
+    assert.ok(content.some(block => block.markDefs.some(link => link.href === target)), slug);
+    assert.equal(bookingHref('', '/blog/' + slug), target, slug);
+    assert.equal(articleBookingTreatment(slug, title), expected, slug);
+  }
+  for (const key of ['hygiene', 'voucher']) {
+    const { slug, label } = guides.patientGuideLinks[key];
+    assert.equal(articleBookingTreatment(slug, label), undefined);
+  }
+  assert.equal(articleBookingTreatment('kolko-stoja-umele-zuby-v-madarsku-2026', 'Koľko stoja umelé zuby v Maďarsku?'), 'fogsor');
+});
 
 test('links on published imaging articles book the same scan as their editorial CTA', () => {
   for (const { slug, bookingTreatment } of imagingGuides.imagingPatientGuides) {
     assert.equal(bookingHref('', '/blog/' + slug + '/'), '/idopont?kezeles=' + bookingTreatment);
+    assert.equal(articleBookingTreatment(slug), bookingTreatment);
     assert.equal(imagingGuides.imagingBookingForPath('/en/blog/' + slug), undefined);
   }
 });

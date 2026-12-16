@@ -1,6 +1,7 @@
 import { diagnosticTreatmentIds, isDiagnosticTreatmentId } from './diagnosticBooking';
-import { imagingBookingForPath } from './imagingGuides';
+import { imagingBookingForPath, imagingPatientGuides } from './imagingGuides';
 import { laserGuideForSlug } from './laserGuides';
+import { patientGuideLinks } from './patientGuideLinks';
 
 // These IDs are shared by all four locales. The appointment keeps the translated label.
 export const bookingTreatmentIds = [
@@ -23,7 +24,7 @@ const articleTopics: [BookingTreatmentId, RegExp][] = [
   ['implantatum', /implant|all on (four|4|6)/],
   ['fogfeherites', /feherit|whiten|bleach|bielen|zahnaufhell/],
   ['gyokerkezeles', /gyokerkezel|root canal|wurzelkanal|endodon|korenov.{0,5} (liec|oset)/],
-  ['fogsor', /fogsor|denture|prothes|protez/],
+  ['fogsor', /fogsor|denture|prothes|protez|\bumele zuby\b/],
   ['koronak-hidak', /korona|korunk|\bcrowns?\b|krone|bridge|\bhid(?:ak)?\b|mostik|brucke|cirkon|zircon|zirkon/],
   ['fogko', /fogko(?!ron)|tartar|scaling|zahnstein|zubn.{0,3} kamen/],
   ['szajsebeszet', /foghuz|szajsebesz|tooth extraction|oral surgery|oralchirurg|zahnextraktion|extrakci/],
@@ -38,9 +39,23 @@ const articleTopics: [BookingTreatmentId, RegExp][] = [
   ['allapotfelmeres', /allapotfelmer|dental checkup|dental check up|vorsorgeuntersuch|preventivna prehliadka/],
 ];
 
+// Follow the appointment offered in the guide, even when its headline mentions several treatments.
+const guideTreatments = new Map<string, BookingTreatmentId>([
+  [patientGuideLinks.chippedTooth.slug, 'allapotfelmeres'],
+  [patientGuideLinks.orthodontics.slug, 'fogszabalyozas'],
+  [patientGuideLinks.itop.slug, 'itop'],
+  [patientGuideLinks.filling.slug, 'fogtomes'],
+  [patientGuideLinks.dentures.slug, 'fogsor'],
+  [patientGuideLinks.sensitiveCleaning.slug, 'fogko'],
+]);
+
+function guideTreatment(slug: string) {
+  return laserGuideForSlug(slug)?.bookingTreatment ?? guideTreatments.get(slug);
+}
+
 export function articleBookingTreatment(slug: string, title = ''): BookingTreatmentId | undefined {
-  const laser = laserGuideForSlug(slug);
-  if (laser) return laser.bookingTreatment;
+  const guide = guideTreatment(slug) ?? imagingPatientGuides.find(item => item.slug === slug)?.bookingTreatment;
+  if (guide) return guide;
   const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[-_]/g, ' ').replace(/crown dental\w*/g, '');
   // Prefer the editorial title: older Sanity slugs can be truncated or describe an earlier title.
@@ -71,8 +86,8 @@ export function bookingHref(prefix: string, pathname: string) {
   if (imaging) return base + '?kezeles=' + imaging;
   const article = /^\/blog\/([^/]+)$/.exec(path);
   if (article) {
-    const laser = laserGuideForSlug(article[1]);
-    return laser ? base + '?kezeles=' + laser.bookingTreatment : base + '?cikk=' + encodeURIComponent(article[1]);
+    const treatment = guideTreatment(article[1]);
+    return treatment ? base + '?kezeles=' + treatment : base + '?cikk=' + encodeURIComponent(article[1]);
   }
   const slug = path === '/hollywood-mosoly' ? 'hollywood-mosoly' : /^\/kezelesek\/([^/]+)$/.exec(path)?.[1];
   const treatment = bookingTreatmentId(slug ?? null);

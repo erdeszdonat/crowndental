@@ -302,7 +302,7 @@
         "choice": "Ich möchte die Premium-Biofilmtherapie mit Plaqueanfärbung"
       }
     },
-    "title": "Termin anfragen",
+    "title": "Zahnarzttermin anfragen",
     "subtitle": "Geben Sie Ihre Daten ein und einer unserer Kollegen wird sich in Kürze mit Ihnen in Verbindung setzen.",
     "contactHeading": "Ihre Daten",
     "treatmentHeading": "Behandlung auswählen",
@@ -516,15 +516,15 @@
     "bookConsultation": "Beratung buchen",
     "from": "Ab:",
     "allTreatments": "Alle Behandlungen",
-    "heroBadge": "Eigenes Labor = niedrigere Preise",
-    "heroTitle1": "Zahnmedizinische",
-    "heroTitle2": "Behandlungen",
-    "heroSubtitleStart": "Wählen Sie eine Behandlung aus den folgenden Karten oder scrollen Sie nach unten, um die vollständige Preisliste anzuzeigen. Dank unseres hauseigenen Dentallabors bieten wir Preise an",
-    "heroSavings": "transparente, direkt abgestimmte",
-    "heroSubtitleEnd": "Preise.",
+    "heroBadge": "Crown Dental · Esztergom",
+    "heroTitle1": "Zahnbehandlungen",
+    "heroTitle2": "und Preise",
+    "heroSubtitleStart": "Wählen Sie eine Behandlung oder springen Sie direkt zur Preisliste.",
+    "heroSavings": "Die genauen Kosten",
+    "heroSubtitleEnd": "besprechen wir nach der Untersuchung anhand Ihres Behandlungsplans.",
     "cardDetails": "Details",
-    "priceListTitle": "Unsere vollständige Preisliste",
-    "priceListSubtitle": "Transparente Preisgestaltung, ohne versteckte Kosten.",
+    "priceListTitle": "Preisliste für Zahnbehandlungen",
+    "priceListSubtitle": "Bei den einzelnen Leistungen sehen Sie, ob der Preis pro Zahn, Kiefer oder Sitzung gilt.",
     "disclaimerTitle": "Wichtiger Hinweis",
     "disclaimerText": "Die Preise sind Richtwerte. Da jedes Gebiss einzigartig ist, wird der endgültige Preis nach einer persönlichen Untersuchung und einem detaillierten Behandlungsplan festgelegt.",
     "ctaTitle": "Haben Sie Fragen zu unseren Preisen?",
@@ -614,7 +614,7 @@
     ],
     "priceCategories": [
       {
-        "id": "Diagnose",
+        "id": "diagnosztika",
         "title": "Diagnostik und Basisbehandlungen",
         "items": [
           {
@@ -656,7 +656,7 @@
         ]
       },
       {
-        "id": "Gyokerkezeles",
+        "id": "gyokerkezeles",
         "title": "Wurzelkanalbehandlung",
         "items": [
           {
@@ -709,7 +709,7 @@
         ]
       },
       {
-        "id": "Nebelpotlas",
+        "id": "fogpotlas",
         "title": "Prothetik und Kronen",
         "items": [
           {
@@ -725,13 +725,15 @@
           {
             "name": "Metallkeramikkrone",
             "price": "55.000 HUF",
-            "slug": "koronak-hidak"
+            "slug": "koronak-hidak",
+"feeId": "metal-ceramic-crown"
           },
           {
             "name": "Zirkonkrone (metallfrei)",
             "price": "65.000 HUF",
             "highlight": true,
-            "slug": "koronak-hidak"
+            "slug": "koronak-hidak",
+"feeId": "zirconia-crown"
           },
           {
             "name": "Individuelle Farbanpassung (pro Zahn)",
@@ -741,7 +743,8 @@
           {
             "name": "Herausnehmbarer Zahnersatz für einen Kiefer (Komposit)",
             "price": "110.000 HUF",
-            "slug": "fogsor"
+            "slug": "fogsor",
+"feeId": "composite-denture"
           },
           {
             "name": "Metallrahmenprothese für einen Kiefer",
@@ -756,7 +759,8 @@
           {
             "name": "Unterfütterung von Prothesen",
             "price": "25.000 HUF",
-            "slug": "fogsor"
+            "slug": "fogsor",
+"feeId": "denture-reline"
           }
         ]
       },
@@ -830,12 +834,14 @@
           {
             "name": "Nachstellung der festen Zahnspange",
             "price": "10.000 – 15.000 HUF",
-            "slug": "fogszabalyozas"
+            "slug": "fogszabalyozas",
+"bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles"
           },
           {
             "name": "Aktivierung der abnehmbaren Zahnspange",
             "price": "5.000 – 8.000 HUF",
-            "slug": "fogszabalyozas"
+            "slug": "fogszabalyozas",
+"bookingPath": "/idopont?kezeles=fogszabalyozo-kezeles"
           }
         ]
       }
@@ -1006,7 +1012,7 @@
     "implantatum": {
       "heroBadge": "Premium-Service",
       "heroTitle": "Zahnimplantate",
-      "heroDesc": "Eine dauerhafte Möglichkeit bei fehlenden Zähnen mit Alpha-Bio- und DIO-Systemen auf Grundlage eines individuellen Behandlungsplans.",
+      "heroDesc": "Vergleichen Sie die Kosten für Alpha Bio und DIO in Esztergom. Der Preis für den Implantataufbau ist separat aufgeführt. Jetzt Beratung anfragen.",
       "heroPriceLabel": "Preise ab",
       "heroPriceValue": "180.000 HUF",
       "quoteAnalyzerBadge": "KI-Preisrechner",
@@ -1285,8 +1291,8 @@
     },
     "gyokerkezeles": {
       "heroBadge": "Zahnerhaltende Verfahren",
-      "heroTitle": "Schmerzfreie Wurzelkanalbehandlung",
-      "heroDesc": "Retten Sie Ihre eigenen Zähne mit sanften, modernen Techniken – vermeiden Sie eine Extraktion. Schnelle und sichere Lösung für Zahninfektionen.",
+      "heroTitle": "Wurzelkanalbehandlung",
+      "heroDesc": "Was kostet eine Wurzelbehandlung in Esztergom? Unser Preisverzeichnis zeigt die Kosten pro Sitzung und für die Wurzelfüllung getrennt.",
       "heroPriceLabel": "Wurzelfüllung",
       "heroPriceValue": "ab 25.000 HUF",
       "problemTitle": "Das Problem: Starke Zahnschmerzen, Infektion",
@@ -1381,8 +1387,8 @@
     },
     "fogfeherites": {
       "heroBadge": "Schneeweiße, gesunde Zähne",
-      "heroTitle": "Professionelle Zahnaufhellung",
-      "heroDesc": "Erzielen Sie mit unseren sicheren, klinischen Bleaching-Verfahren bis zu 8 Nuancen hellere Zähne. Wir stellen die natürliche Ausstrahlung Ihres Lächelns wieder her!",
+      "heroTitle": "Zahnaufhellung",
+      "heroDesc": "Bleaching mit Schiene zu Hause oder mit Lampe in unserer Praxis in Esztergom? Vergleichen Sie Ablauf und Kosten pro Kiefer.",
       "heroPriceLabel": "Heimsystem",
       "heroPriceValue": "ab 30.000 HUF",
       "problemTitle": "Das Problem: Verfärbte Zähne",
@@ -1403,9 +1409,9 @@
           "price": "30.000 HUF / Bogen"
         },
         {
-          "title": "Professionelle Skala und Politur",
-          "desc": "Der wesentliche erste Schritt vor jeder Zahnaufhellung. Ultraschall-Entzunderung und Polieren.",
-          "price": "15.000 HUF / Backe"
+          "title": "Professionelle Zahnreinigung",
+          "desc": "Zahnsteinentfernung mit Ultraschall und anschließende Politur.",
+          "price": "15.000 HUF / Kiefer"
         }
       ],
       "benefitsBadge": "Warum wir?",
@@ -1491,10 +1497,10 @@
     },
     "esztetikai-fogaszat": {
       "heroBadge": "Strahlendes Lächeln",
-      "heroTitle": "Ästhetische Zahnheilkunde bei Crown Dental",
-      "heroDesc": "Bleaching, Veneers, Zahnsteinentfernung und Politur – wir kreieren Ihr Traumlächeln mit moderner Technologie. Weil Sie das Beste verdienen.",
-      "heroPriceLabel": "Aufhellung",
-      "heroPriceValue": "ab 35.000 HUF",
+      "heroTitle": "Ästhetische Zahnmedizin",
+      "heroDesc": "Zahnaufhellung, zahnfarbene Füllungen und Keramikveneers in Esztergom. Erfahren Sie mehr über die Möglichkeiten und vergleichen Sie die Preise.",
+      "heroPriceLabel": "Bleaching zu Hause",
+      "heroPriceValue": "30.000 HUF / Kiefer",
       "problemTitle": "Das Problem: Ästhetische Mängel",
       "problemDesc": "Verfärbte, gelbe Zähne, sichtbarer Zahnstein, kleine Risse oder ein unregelmäßiges Gebiss – all das beeinträchtigt das Selbstvertrauen. Viele Menschen verbergen ihr Lächeln.",
       "solutionTitle": "Die Lösung: Ästhetische Zahnheilkunde",
@@ -1502,11 +1508,11 @@
       "servicesBadge": "Unsere Leistungen",
       "servicesTitle": "Ästhetische Lösungen",
       "services": [
-        {"title": "Professionelle Zahnaufhellung", "desc": "Bis zu 8 Nuancen hellere Zähne nach einer einzigen Behandlung.", "price": "ab 35.000 HUF"},
-        {"title": "Porzellanfurniere", "desc": "Ultradünne Porzellanveneers – perfekte Form und Farbe.", "price": "75.000 HUF / Zahn (statt 120.000 HUF)"},
-        {"title": "Zahnsteinentfernung mit Ultraschall", "desc": "Ultraschall-Entkalkung und Politur für gesundes Zahnfleisch.", "price": "15.000 HUF (pro Kiefer)"},
-        {"title": "Zahnfarbene Füllungen", "desc": "Zur Zahnfarbe passende Kompositfüllungen – nahezu unsichtbar.", "price": "ab 25.000 HUF"},
-        {"title": "Lächeln-Makeover", "desc": "Umfassende Transformation des Lächelns: Bleaching, Veneers, Zahnumformung.", "price": "Individuelles Angebot"},
+        {"title": "Professionelle Zahnaufhellung", "desc": "Bleaching zu Hause mit individueller Schiene oder in der Praxis mit Lampe. Der Preis gilt pro Kiefer.", "price": "ab 30.000 HUF / Kiefer", "href": "/de/kezelesek/fogfeherites"},
+        {"title": "Keramikveneers", "desc": "Ultradünne Porzellanveneers – perfekte Form und Farbe.", "price": "75.000 HUF / Zahn (statt 120.000 HUF)", "href": "/de/kezelesek/indirekt-hej"},
+        {"title": "Zahnsteinentfernung mit Ultraschall", "desc": "Ultraschall-Entkalkung und Politur für gesundes Zahnfleisch.", "price": "15.000 HUF (pro Kiefer)", "href": "/de/kezelesek/air-polishing#fogko"},
+        {"title": "Zahnfarbene Füllungen", "desc": "Zur Zahnfarbe passende Kompositfüllungen – nahezu unsichtbar.", "price": "30.000 – 35.000 HUF", "href": "/de/kezelesek/fogtomes"},
+        {"title": "Lächeln-Makeover", "desc": "Umfassende Transformation des Lächelns: Bleaching, Veneers, Zahnumformung.", "price": "Individuelles Angebot", "href": "/de/hollywood-mosoly"},
         {"title": "Zahnfleischkonturierung", "desc": "Ästhetische Korrektur des Zahnfleischrandes für ein harmonisches Lächeln.", "price": "ab 45.000 HUF"}
       ],
       "benefitsTitle": "Schönheit liegt im Detail",
@@ -1591,8 +1597,8 @@
     },
     "foghuzas": {
       "heroBadge": "Sanfte Pflege",
-      "heroTitle": "Schmerzfreie Zahnextraktion",
-      "heroDesc": "Schnelle und sichere Zahnentfernung mit modernsten Anästhesietechniken in stressfreier Umgebung.",
+      "heroTitle": "Zahnentfernung",
+      "heroDesc": "Einfache und operative Zahnentfernung in Esztergom. Informieren Sie sich über die Untersuchung, den Ablauf und die Kosten der einzelnen Eingriffe.",
       "heroPriceLabel": "Verfahren",
       "heroPriceValue": "ab 25.000 HUF",
       "problemTitle": "Das Problem: Zähne sind nicht mehr zu retten",
@@ -1781,8 +1787,8 @@
       "planTitle": "Wie passt eine Krone zu den Nachbarzähnen?",
       "planIntro": "Am digitalen Modell des Oberkiefers ist die geplante Krone eines Backenzahns hervorgehoben. Von oben sehen Sie die Rillen der Kaufläche. Von der Seite können Sie die Höhe der Krone mit der ihrer Nachbarzähne vergleichen.",
       "heroBadge": "Der Motor hinter dem Lächeln",
-      "heroTitle": "Unser eigenes Dentallabor",
-      "heroDesc": "Im selben Gebäude wie unsere Zahnärzte seit 1994. Premium-Restaurationen ohne Kompromisse – Express-Prothesenreparatur in nur 1 Tag!",
+      "heroTitle": "Dentallabor und Prothesenreparatur",
+      "heroDesc": "Kronen, Brücken, herausnehmbarer Zahnersatz und Reparaturen im eigenen Dentallabor in Esztergom. Fragen Sie nach Kosten und Reparaturdauer.",
       "heroPriceLabel": "Prothesenreparatur",
       "heroPriceValue": "In 1 Tag",
       "teamBadge": "30 Jahre Erfahrung",
@@ -1862,8 +1868,8 @@
     },
     "gockutatas": {
       "heroBadge": "Präzisionsdiagnostik",
-      "heroTitle": "Test auf zahnärztliche fokale Infektionen",
-      "heroDesc": "Decken Sie versteckte Entzündungen mit moderner 3D-CT, Panorama-Röntgen- und kephalometrischer Röntgendiagnostik auf, damit Sie wieder gesund werden.",
+      "heroTitle": "Zahnärztliche Herdsuche",
+      "heroDesc": "Zahnärztliche Herdsuche in Esztergom mit schriftlichem Befund und Behandlungsplan. Preise für Untersuchung und Röntgenaufnahmen im Überblick.",
       "heroPriceLabel": "Untersuchung & Plan",
       "heroPriceValue": "10.000 HUF",
       "problemTitle": "Das Problem: Unsichtbare Krankheiten",
@@ -1959,8 +1965,8 @@
     },
     "gyerekfogaszat": {
       "heroBadge": "Kinderzentrierte Betreuung",
-      "heroTitle": "Kinderzahnheilkunde ohne Angst",
-      "heroDesc": "Wo der Zahnarztstuhl ein magischer Thron und die Behandlung ein lächelndes Abenteuer ist. Lassen Sie uns gemeinsam das Selbstvertrauen Ihres Kindes stärken!",
+      "heroTitle": "Kinderzahnheilkunde",
+      "heroDesc": "Der erste Zahnarztbesuch in Esztergom. Erfahren Sie, wie der Termin abläuft und was Milchzahnfüllungen und Fissurenversiegelungen kosten.",
       "heroPriceLabel": "Kinderbehandlungen",
       "heroPriceValue": "ab 15.000 HUF",
       "parentsBadge": "Für Eltern",
@@ -2032,8 +2038,8 @@
     },
     "szajsebeszet": {
       "heroBadge": "Sicherheit und Fachwissen",
-      "heroTitle": "Oralchirurgie mit moderner Betäubung",
-      "heroDesc": "Weisheitszahnentfernung, komplexe Extraktionen und apikale Resektion – völlig sicher, mit modernen Anästhesietechniken.",
+      "heroTitle": "Oralchirurgie",
+      "heroDesc": "Weisheitszahnentfernung, operative Zahnentfernung und Wurzelspitzenresektion in Esztergom. Preise vergleichen und Untersuchung anfragen.",
       "heroPriceLabel": "Extraktion",
       "heroPriceValue": "ab 25.000 HUF",
       "problemTitle": "Das Problem: Infektionen, schmerzhafte Zähne",

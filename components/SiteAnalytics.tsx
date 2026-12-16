@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
+import { discoveryStage } from '@/lib/funnelStages';
 import { startFirstPartyAnalytics } from '@/lib/firstPartyAnalytics';
 import { rememberBookingSource, trackFunnelStage, trackSiteEvent, type EventOptions } from '@/lib/siteAnalytics';
 
@@ -17,6 +18,10 @@ export default function SiteAnalytics() {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.origin === window.location.origin && link.closest('main') && !link.closest('header, footer')) {
+        const stage = discoveryStage(window.location.pathname, link.pathname, link.hash);
+        if (stage) trackFunnelStage(stage);
+      }
       const voucherPlacement = link.dataset.voucherPlacement;
       if (link.origin === window.location.origin && /^\/(?:sk\/)?karacsonyi-utalvanyok\/?$/.test(link.pathname)) {
         switch (voucherPlacement) {
