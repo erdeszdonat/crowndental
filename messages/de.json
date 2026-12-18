@@ -221,7 +221,7 @@
         },
         {
           "title": "Oralchirurgie und Implantate",
-          "subtitle": "Entfernung eines Weisheitszahns ohne Operation",
+          "subtitle": "Zahnentfernung beim Oralchirurgen (pro Zahn)",
           "price": "55.000 HUF",
           "slug": "szajsebeszet"
         },
@@ -781,28 +781,34 @@
         "title": "Oralchirurgie und Implantologie",
         "items": [
           {
-            "name": "Einfache Zahnentfernung",
+            "name": "Einfache Zahnentfernung beim allgemeinen Zahnarzt (pro Zahn)",
             "price": "35.000 HUF",
             "slug": "foghuzas",
             "feeId": "simple-extraction"
           },
           {
-            "name": "Entfernung eines Weisheitszahns ohne Operation",
-            "price": "55.000 HUF",
+            "name": "Weisheitszahnentfernung ohne Operation beim allgemeinen Zahnarzt (pro Zahn)",
+            "price": "35.000 HUF",
             "slug": "foghuzas",
             "feeId": "simple-wisdom"
           },
           {
-            "name": "Komplexe operative Zahnentfernung",
-            "price": "Individuelles Angebot",
+            "name": "Zahnentfernung beim Oralchirurgen, auch bei Weisheitszähnen ohne Operation (pro Zahn)",
+            "price": "55.000 HUF",
             "slug": "szajsebeszet",
             "feeId": "surgical-extraction"
           },
           {
-            "name": "Operative Entfernung eines Weisheitszahns",
-            "price": "Individuelles Angebot",
+            "name": "Reguläre operative Weisheitszahnentfernung beim Oralchirurgen (pro Zahn)",
+            "price": "55.000 HUF",
             "slug": "szajsebeszet",
             "feeId": "surgical-wisdom"
+          },
+          {
+            "name": "Umfangreiche Weisheitszahnoperation nach vorheriger Absprache (pro Zahn)",
+            "price": "Individuelles Angebot",
+            "slug": "szajsebeszet",
+            "feeId": "major-surgical-wisdom"
           },
           {
             "name": "Apikale Resektion",
@@ -828,7 +834,7 @@
             "slug": "szajsebeszet",
             "feeId": "bone-graft"
           },
-          { "name": "Zusätzliche OP-Gebühr nur im Rahmen einer Implantation", "price": "Kostenfrei" },
+          { "name": "OP-Zuschlag für die Implantation (Zahnentfernung wird separat berechnet)", "price": "Kostenfrei" },
           {"name": "Heilungsschraube", "price": "Kostenfrei"},
           {"name": "Laboranalog", "price": "Kostenfrei"},
           {"name": "Digitaler Scan", "price": "Kostenfrei"},
@@ -1114,6 +1120,10 @@
         {
           "q": "Wie viel kostet ein Implantat?",
           "a": "Das Einsetzen eines Implantats kostet bei Alpha Bio 180.000 HUF und bei DIO 240.000 HUF pro Implantat. Für den Aufbau erhalten Sie nach der Untersuchung ein individuelles Angebot. Eine Krone kostet auf einem Implantat genauso viel wie auf einem natürlichen Zahn. Eine Metallkeramikkrone kostet 55.000 HUF, eine Zirkonoxidkrone 65.000 HUF."
+        },
+        {
+          "q": "Ist die Zahnentfernung im Implantatpreis enthalten?",
+          "a": "Entfernt der Oralchirurg beim selben Termin einen Zahn und setzt ein Implantat ein, führen wir die Zahnentfernung im Kostenvoranschlag separat mit 55.000 HUF pro entferntem Zahn auf. Wird kein Zahn gezogen, entfällt diese Gebühr."
         },
         {
           "q": "Tut die Platzierung weh?",
@@ -1629,8 +1639,8 @@
     "foghuzas": {
       "heroBadge": "Sanfte Pflege",
       "heroTitle": "Zahnentfernung",
-      "heroDesc": "Einfache und operative Zahnentfernung in Esztergom. Informieren Sie sich über die Untersuchung, den Ablauf und die Kosten der einzelnen Eingriffe.",
-      "heroPriceLabel": "Einfache Zahnentfernung",
+      "heroDesc": "Eine einfache Zahnentfernung in Esztergom kostet beim allgemeinen Zahnarzt 35.000 HUF und beim Oralchirurgen 55.000 HUF pro Zahn. Das gilt auch für Weisheitszähne ohne Operation.",
+      "heroPriceLabel": "Einfache Zahnentfernung beim Zahnarzt (pro Zahn)",
       "heroPriceValue": "35.000 HUF",
       "problemTitle": "Das Problem: Zähne sind nicht mehr zu retten",
       "problemDesc": "Stark kariöse, abgebrochene oder bewegliche Zähne können zu ständigen Entzündungen und Schmerzen führen und die umliegenden gesunden Zähne gefährden.",
@@ -1641,27 +1651,33 @@
       "services": [
         {
           "title": "Einfache Zahnentfernung",
-          "desc": "Ein gut zugänglicher Zahn lässt sich ohne Schnitt ins Zahnfleisch ziehen.",
-          "price": "35.000 HUF",
+          "desc": "Ein allgemeiner Zahnarzt kann einen gut zugänglichen Zahn ohne Operation ziehen.",
+          "price": "35.000 HUF pro Zahn",
           "feeId": "simple-extraction"
         },
         {
-          "title": "Entfernung eines Weisheitszahns ohne Operation",
-          "desc": "Einen durchgebrochenen, gut erreichbaren Weisheitszahn können wir ohne Schnitt ins Zahnfleisch entfernen.",
-          "price": "55.000 HUF",
+          "title": "Weisheitszahnentfernung ohne Operation",
+          "desc": "Entfernt der allgemeine Zahnarzt den Weisheitszahn ohne Operation, gilt der Preis für eine einfache Zahnentfernung.",
+          "price": "35.000 HUF pro Zahn",
           "feeId": "simple-wisdom"
         },
         {
-          "title": "Komplexe operative Zahnentfernung",
-          "desc": "Wenn sich ein abgebrochener Zahn oder ein Wurzelrest nicht einfach ziehen lässt, kann ein operativer Eingriff nötig sein.",
-          "price": "Individuelles Angebot",
+          "title": "Zahnentfernung beim Oralchirurgen",
+          "desc": "Dieser Preis gilt auch, wenn der Oralchirurg einen Weisheitszahn ohne Operation entfernt.",
+          "price": "55.000 HUF pro Zahn",
           "feeId": "surgical-extraction"
         },
         {
-          "title": "Operative Entfernung eines Weisheitszahns",
-          "desc": "Muss ein Weisheitszahn operativ entfernt werden, erhalten Sie nach der Untersuchung ein individuelles Angebot.",
-          "price": "Individuelles Angebot",
+          "title": "Reguläre operative Weisheitszahnentfernung",
+          "desc": "Der Preis für den regulären Eingriff beim Oralchirurgen umfasst bereits die Zahnentfernung. Für denselben Zahn fällt keine zweite Gebühr an.",
+          "price": "55.000 HUF pro Zahn",
           "feeId": "surgical-wisdom"
+        },
+        {
+          "title": "Umfangreiche Weisheitszahnoperation",
+          "desc": "Der Oralchirurg entscheidet nach der Untersuchung, ob ein umfangreicher Eingriff erforderlich ist. Den Gesamtpreis für die Entfernung des Zahns vereinbaren wir vor der Behandlung mit Ihnen.",
+          "price": "Individuelles Angebot",
+          "feeId": "major-surgical-wisdom"
         }
       ],
       "benefitsTitle": "Sichere Zahnextraktion",
@@ -1709,6 +1725,14 @@
       "ctaTitle": "Machen Sie Schluss mit Zahnschmerzen!",
       "ctaDesc": "Unsere erfahrenen Zahnärzte helfen schnell und schmerzlos. Buchen Sie noch heute einen Termin!",
       "faqs": [
+        {
+          "q": "Wovon hängt der Preis für eine Zahnentfernung ab?",
+          "a": "Eine einfache Zahnentfernung beim allgemeinen Zahnarzt kostet 35.000 HUF pro Zahn, auch bei Weisheitszähnen ohne Operation. Beim Oralchirurgen beträgt der Preis 55.000 HUF pro Zahn, auch für eine reguläre operative Weisheitszahnentfernung. Stellt der Oralchirurg bei der Untersuchung fest, dass ein umfangreicher Eingriff nötig ist, vereinbaren wir den individuellen Preis vorab mit Ihnen."
+        },
+        {
+          "q": "Ist die Zahnentfernung im Implantatpreis enthalten?",
+          "a": "Entfernt der Oralchirurg beim selben Termin einen Zahn und setzt ein Implantat ein, führen wir die Zahnentfernung im Kostenvoranschlag separat mit 55.000 HUF pro entferntem Zahn auf. Wird kein Zahn gezogen, entfällt diese Gebühr."
+        },
         {
           "q": "Wird die Extraktion weh tun?",
           "a": "Die örtliche Betäubung soll Schmerzen während des Eingriffs reduzieren. Ein leichter Druck oder eine leichte Spannung kann wahrnehmbar sein; teilen Sie Beschwerden bitte dem Zahnarzt mit."
@@ -2079,8 +2103,8 @@
     "szajsebeszet": {
       "heroBadge": "Sicherheit und Fachwissen",
       "heroTitle": "Oralchirurgie",
-      "heroDesc": "Weisheitszahnentfernung, operative Zahnentfernung und Wurzelspitzenresektion in Esztergom. Preise vergleichen und Untersuchung anfragen.",
-      "heroPriceLabel": "Entfernung eines Weisheitszahns ohne Operation",
+      "heroDesc": "Eine Zahnentfernung beim Oralchirurgen kostet 55.000 HUF pro Zahn. Bei umfangreichen Weisheitszahnoperationen vereinbaren wir den Preis nach der Untersuchung im Voraus.",
+      "heroPriceLabel": "Zahnentfernung beim Oralchirurgen (pro Zahn)",
       "heroPriceValue": "55.000 HUF",
       "problemTitle": "Das Problem: Infektionen, schmerzhafte Zähne",
       "problemDesc": "Teilweise durchgebrochene Weisheitszähne, die in die falsche Richtung wachsen, impaktierte Wurzeln oder chronische Entzündungen können starke Schmerzen und fokale Infektionen verursachen. Viele Menschen verschieben die Behandlung aus Angst vor Schmerzen.",
@@ -2091,27 +2115,33 @@
       "services": [
         {
           "title": "Einfache Zahnentfernung",
-          "desc": "Ein gut zugänglicher Zahn lässt sich ohne Schnitt ins Zahnfleisch ziehen.",
-          "price": "35.000 HUF",
+          "desc": "Ein allgemeiner Zahnarzt kann einen gut zugänglichen Zahn ohne Operation ziehen.",
+          "price": "35.000 HUF pro Zahn",
           "feeId": "simple-extraction"
         },
         {
-          "title": "Entfernung eines Weisheitszahns ohne Operation",
-          "desc": "Einen durchgebrochenen, gut erreichbaren Weisheitszahn können wir ohne Schnitt ins Zahnfleisch entfernen.",
-          "price": "55.000 HUF",
+          "title": "Weisheitszahnentfernung ohne Operation",
+          "desc": "Entfernt der allgemeine Zahnarzt den Weisheitszahn ohne Operation, gilt der Preis für eine einfache Zahnentfernung.",
+          "price": "35.000 HUF pro Zahn",
           "feeId": "simple-wisdom"
         },
         {
-          "title": "Komplexe operative Zahnentfernung",
-          "desc": "Wenn sich ein abgebrochener Zahn oder ein Wurzelrest nicht einfach ziehen lässt, kann ein operativer Eingriff nötig sein.",
-          "price": "Individuelles Angebot",
+          "title": "Zahnentfernung beim Oralchirurgen",
+          "desc": "Dieser Preis gilt auch, wenn der Oralchirurg einen Weisheitszahn ohne Operation entfernt.",
+          "price": "55.000 HUF pro Zahn",
           "feeId": "surgical-extraction"
         },
         {
-          "title": "Operative Entfernung eines Weisheitszahns",
-          "desc": "Muss ein Weisheitszahn operativ entfernt werden, erhalten Sie nach der Untersuchung ein individuelles Angebot.",
-          "price": "Individuelles Angebot",
+          "title": "Reguläre operative Weisheitszahnentfernung",
+          "desc": "Der Preis für den regulären Eingriff beim Oralchirurgen umfasst bereits die Zahnentfernung. Für denselben Zahn fällt keine zweite Gebühr an.",
+          "price": "55.000 HUF pro Zahn",
           "feeId": "surgical-wisdom"
+        },
+        {
+          "title": "Umfangreiche Weisheitszahnoperation",
+          "desc": "Der Oralchirurg entscheidet nach der Untersuchung, ob ein umfangreicher Eingriff erforderlich ist. Den Gesamtpreis für die Entfernung des Zahns vereinbaren wir vor der Behandlung mit Ihnen.",
+          "price": "Individuelles Angebot",
+          "feeId": "major-surgical-wisdom"
         },
         {
           "title": "Apikale Resektion",
@@ -2187,6 +2217,14 @@
       "ctaTitle": "Bereit für eine schmerzfreie Lösung?",
       "ctaDesc": "Leiden Sie nicht länger unter schmerzenden Zähnen! Buchen Sie eine Fachberatung und vertrauen Sie unseren erfahrenen Chirurgen.",
       "faqs": [
+        {
+          "q": "Wie viel kostet eine Weisheitszahnentfernung?",
+          "a": "Ohne Operation kostet die Entfernung beim allgemeinen Zahnarzt 35.000 HUF pro Weisheitszahn. Beim Oralchirurgen kosten die Entfernung ohne Operation und der reguläre operative Eingriff jeweils 55.000 HUF pro Zahn. Ist laut Untersuchung durch den Oralchirurgen eine umfangreiche Operation nötig, vereinbaren wir den individuellen Preis im Voraus. Pro Zahn fällt nur eine Gebühr für die Entfernung an."
+        },
+        {
+          "q": "Ist die Zahnentfernung im Implantatpreis enthalten?",
+          "a": "Entfernt der Oralchirurg beim selben Termin einen Zahn und setzt ein Implantat ein, führen wir die Zahnentfernung im Kostenvoranschlag separat mit 55.000 HUF pro entferntem Zahn auf. Wird kein Zahn gezogen, entfällt diese Gebühr."
+        },
         {
           "q": "Wie sehr tut eine Zahnextraktion oder eine orale Operation weh?",
           "a": "Gar nicht! Wir verwenden modernste Lokalanästhetika, sodass Sie während des Eingriffs nur einen leichten Druck oder eine leichte Spannung spüren."

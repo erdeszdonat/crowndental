@@ -11,7 +11,7 @@ import { approximateEuro, type EuroRate } from '@/lib/euroEstimate';
 import { priceSection } from '@/lib/priceSections';
 import {
   abutments, bases, crownCounts, crowns, dentureMaterials, estimateFees, estimateLabels, estimateLocale,
-  estimatePrice, implantBrands, implantCounts, jaws, retainedCounts,
+  estimatePrice, extractionCounts, implantBrands, implantCounts, jaws, retainedCounts,
   type EstimateSelection, type ImplantParts, type PriceRange,
 } from '@/lib/prostheticEstimate';
 import EuroToggle, { useEuroRate } from './EuroToggle';
@@ -105,6 +105,7 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
   const [base, setBase] = useState<typeof bases[number] | ''>('base' in initial ? initial.base : '');
   const [crown, setCrown] = useState<typeof crowns[number]>('crown' in initial ? initial.crown : 'none');
   const [crownCount, setCrownCount] = useState<number | null>('crownCount' in initial && initial.crownCount > 0 ? initial.crownCount : null);
+  const [extractionCount, setExtractionCount] = useState('extractionCount' in initial ? initial.extractionCount ?? 0 : 0);
   const [implant, setImplant] = useState<Draft>({
     brand: initial.kind === 'implantatum' ? initial.brand : 'alpha',
     count: initial.kind === 'implantatum' ? initial.count : 1,
@@ -121,11 +122,12 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
   const fixed = kind === 'fogsor' && material === 'retained';
   const draft = fixed ? retained : implant;
   const counts = fixed ? retainedCounts : implantCounts;
+  const extractions = extractionCount ? { extractionCount } : {};
   const selection: EstimateSelection = kind === 'implantatum'
-    ? { kind, ...selectedParts(implant), crown, crownCount: crown === 'none' ? 0 : crownCount ?? implant.count }
+    ? { kind, ...selectedParts(implant), ...extractions, crown, crownCount: crown === 'none' ? 0 : crownCount ?? implant.count }
     : byJaw ? { kind, material, jaw }
     : material === 'retained' && base && retained.count > 0
-      ? { kind, material, base, jaw, ...selectedParts(retained) }
+      ? { kind, material, base, jaw, ...selectedParts(retained), ...extractions }
       : { kind, material };
   const priced = kind === 'implantatum' || byJaw || material === 'reline' || 'base' in selection;
   const euro = useEuroRate();
@@ -138,6 +140,7 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
   function adjust(change: Partial<Draft>) {
     const update = fixed ? setRetained : setImplant;
     update({ ...draft, ...change });
+    if (change.count === 0) setExtractionCount(0);
     trackUse();
   }
 
@@ -153,20 +156,24 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
           <h2 id="estimate-heading">{text.title}</h2>
           <div className={styles.choices} role="group" aria-label={text.kind}>
             {(['fogsor', 'implantatum'] as const).map(type => (
-              <button key={type} type="button" aria-pressed={kind === type} onClick={() => { setKind(type); trackUse(); }}>
+              <button key={type} type="button" aria-pressed={kind === type} onClick={() => {
+                if (kind !== type) setExtractionCount(0);
+                setKind(type);
+                trackUse();
+              }}>
                 {kind === type && <Check size={16} aria-hidden="true" />}{text[type]}
               </button>
             ))}
           </div>
           {kind === 'fogsor' && <div className={styles.fields}>
             <Field label={text.material} value={material} options={dentureMaterials} name={material => text[material]}
-              change={material => { setMaterial(material); trackUse(); }} />
+              change={material => { setMaterial(material); setExtractionCount(0); trackUse(); }} />
             {(byJaw || fixed) && <Field label={text.jaw} value={jaw} options={jaws} name={jaw => text[jaw]}
               change={jaw => { setJaw(jaw); trackUse(); }} />}
           </div>}
           {fixed && <div className={styles.fields}>
             <Field label={text.base} value={base} options={['', ...bases] as const} name={value => value ? names[value] : text.choose}
-              change={value => { setBase(value); trackUse(); }} />
+              change={value => { setBase(value); if (!value) setExtractionCount(0); trackUse(); }} />
           </div>}
           {(kind === 'implantatum' || fixed) && <>
             <div className={styles.fields}>
@@ -188,6 +195,11 @@ export default function ProstheticCalculator({ initial }: { initial: EstimateSel
               change={value => { setCrown(value); trackUse(); }} />
             {crown !== 'none' && <Field label={text.crownCount} value={crownCount ?? implant.count} options={crownCounts} name={String}
               change={value => { setCrownCount(value); trackUse(); }} />}
+          </div>}
+          {(selection.kind === 'implantatum' || 'base' in selection) && <div className={styles.fields}>
+            <Field label={text.extractionCount} value={extractionCount} options={extractionCounts}
+              name={value => value ? String(value) : text.noExtraction}
+              change={value => { setExtractionCount(value); trackUse(); }} />
           </div>}
           <div className={styles.result} aria-live="polite" aria-atomic="true">
             <EstimateRows selection={selection} rate={euro.rate} locale={locale} />

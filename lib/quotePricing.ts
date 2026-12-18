@@ -15,7 +15,8 @@ export const PRICE_LIST: Record<string, string> = {
   'Ideiglenes korona (hosszútávú)': '15 000 Ft', 'Fémkerámia korona': '55 000 Ft', 'Cirkónium korona (fémmentes)': '65 000 Ft',
   'Egyéni fogszínek készítése (foganként)': '15 000 Ft', 'Kivehető fogsor (kompozit)': '110 000 Ft', 'Fémlemezes fogsor': '200 000 Ft',
   'Régi híd eltávolítása (pillérenként)': '12 000 Ft', 'Fogsor alábélelés': '25 000 Ft',
-  'Egyszerű bölcsességfog-eltávolítás': '55 000 Ft',
+  'Egyszerű bölcsességfog-eltávolítás': '35 000 Ft',
+  'Szájsebészi fogeltávolítás': '55 000 Ft', 'Műtéti bölcsességfog-eltávolítás': '55 000 Ft',
   'Gyökércsúcs rezekció': '55 000 Ft', 'DIO Implantátum': '240 000 Ft',
   'ALPHA BIO Implantátum': '180 000 Ft',
   'Nagy műtéti díj': 'Díjmentes', 'Gyógyulási csavar': 'Díjmentes', 'Technikai analóg': 'Díjmentes',
@@ -32,6 +33,7 @@ export type QuoteItem = {
   manualReview: boolean;
   includedInPackage?: boolean;
   priceListKey?: string;
+  quantity?: number;
 };
 export type QuoteResult = {
   items: QuoteItem[];
@@ -85,22 +87,52 @@ function buildQuoteResult(items: QuoteItem[]): QuoteResult | null {
 // item must not leak its old fee through line items, savings or the total.
 const consultationOnly = new Set([
   'Implantátumfelépítmény', 'Multi-unit felépítmény', 'Bölcsességfog eltávolítása',
-  'Foghúzás műtéttel', 'Műtéti bölcsességfog-eltávolítás', 'Csontpótlás', 'Csontpótlás membránnal',
+  'Foghúzás műtéttel', 'Nagy műtéti bölcsességfog-eltávolítás', 'Csontpótlás', 'Csontpótlás membránnal',
   'Csontpótlás membránnal és sinus lifttel', 'Membrán', 'Arcüregemelés (sinus lift)',
 ]);
 
-function individualQuote(name: string, key: string) {
-  if (consultationOnly.has(key)) return true;
-  // Do not let an ambiguous or misclassified wisdom tooth use the ordinary
-  // extraction rate. Distinguish an explicitly non-surgical removal.
-  const text = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const extractionKeys = new Set([
+  'Foghúzás', 'Egyszerű bölcsességfog-eltávolítás', 'Szájsebészi fogeltávolítás', 'Műtéti bölcsességfog-eltávolítás',
+]);
+
+function hasImplantFixture(items: unknown[]) {
+  return items.some(item => {
+    const key = (item as { priceListKey?: unknown } | null)?.priceListKey;
+    return key === 'ALPHA BIO Implantátum' || key === 'DIO Implantátum';
+  });
+}
+
+function individualQuote(name: string, key: string, withImplant: boolean) {
+  if (consultationOnly.has(key) || !Object.hasOwn(PRICE_LIST, key)) return true;
+  const text = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-‐‑–]/g, ' ');
   if (/csontpotlas|membran|sinus[ -]?lift|arcuregemel|bone graft|knochenaufbau|kostn[aey] augment|doplnenie kosti/.test(text)) return true;
   if (key !== 'Gyógyulási csavar' && /felepitmeny|multi[ -]?unit|implantatum fej|implantataufbau|standardaufbau|nadstavb|nadstavec|abutment(?! (?:tooth|teeth))/.test(text)) return true;
-  const wisdom = /bolcsesseg|wisdom|weisheits|mudrosti|osmick/.test(text);
-  if (wisdom && key !== 'Egyszerű bölcsességfog-eltávolítás') return true;
-  if (!wisdom && key !== 'Foghúzás' && key !== 'Egyszerű bölcsességfog-eltávolítás') return false;
-  const method = text.replace(/mutet nelkul|non[ -]?surgical|ohne (?:operation|op)|nicht[ -]?chirurgisch|bez (?:operacie|chirurgickeho zakroku)/g, '');
-  return /mutet|sebesz|feltaras|surg|chirurg|operati|operaci|impakt|impact|retinier|komplikalt|complicated|complex/.test(method);
+  const tooth = text.replace(/\bnem bolcsessegfog\b|\bnon wisdom\b|\bkein weisheitszahn\b|\bnie zub mudrosti\b/g, '');
+  const wisdom = /bolcsesseg|wisdom|weisheits|mudrosti|osmick/.test(tooth);
+  const removal = /(?:fog|gyoker)(?:ak|ek|at|et)?\s*(?:huzas|eltavolit)|extrak|extract|tooth removal|teeth removal|removal of (?:a )?(?:tooth|teeth)|zahnentfernung|zahn ziehen|odstranenie zub|vytrhnutie zub/.test(text);
+  // An implant procedure fee may be waived, never the extraction itself.
+  if (key === 'Nagy műtéti díj' && !withImplant) return true;
+  if (!extractionKeys.has(key)) return wisdom || removal;
+  if (!wisdom && !removal) return true;
+  if (/\bnagy(?:obb)?\b|nagymutet|nehezitett|kiemelt|bonyolult|impakt|impact|retinier|retinov|bennrekedt|komplik|kompliz|complicat|complex|komplex|major|extensive|schwierig|aufwendig|umfangreich|gro(?:ss|ß)|velk[yae]|narocn|rozsiah/.test(text)) return true;
+
+  // Preserve the difference between the provider and the operation itself.
+  // E.g. a non-surgical extraction by an oral surgeon still uses the surgeon rate.
+  const method = text.replace(/mutet nelkul|feltaras nelkul|nem muteti|non ?surgical|without surgery|ohne (?:operation|op|chirurgischen eingriff)|nicht ?chirurgisch\w*|nechirurgick\w*|bez (?:operacie|chirurgickeho zakroku)/g, '');
+  const simple = method !== text || /egyszeru|simple|einfach|jednoduch/.test(method);
+  const provider = /szajsebesz\w*|oral surgeon|oralchirurg\w*|kieferchirurg\w*|stomatochirurg\w*|zubn\w+ chirurg\w*|u chirurga/;
+  const surgeon = provider.test(method);
+  const operation = /mutet|sebesz|feltaras|surg|chirurg|operativ|operation|operaci|operacn/.test(method.replace(provider, ''));
+  const sameSession = /implant|beultet/.test(text) && /egy ules|(?:azonos|ugyanazon) (?:az? )?ules|egyidej|egy idoben|ugyanabban|implantaciokor|implantacio alkalmaval|same (?:visit|session|appointment)|at (?:the )?implant (?:placement|appointment)|gleichzeitig|selben sitzung|bei der implantation|rovnakom sedeni|tom istom sedeni|pri implantacii/.test(text);
+  if (/implant|beultet/.test(text) && !(sameSession && withImplant)) return true;
+  if (simple && operation) return true;
+  switch (key) {
+    case 'Foghúzás': return wisdom || surgeon || operation || sameSession;
+    case 'Egyszerű bölcsességfog-eltávolítás': return !wisdom || !simple || surgeon || operation || sameSession;
+    case 'Szájsebészi fogeltávolítás': return !(surgeon || operation || sameSession) || (wisdom && !simple);
+    case 'Műtéti bölcsességfog-eltávolítás': return !wisdom || !operation;
+    default: return true;
+  }
 }
 
 export function validateQuoteResult(value: unknown): QuoteResult | null {
@@ -108,6 +140,7 @@ export function validateQuoteResult(value: unknown): QuoteResult | null {
   const candidate = value as { items?: unknown; currency?: unknown; documentTotal?: unknown };
   if (typeof candidate.currency !== 'string' || candidate.currency.trim().toUpperCase() !== 'HUF') return null;
   if (!Array.isArray(candidate.items) || candidate.items.length < 1 || candidate.items.length > 100) return null;
+  const withImplant = hasImplantFixture(candidate.items);
   const items: QuoteItem[] = [];
   for (const raw of candidate.items) {
     if (!raw || typeof raw !== 'object') return null;
@@ -117,11 +150,12 @@ export function validateQuoteResult(value: unknown): QuoteResult | null {
     const quantity = item.quantity;
     const priceListKey = cleanText(item.priceListKey, 160);
     if (!name || typeof competitorPrice !== 'number' || !Number.isSafeInteger(competitorPrice) || competitorPrice < 0 || competitorPrice > 100_000_000 || typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) return null;
-    const unitRange = individualQuote(name, priceListKey) ? null : priceListRange(priceListKey);
+    const unitRange = individualQuote(name, priceListKey, withImplant) ? null : priceListRange(priceListKey);
     const ourPriceMin = unitRange ? unitRange.min * quantity : null;
     const ourPriceMax = unitRange ? unitRange.max * quantity : null;
     if ((ourPriceMin !== null && ourPriceMin > 100_000_000) || (ourPriceMax !== null && ourPriceMax > 100_000_000)) return null;
-    items.push({ name, competitorPrice, ourPriceMin, ourPriceMax, manualReview: unitRange === null, priceListKey,
+    items.push({ name, quantity: extractionKeys.has(priceListKey) ? quantity : undefined,
+      competitorPrice, ourPriceMin, ourPriceMax, manualReview: unitRange === null, priceListKey,
       includedInPackage: false });
   }
   const result = buildQuoteResult(items);
@@ -143,6 +177,7 @@ export function validateStoredQuoteResult(value: unknown): QuoteResult | null {
 
   if (!Array.isArray(parsedItems) || parsedItems.length < 1 || parsedItems.length > 100) return null;
   const items: QuoteItem[] = [];
+  const withImplant = hasImplantFixture(parsedItems);
 
   for (const raw of parsedItems) {
     if (!raw || typeof raw !== 'object') return null;
@@ -171,9 +206,17 @@ export function validateStoredQuoteResult(value: unknown): QuoteResult | null {
     ) return null;
     // Recompute the public result without modifying the historical record.
     const priceListKey = cleanText(item.priceListKey, 160);
-    const privateFee = individualQuote(name, priceListKey) || item.includedInPackage === true;
+    // Historical extraction prices were different. Never replay a superseded
+    // tariff or guess the number of teeth from a stored total.
+    const quantity = item.quantity;
+    if (quantity !== undefined && (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100)) return null;
+    const extractionFee = extractionKeys.has(priceListKey) ? priceListRange(priceListKey) : null;
+    const staleFee = extractionFee !== null && (quantity === undefined
+      || ourPriceMin !== quantity * extractionFee.min || ourPriceMax !== quantity * extractionFee.max);
+    const privateFee = staleFee || individualQuote(name, priceListKey, withImplant) || item.includedInPackage === true;
     items.push({
       name,
+      quantity: extractionFee ? quantity : undefined,
       competitorPrice,
       ourPriceMin: !privateFee && typeof ourPriceMin === 'number' ? ourPriceMin : null,
       ourPriceMax: !privateFee && typeof ourPriceMax === 'number' ? ourPriceMax : null,

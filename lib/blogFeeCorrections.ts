@@ -38,6 +38,9 @@ const abutmentGuides = new Map<string, Correction>([
     bb748668f1c1: `Pro Kiefer kostet eine Kompositprothese ${de.composite}, eine Metallrahmenprothese ${de.metal}. Eine Unterfütterung kostet ${de.reline}. Bei einer implantatgetragenen Prothese berechnen wir Implantate und Aufbauten gesondert. Ein Implantat von Alpha Bio kostet ${de.alpha}, eines von DIO ${de.dio}. Für die Aufbauten erstellen wir ein individuelles Angebot auf Grundlage Ihres Behandlungsplans.`,
   }]],
   ['kolko-stoja-umele-zuby-v-madarsku-2026', [first, {
+    k70: '. V Crown Dental stojí ', k72: 'jednoduché vytiahnutie zuba', k73: ' u všeobecného zubného lekára ',
+    k74: PRICE_LIST['Foghúzás'],
+    k75: '. Táto cena platí aj pre zub múdrosti bez operácie. U stomatochirurga stojí extrakcia ' + PRICE_LIST['Szájsebészi fogeltávolítás'] + ' za zub vrátane bežnej chirurgickej extrakcie zuba múdrosti. Pri rozsiahlejšej operácii zuba múdrosti cenu dohodneme vopred po vyšetrení. Pokiaľ ide o zložitejšie zákroky, ako je napríklad ',
     k86: 'V Crown Dental stojí ', k87: 'kompozitná protéza', k88: ' na jednu čeľusť ', k89: sk.composite,
     k90: ' a protéza s kovovou platničkou ', k91: sk.metal, k92: '. Kovokeramická korunka stojí ',
     k93: sk.ceramic, k94: ' a zirkónová ', k95: sk.zirconia,
@@ -99,7 +102,9 @@ export function correctBlogFees<T extends Article>(slug: string, post: T): T {
   const change = guide ?? changes.get(slug);
   if (!change || change[0] !== post._updatedAt) return post;
   const replacements = change[1];
-  const updated = { ...post, _updatedAt: guide ? '2026-12-16T19:19:23Z' : '2026-12-16T12:22:29Z' };
+  const updatedAt = slug === 'kolko-stoja-umele-zuby-v-madarsku-2026' ? '2026-12-18T12:00:00Z'
+    : guide ? '2026-12-16T19:19:23Z' : '2026-12-16T12:22:29Z';
+  const updated = { ...post, _updatedAt: updatedAt };
   if (!post.content) return updated;
   return {
     ...updated,

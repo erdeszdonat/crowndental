@@ -14,6 +14,7 @@ const serviceIcons: Record<string, LucideIcon> = {
   'simple-wisdom': ScanLine,
   'surgical-extraction': Scissors,
   'surgical-wisdom': Scan,
+  'major-surgical-wisdom': Shield,
   'bone-graft': Bone,
   'bone-membrane': Layers,
   'bone-membrane-sinus': ShieldPlus,
@@ -62,7 +63,7 @@ function ServicesSection() {
             const Icon = (s.feeId && serviceIcons[s.feeId]) || Activity;
             return (
               <motion.div key={s.feeId ?? s.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 2) * 0.1 }}
-                className="min-w-0 p-6 sm:p-8 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
+                className={`min-w-0 p-6 sm:p-8 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col ${s.feeId === 'major-surgical-wisdom' ? 'md:col-span-2' : ''}`}>
                 <div className="w-16 h-16 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mb-6"><Icon aria-hidden="true" className="w-8 h-8" /></div>
                 <h4 className="break-words text-2xl font-bold text-gray-900 mb-3">{s.title}</h4>
                 <p className="text-slate-600 leading-relaxed mb-6 flex-1 text-lg">{s.desc}</p>

@@ -2,7 +2,7 @@
 
 import QuoteComparison from '@/components/QuoteComparison';
 import DigitalPlanViewer from '@/components/DigitalPlanViewer';
-import { quoteResultCopy } from '@/lib/quoteCopy';
+import { extractionBreakdown, quoteResultCopy } from '@/lib/quoteCopy';
 import type { QuoteResult } from '@/lib/quotePricing';
 import ClinicPhoneLinks from '@/components/ClinicPhoneLinks';
 import { useChristmasPhase } from '@/lib/vouchers/useVoucherSeason';
@@ -98,7 +98,7 @@ function buildPDF(result: QuoteAnalysisResult, name: string, phone: string, emai
     : min === 0 && max === 0 ? resultCopy.free : min === max ? money(min) : `${number.format(min)}–${number.format(max)} HUF`;
   const date = new Date().toLocaleDateString(locale === 'hu' ? 'hu-HU' : locale === 'sk' ? 'sk-SK' : locale === 'de' ? 'de-DE' : 'en-GB');
   const patientLine = [nickname || name, phone, email].map(escapePdfHtml).join(' | ');
-  const rows = result.items.map((item) => `<tr><td>${escapePdfHtml(item.name)}</td><td class="number">${money(item.competitorPrice)}</td><td class="number crown">${item.includedInPackage ? resultCopy.included : range(item.ourPriceMin, item.ourPriceMax)}</td></tr>`).join('');
+  const rows = result.items.map((item) => `<tr><td>${escapePdfHtml(item.name)}</td><td class="number">${money(item.competitorPrice)}</td><td class="number crown">${extractionBreakdown(item, number)}${item.includedInPackage ? resultCopy.included : range(item.ourPriceMin, item.ourPriceMax)}</td></tr>`).join('');
   const summary = result.savingsMin !== null && result.savingsMax !== null
     ? range(result.savingsMin, result.savingsMax)
     : result.requiresManualReview ? copy.manual : copy.noSaving;

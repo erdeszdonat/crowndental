@@ -33,11 +33,18 @@ const staticPaths = [
 ];
 
 // Date of the last substantive content update, independent of rebuilds.
-const updatedPages = new Set([
-  '', 'esztergom', 'kezelesek/allapotfelmeres', 'kezelesek/fogsor',
-  'kezelesek/fogtechnikai-megoldasok', 'kezelesek/implantatum',
-  'kezelesek/foghuzas', 'kezelesek/szajsebeszet', 'kezelesek/esztetikai-fogaszat',
-]);
+const updatedPages: Partial<Record<string, string>> = {
+  '': '2026-12-18',
+  'kezelesek': '2026-12-18',
+  'kezelesek/fogsor': '2026-12-18',
+  'kezelesek/implantatum': '2026-12-18',
+  'kezelesek/foghuzas': '2026-12-18',
+  'kezelesek/szajsebeszet': '2026-12-18',
+  'esztergom': '2026-12-16',
+  'kezelesek/allapotfelmeres': '2026-12-16',
+  'kezelesek/fogtechnikai-megoldasok': '2026-12-16',
+  'kezelesek/esztetikai-fogaszat': '2026-12-16',
+};
 
 const legalPaths = ['aszf', 'adatkezeles', 'cookie-tajekoztato', 'impresszum'];
 
@@ -63,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.flatMap((path) =>
     SUPPORTED_LOCALES.map((locale) => ({
       url: localizedUrl(locale, path),
-      lastModified: updatedPages.has(path) ? '2026-12-16' : undefined,
+      lastModified: updatedPages[path],
       changeFrequency: path === '' ? 'daily' : path === 'blog' ? 'daily' : 'weekly',
       priority: path === '' ? 1 : ['esztergom', 'primas-sziget', 'diagnosztika'].includes(path) ? 0.95 : path.startsWith('kezelesek') ? 0.9 : 0.7,
       alternates: { languages: languageAlternates(path) },
