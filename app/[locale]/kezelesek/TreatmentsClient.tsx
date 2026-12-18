@@ -172,7 +172,7 @@ function PriceListSection({ directOffer: initialDirectOffer }: { directOffer: Ve
                   const detailsPath = item.diagnostic ? '/diagnosztika#vizsgalatok' : item.slug && '/kezelesek/' + item.slug;
                   return (
                     <div key={itemIndex} className={`flex flex-col sm:flex-row sm:items-center justify-between px-6 sm:px-8 py-4 sm:py-5 transition-colors ${item.highlight ? 'bg-gradient-to-r from-sky-50 to-sky-50' : 'bg-white hover:bg-gray-50'}`}>
-                      <span className={`text-base sm:text-lg mb-2 sm:mb-0 pr-4 ${item.highlight ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
+                      <span className={`min-w-0 hyphens-auto [overflow-wrap:anywhere] text-base sm:text-lg mb-2 sm:mb-0 sm:pr-4 ${item.highlight ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
                         {detailsPath ? <Link className="underline underline-offset-4" href={veneerPath(locale, detailsPath)}>{item.name}</Link> : item.name}
                       </span>
                       <div className="flex flex-col items-end gap-0.5">

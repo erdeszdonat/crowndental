@@ -48,20 +48,43 @@ for (const locale of ['hu', 'sk', 'en', 'de']) {
     }
   });
 
+  test(locale + ': fees distinguish general dentistry, oral surgery, major surgery and same-visit implant placement', () => {
+    const unit = { hu: 'foganként', sk: 'za zub', en: 'per tooth', de: 'pro Zahn' }[locale];
+    const fees = messages.treatments.priceCategories.find(c => c.id === 'szajsebeszet').items;
+    const general = fees.find(row => row.feeId === 'simple-wisdom');
+    const surgeon = fees.find(row => row.feeId === 'surgical-extraction');
+    assert.equal(normalize(general.price).replace(/\D/g, ''), '35000');
+    assert.equal(normalize(surgeon.price).replace(/\D/g, ''), '55000');
+    const sameVisit = pages.implantatum.faqs.find(row => /foghúzás|vybratie zuba|tooth extraction|Zahnentfernung/i.test(row.q));
+    assert.ok(sameVisit);
+    assert.ok(normalize(sameVisit.a).includes(normalize(surgeon.price)));
+    assert.match(sameVisit.a, /külön soron|samostatnú položku|separately|separat/);
+    for (const slug of ['foghuzas', 'szajsebeszet']) {
+      const { heroPriceLabel, faqs, services } = pages[slug];
+      assert.ok(heroPriceLabel.includes(unit));
+      for (const fee of [general, surgeon]) {
+        assert.ok(fee.name.includes(unit));
+        assert.ok(normalize(faqs[0].a).includes(normalize(fee.price)));
+        assert.ok(services.find(row => row.feeId === fee.feeId).price.includes(unit));
+      }
+      assert.match(faqs[0].a, /műtét nélkül|bez operácie|without surgery|non-surgical|ohne Operation/);
+      assert.match(faqs[0].a, /egyedi|individuálnu|individual fee|individuellen Preis/);
+      assert.ok(faqs.some(row => row.q === sameVisit.q && row.a === sameVisit.a));
+      const major = services.find(row => row.feeId === 'major-surgical-wisdom');
+      assert.equal(major.price, fees.find(row => row.feeId === major.feeId).price);
+      assert.doesNotMatch(major.price, /\d/);
+      assert.match(major.desc, /vizsgálat|vyšetrení|examining|Untersuchung/);
+      assert.match(major.desc, /előtt egyeztetjük|dohodneme vopred|before treatment|vor der Behandlung/);
+    }
+  });
+
   if (locale !== 'hu' && locale !== 'sk') continue;
-  test(locale + ': first-visit and extraction answers match public fees and distinguish custom quotes', () => {
+  test(locale + ': first-visit answers match the public fee and identify the imaging location', () => {
     const fees = messages.treatments.priceCategories.flatMap(c => c.items);
     const first = fees.find(row => row.slug === 'allapotfelmeres').price;
     assert.equal(normalize(pages.allapotfelmeres.heroPriceValue), normalize(first));
     const firstFaq = pages.allapotfelmeres.faqs[0].a;
     assert.equal(normalize(firstFaq).match(/\d+Ft/)?.[0], normalize(first));
     assert.ok(pages.allapotfelmeres.faqs.some(row => row.a.includes('Petőfi Sándor utca 11')));
-    for (const slug of ['foghuzas', 'szajsebeszet']) {
-      const answer = pages[slug].faqs[0].a;
-      const price = fees.find(row => row.feeId === 'simple-wisdom').price;
-      assert.ok(normalize(answer).includes(normalize(price)));
-      assert.match(answer, locale === 'hu' ? /műtét nélkül/ : /bez operácie/);
-      assert.match(answer, locale === 'hu' ? /egyedi/ : /individuálnu/);
-    }
   });
 }

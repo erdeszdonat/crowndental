@@ -66,6 +66,19 @@ test('the Slovak price guide keeps its links, strong marks, geographic correctio
   assert.match(clinics.text, /dve ambulancie v Ostrihome/);
 });
 
+test('the Slovak denture guide distinguishes extraction providers and keeps the original treatment link', () => {
+  const slug = 'kolko-stoja-umele-zuby-v-madarsku-2026';
+  const post = makePost('10', { _key: 'k72', text: 'foghúzás', marks: ['k71'] },
+    { _key: 'k74', text: '25.000 Ft do 35.000 Ft' }, { _key: 'k75', text: 'Original' });
+  const updated = correctBlogClinics(slug, post);
+  const [link, simple, surgeon] = updated.content[0].children;
+  assert.deepEqual(link.marks, ['k71']);
+  assert.equal(simple.text, '35 000 Ft');
+  assert.match(surgeon.text, /55 000 Ft za zub/);
+  assert.doesNotMatch(surgeon.text, /90[ .]?000/);
+  assert.equal(correctBlogFees(slug, { _updatedAt: post._updatedAt })._updatedAt, updated._updatedAt);
+});
+
 test('linked crown and implant prices update only in the audited revision, never in unrelated spans or newer articles', () => {
   const slug = 'dental-bridge-or-implant';
   const post = makePost('10',

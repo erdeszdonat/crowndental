@@ -183,7 +183,7 @@
         { "title": "Crowns and bridges", "subtitle": "Metal-ceramic and zirconia crowns with our own laboratory", "price": "From 55,000 HUF", "slug": "koronak-hidak" },
         { "title": "Root Canal Treatment", "subtitle": "Painless tooth preservation", "price": "From 10,000 HUF", "slug": "gyokerkezeles" },
         { "title": "Aesthetics & Prevention", "subtitle": "Scaling, teeth whitening", "price": "From 15,000 HUF", "slug": "esztetikai-fogaszat" },
-        { "title": "Oral surgery and implants", "subtitle": "Non-surgical wisdom tooth extraction", "price": "55,000 HUF", "slug": "szajsebeszet" },
+        { "title": "Oral surgery and implants", "subtitle": "Extraction by an oral surgeon (per tooth)", "price": "55,000 HUF", "slug": "szajsebeszet" },
         {"title": "Children’s dentistry", "subtitle": "Fillings for baby teeth and fissure sealing", "price": "From 15,000 HUF", "slug": "gyerekfogaszat"}
       ]
     },
@@ -541,15 +541,16 @@
         "id": "szajsebeszet",
         "title": "Oral Surgery & Implantology",
         "items": [
-          { "name": "Simple tooth extraction", "price": "35,000 HUF", "slug": "foghuzas", "feeId": "simple-extraction" },
-          { "name": "Non-surgical wisdom tooth extraction", "price": "55,000 HUF", "slug": "foghuzas", "feeId": "simple-wisdom" },
-          { "name": "Complex surgical tooth extraction", "price": "Individual quote", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
-          { "name": "Surgical wisdom tooth extraction", "price": "Individual quote", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Simple extraction by a general dentist (per tooth)", "price": "35,000 HUF", "slug": "foghuzas", "feeId": "simple-extraction" },
+          { "name": "Non-surgical wisdom tooth removal by a general dentist (per tooth)", "price": "35,000 HUF", "slug": "foghuzas", "feeId": "simple-wisdom" },
+          { "name": "Extraction by an oral surgeon, including non-surgical wisdom tooth removal (per tooth)", "price": "55,000 HUF", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
+          { "name": "Standard surgical wisdom tooth removal by an oral surgeon (per tooth)", "price": "55,000 HUF", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Extensive wisdom tooth surgery by prior agreement (per tooth)", "price": "Individual quote", "slug": "szajsebeszet", "feeId": "major-surgical-wisdom" },
           { "name": "Apical resection", "price": "55,000 HUF", "slug": "szajsebeszet" },
           { "name": "DIO Implant", "price": "240,000 HUF", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
           { "name": "ALPHA BIO Implant", "price": "180,000 HUF", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Bone graft with or without a membrane and a sinus lift if needed", "price": "Individual quote", "slug": "szajsebeszet", "feeId": "bone-graft" },
-          { "name": "Major surgery fee for implant placement only", "price": "Free of charge" },
+          { "name": "Surgical surcharge for implant placement (tooth extraction billed separately)", "price": "Free of charge" },
           {"name": "Healing screw", "price": "Free of charge"},
           {"name": "Laboratory analog", "price": "Free of charge"},
           {"name": "Digital scanning", "price": "Free of charge"},
@@ -695,6 +696,7 @@
       ],
       "faqs": [
         { "q": "How much does an implant cost?", "a": "Implant placement costs 180,000 HUF per Alpha Bio implant or 240,000 HUF per DIO implant. We quote the abutment separately after an examination. Crowns cost the same on implants and natural teeth. A metal-ceramic crown costs 55,000 HUF and a zirconia crown costs 65,000 HUF." },
+        { "q": "Does the implant fee include tooth extraction?", "a": "If the oral surgeon removes a tooth at the same appointment as implant placement, the quote lists extraction separately at 55,000 HUF per tooth removed. There is no extraction charge if no tooth is removed." },
         { "q": "Does the placement hurt?", "a": "We use local anaesthesia to minimise pain during the procedure. Pressure and temporary discomfort afterwards may occur." },
         { "q": "How long does healing take?", "a": "Osseointegration generally takes 3–6 months." },
         { "q": "Why is Crown Dental cheaper?", "a": "Because our lab is on-site, you don't pay intermediary fees — that saving is passed on to you." }
@@ -916,8 +918,8 @@
     "foghuzas": {
       "heroBadge": "Gentle Care",
       "heroTitle": "Tooth extraction",
-      "heroDesc": "Simple and surgical tooth extraction in Esztergom, Hungary. Find out what to expect at your visit, compare fees and request an appointment.",
-      "heroPriceLabel": "Simple tooth extraction",
+      "heroDesc": "A simple extraction in Esztergom costs 35,000 HUF per tooth with a general dentist or 55,000 HUF with an oral surgeon. These fees also apply to non-surgical wisdom tooth removal.",
+      "heroPriceLabel": "Simple extraction by a general dentist (per tooth)",
       "heroPriceValue": "35,000 HUF",
       "problemTitle": "The Problem: Teeth Beyond Saving",
       "problemDesc": "Severely decayed, broken, or mobile teeth can cause constant inflammation and pain, and endanger the surrounding healthy teeth.",
@@ -926,10 +928,11 @@
       "servicesBadge": "Procedures",
       "servicesTitle": "Tooth extraction fees",
       "services": [
-        { "title": "Simple tooth extraction", "desc": "A readily accessible tooth can be removed without making an incision in the gum.", "price": "35,000 HUF", "feeId": "simple-extraction" },
-        { "title": "Non-surgical wisdom tooth extraction", "desc": "We can remove an erupted, accessible wisdom tooth without making an incision in the gum.", "price": "55,000 HUF", "feeId": "simple-wisdom" },
-        { "title": "Complex surgical tooth extraction", "desc": "A broken tooth or remaining root may require surgical access if it cannot be removed by a simple extraction.", "price": "Individual quote", "feeId": "surgical-extraction" },
-        { "title": "Surgical wisdom tooth extraction", "desc": "If your wisdom tooth requires surgery, we provide an individual quote after examining you.", "price": "Individual quote", "feeId": "surgical-wisdom" }
+        { "title": "Simple tooth extraction", "desc": "A general dentist can remove an accessible tooth without surgery.", "price": "35,000 HUF per tooth", "feeId": "simple-extraction" },
+        { "title": "Non-surgical wisdom tooth removal", "desc": "If a general dentist removes a wisdom tooth without surgery, the simple extraction fee applies.", "price": "35,000 HUF per tooth", "feeId": "simple-wisdom" },
+        { "title": "Extraction by an oral surgeon", "desc": "This fee also applies when an oral surgeon removes a wisdom tooth without surgery.", "price": "55,000 HUF per tooth", "feeId": "surgical-extraction" },
+        { "title": "Standard surgical wisdom tooth removal", "desc": "The standard surgical fee covers the removal itself. The oral surgeon charges only one extraction fee per tooth.", "price": "55,000 HUF per tooth", "feeId": "surgical-wisdom" },
+        { "title": "Extensive wisdom tooth surgery", "desc": "The oral surgeon determines whether extensive surgery is needed after examining you. We agree the full fee for removing the tooth with you before treatment.", "price": "Individual quote", "feeId": "major-surgical-wisdom" }
       ],
       "benefitsTitle": "Safe Tooth Extraction",
       "benefitItems": [
@@ -948,6 +951,8 @@
       "ctaTitle": "Put an End to Toothache!",
       "ctaDesc": "Our experienced dentists will help quickly and painlessly. Book an appointment today!",
       "faqs": [
+        { "q": "What determines the price of a tooth extraction?", "a": "A general dentist charges 35,000 HUF per tooth for a simple extraction, including non-surgical wisdom tooth removal. An oral surgeon charges 55,000 HUF per tooth, including standard surgical wisdom tooth removal. If the surgeon determines that extensive surgery is needed after an examination, we agree an individual fee with you before treatment." },
+        { "q": "Does the implant fee include tooth extraction?", "a": "If the oral surgeon removes a tooth at the same appointment as implant placement, the quote lists extraction separately at 55,000 HUF per tooth removed. There is no extraction charge if no tooth is removed." },
         { "q": "Will the extraction hurt?", "a": "Local anaesthesia is intended to reduce pain during the procedure. You may feel mild pressure or tension; tell the dentist if you feel discomfort." },
         { "q": "What can I eat and drink after extraction?", "a": "It is recommended to avoid dairy products, foods with small seeds, and hot or spicy food." },
         { "q": "When can I brush my teeth again?", "a": "You can and should brush your teeth the same evening, but avoid the extraction site to protect the blood clot." },
@@ -1121,8 +1126,8 @@
     "szajsebeszet": {
       "heroBadge": "Safety and Expertise",
       "heroTitle": "Oral surgery",
-      "heroDesc": "Wisdom tooth removal, surgical extractions and root end surgery at Crown Dental in Esztergom, Hungary. See the fees and request an examination.",
-      "heroPriceLabel": "Non-surgical wisdom tooth extraction",
+      "heroDesc": "Extraction by an oral surgeon costs 55,000 HUF per tooth. If a wisdom tooth needs extensive surgery, we agree the fee with you after examination and before treatment.",
+      "heroPriceLabel": "Extraction by an oral surgeon (per tooth)",
       "heroPriceValue": "55,000 HUF",
       "problemTitle": "The Problem: Infections, Painful Teeth",
       "problemDesc": "Partially erupted wisdom teeth growing in the wrong direction, impacted roots, or chronic inflammations can cause severe pain and focal infections. Many people postpone treatment out of fear of pain.",
@@ -1131,10 +1136,11 @@
       "servicesBadge": "Procedures",
       "servicesTitle": "Oral surgery procedures and fees",
       "services": [
-        { "title": "Simple tooth extraction", "desc": "A readily accessible tooth can be removed without making an incision in the gum.", "price": "35,000 HUF", "feeId": "simple-extraction" },
-        { "title": "Non-surgical wisdom tooth extraction", "desc": "We can remove an erupted, accessible wisdom tooth without making an incision in the gum.", "price": "55,000 HUF", "feeId": "simple-wisdom" },
-        { "title": "Complex surgical tooth extraction", "desc": "A broken tooth or remaining root may require surgical access if it cannot be removed by a simple extraction.", "price": "Individual quote", "feeId": "surgical-extraction" },
-        { "title": "Surgical wisdom tooth extraction", "desc": "If your wisdom tooth requires surgery, we provide an individual quote after examining you.", "price": "Individual quote", "feeId": "surgical-wisdom" },
+        { "title": "Simple tooth extraction", "desc": "A general dentist can remove an accessible tooth without surgery.", "price": "35,000 HUF per tooth", "feeId": "simple-extraction" },
+        { "title": "Non-surgical wisdom tooth removal", "desc": "If a general dentist removes a wisdom tooth without surgery, the simple extraction fee applies.", "price": "35,000 HUF per tooth", "feeId": "simple-wisdom" },
+        { "title": "Extraction by an oral surgeon", "desc": "This fee also applies when an oral surgeon removes a wisdom tooth without surgery.", "price": "55,000 HUF per tooth", "feeId": "surgical-extraction" },
+        { "title": "Standard surgical wisdom tooth removal", "desc": "The standard surgical fee covers the removal itself. The oral surgeon charges only one extraction fee per tooth.", "price": "55,000 HUF per tooth", "feeId": "surgical-wisdom" },
+        { "title": "Extensive wisdom tooth surgery", "desc": "The oral surgeon determines whether extensive surgery is needed after examining you. We agree the full fee for removing the tooth with you before treatment.", "price": "Individual quote", "feeId": "major-surgical-wisdom" },
         { "title": "Apical Resection", "desc": "Surgical removal of the inflamed root apex, saving the problematic tooth.", "price": "55,000 HUF" },
         { "title": "Bone graft without a membrane", "desc": "Graft material replaces missing bone at the planned implant site.", "price": "Individual quote", "feeId": "bone-graft" },
         { "title": "Bone graft with a membrane", "desc": "We cover the graft with a protective membrane.", "price": "Individual quote", "feeId": "bone-membrane" },
@@ -1158,6 +1164,8 @@
       "ctaTitle": "Ready for a Pain-Free Solution?",
       "ctaDesc": "Don't suffer from painful teeth any longer! Book a specialist consultation and trust our experienced surgeons.",
       "faqs": [
+        { "q": "How much does wisdom tooth removal cost?", "a": "A general dentist charges 35,000 HUF per wisdom tooth removed without surgery. An oral surgeon charges 55,000 HUF per tooth for non-surgical removal or standard surgery. If the surgeon determines that extensive surgery is needed after an examination, we agree an individual fee with you in advance. You pay only one extraction fee per tooth." },
+        { "q": "Does the implant fee include tooth extraction?", "a": "If the oral surgeon removes a tooth at the same appointment as implant placement, the quote lists extraction separately at 55,000 HUF per tooth removed. There is no extraction charge if no tooth is removed." },
         { "q": "How much does tooth extraction or oral surgery hurt?", "a": "Not at all! We use the most advanced local anaesthetics, so you will feel only mild pressure or tension during the procedure." },
         { "q": "How long is recovery after wisdom tooth surgery?", "a": "The wound generally heals within a few days; sutures are removed one week after surgery." },
         { "q": "What can I eat after an extraction?", "a": "In the days after the procedure, avoid hot, spicy, small-seeded foods and dairy products." },

@@ -183,7 +183,7 @@
         { "title": "Fogpótlás koronával vagy híddal", "subtitle": "Fémkerámia és cirkónium koronák saját laborral", "price": "55.000 Ft-tól", "slug": "koronak-hidak" },
         { "title": "Gyökérkezelés", "subtitle": "Fájdalommentes fogmegmentés", "price": "10.000 Ft-tól", "slug": "gyokerkezeles" },
         { "title": "Esztétika & Prevenció", "subtitle": "Fogkőeltávolítás, fogfehérítés", "price": "15.000 Ft-tól", "slug": "esztetikai-fogaszat" },
-        { "title": "Szájsebészet és implantáció", "subtitle": "Bölcsességfog eltávolítása műtét nélkül", "price": "55.000 Ft", "slug": "szajsebeszet" },
+        { "title": "Szájsebészet és implantáció", "subtitle": "Fogeltávolítás szájsebésznél (foganként)", "price": "55.000 Ft", "slug": "szajsebeszet" },
         {"title": "Gyermekfogászat", "subtitle": "Tejfogtömés és barázdazárás", "price": "15.000 Ft-tól", "slug": "gyerekfogaszat"}
       ]
     },
@@ -559,15 +559,16 @@
         "id": "szajsebeszet",
         "title": "Szájsebészet és Implantáció",
         "items": [
-          { "name": "Egyszerű foghúzás", "price": "35.000 Ft", "slug": "foghuzas", "feeId": "simple-extraction" },
-          { "name": "Bölcsességfog eltávolítása műtét nélkül", "price": "55.000 Ft", "slug": "foghuzas", "feeId": "simple-wisdom" },
-          { "name": "Komplikált, műtéti fogeltávolítás", "price": "Egyedi ajánlat", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
-          { "name": "Bölcsességfog műtéti eltávolítása", "price": "Egyedi ajánlat", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Egyszerű foghúzás általános fogorvosnál (foganként)", "price": "35.000 Ft", "slug": "foghuzas", "feeId": "simple-extraction" },
+          { "name": "Bölcsességfog-húzás műtét nélkül általános fogorvosnál (foganként)", "price": "35.000 Ft", "slug": "foghuzas", "feeId": "simple-wisdom" },
+          { "name": "Fogeltávolítás szájsebésznél, beleértve a műtét nélküli bölcsességfog-húzást (foganként)", "price": "55.000 Ft", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
+          { "name": "Műtéti bölcsességfog-eltávolítás szájsebésznél (foganként)", "price": "55.000 Ft", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Nagy műtéti bölcsességfog-eltávolítás előzetes egyeztetéssel (foganként)", "price": "Egyedi ajánlat", "slug": "szajsebeszet", "feeId": "major-surgical-wisdom" },
           { "name": "Gyökércsúcs rezekció", "price": "55.000 Ft", "slug": "szajsebeszet" },
           { "name": "DIO Implantátum", "price": "240.000 Ft", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
           { "name": "ALPHA BIO Implantátum", "price": "180.000 Ft", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Csontpótlás membránnal vagy anélkül, szükség esetén arcüregemeléssel (sinus lift)", "price": "Egyedi ajánlat", "slug": "szajsebeszet", "feeId": "bone-graft" },
-          { "name": "Nagy műtéti díj kizárólag implantáció részeként", "price": "Díjmentes" },
+          { "name": "Az implantátum beültetéséhez kapcsolódó műtéti felár (a foghúzás külön tétel)", "price": "Díjmentes" },
           {"name": "Gyógyulási csavar", "price": "Díjmentes"},
           {"name": "Technikai analóg", "price": "Díjmentes"},
           {"name": "Digitális szkennelés", "price": "Díjmentes"},
@@ -713,6 +714,7 @@
       ],
       "faqs": [
         { "q": "Mennyibe kerül egy implantátum?", "a": "Az Alpha Bio implantátum beültetése 180 000 Ft, a DIO-é 240 000 Ft darabonként. A felépítményre a vizsgálat után egyedi árajánlatot adunk. A korona implantátumon és saját fogon ugyanannyiba kerül. A fémkerámia korona 55 000 Ft, a cirkóniumkorona 65 000 Ft darabonként." },
+        { "q": "Az implantátum árában benne van a foghúzás is?", "a": "Ha a szájsebész a beültetéssel egy időben fogat is eltávolít, a húzás külön soron szerepel az árajánlatban. A díja eltávolított foganként 55 000 Ft. Ha nincs foghúzás, ezt a díjat nem számítjuk fel." },
         { "q": "Fáj a beültetés?", "a": "Helyi érzéstelenítést alkalmazunk, ezért a beavatkozás közbeni fájdalmat igyekszünk minimálisra csökkenteni. Nyomásérzés és átmeneti utópanasz előfordulhat." },
         { "q": "Meddig tart a gyógyulás?", "a": "A csontosodás általában 3-6 hónapot vesz igénybe." },
         { "q": "Mit nézzek meg az implantátumos fogpótlásra kapott árajánlatban?", "a": "Azonos számú implantátumot és azonos típusú pótlást hasonlítson össze. Ellenőrizze, hogy a terv a beültetés mellett tartalmazza-e a felépítményeket, a koronát vagy a fogsort és a szükséges kiegészítő beavatkozásokat. A Crown Dentalnál vizsgálat után írásos kezelési tervet és árajánlatot kap." }
@@ -934,8 +936,8 @@
     "foghuzas": {
       "heroBadge": "Kíméletes ellátás",
       "heroTitle": "Foghúzás",
-      "heroDesc": "Egyszerű és műtéti foghúzás Esztergomban. Tájékozódjon a vizsgálatról, a beavatkozás menetéről, a különböző díjakról és az időpontkérésről.",
-      "heroPriceLabel": "Egyszerű foghúzás",
+      "heroDesc": "Az egyszerű foghúzás díja Esztergomban általános fogorvosnál 35 000 Ft, szájsebésznél 55 000 Ft foganként. Ez a műtét nélküli bölcsességfog-húzásra is érvényes.",
+      "heroPriceLabel": "Egyszerű foghúzás általános fogorvosnál (foganként)",
       "heroPriceValue": "35.000 Ft",
       "problemTitle": "A Probléma: Menthetetlen fogak",
       "problemDesc": "Az erősen szuvasodott, letört, vagy mozgó fogak állandó gyulladást és fájdalmat okozhatnak, ráadásul a környező egészséges fogakat is veszélyeztetik.",
@@ -944,10 +946,11 @@
       "servicesBadge": "Beavatkozások",
       "servicesTitle": "A fogeltávolítás díjai",
       "services": [
-        { "title": "Egyszerű foghúzás", "desc": "Ha a fog jól hozzáférhető, sebészi feltárás nélkül eltávolítható.", "price": "35.000 Ft", "feeId": "simple-extraction" },
-        { "title": "Bölcsességfog eltávolítása műtét nélkül", "desc": "A már előtört, jól hozzáférhető bölcsességfogat az íny megnyitása nélkül távolítjuk el.", "price": "55.000 Ft", "feeId": "simple-wisdom" },
-        { "title": "Komplikált, műtéti fogeltávolítás", "desc": "Ha egy betört fog vagy gyökér egyszerű húzással nem távolítható el, sebészi feltárásra lehet szükség.", "price": "Egyedi ajánlat", "feeId": "surgical-extraction" },
-        { "title": "Bölcsességfog műtéti eltávolítása", "desc": "Ha a bölcsességfog műtéti feltárást igényel, a vizsgálat után egyedi árajánlatot adunk.", "price": "Egyedi ajánlat", "feeId": "surgical-wisdom" }
+        { "title": "Egyszerű foghúzás", "desc": "Az általános fogorvos a jól hozzáférhető fogat műtéti feltárás nélkül távolítja el.", "price": "35.000 Ft foganként", "feeId": "simple-extraction" },
+        { "title": "Bölcsességfog-húzás műtét nélkül", "desc": "Ha az általános fogorvos a bölcsességfogat műtét nélkül el tudja távolítani, az egyszerű foghúzás díja érvényes.", "price": "35.000 Ft foganként", "feeId": "simple-wisdom" },
+        { "title": "Fogeltávolítás szájsebésznél", "desc": "Ez a díj vonatkozik a műtét nélkül eltávolítható bölcsességfogra is, ha a húzást a szájsebész végzi.", "price": "55.000 Ft foganként", "feeId": "surgical-extraction" },
+        { "title": "Műtéti bölcsességfog-eltávolítás", "desc": "A szájsebész szokásos műtéti díja a fog eltávolítását is tartalmazza. Ugyanarra a fogra külön húzási díjat nem számítunk fel.", "price": "55.000 Ft foganként", "feeId": "surgical-wisdom" },
+        { "title": "Nagy műtéti bölcsességfog-eltávolítás", "desc": "A szájsebész vizsgálat után dönti el, hogy nagy műtétre van-e szükség. Ilyenkor a beavatkozás előtt egyeztetjük Önnel az adott fog eltávolításának teljes díját.", "price": "Egyedi ajánlat", "feeId": "major-surgical-wisdom" }
       ],
       "benefitsTitle": "A biztonságos foghúzás",
       "benefitItems": [
@@ -966,7 +969,8 @@
       "ctaTitle": "Vessen véget a fogfájásnak!",
       "ctaDesc": "Kérjen vizsgálati időpontot. A fogorvos az eltávolítás előtt elmagyarázza a javasolt beavatkozást és annak várható díját.",
       "faqs": [
-        { "q": "Mennyibe kerül az egyszerű foghúzás és a bölcsességfog eltávolítása?", "a": "A Crown Dentalnál az egyszerű foghúzás díja foganként 35 000 Ft, a bölcsességfog eltávolítása műtét nélkül foganként 55 000 Ft. Ha műtéti feltárás szükséges, a vizsgálat után egyedi árajánlatot adunk." },
+        { "q": "Mennyibe kerül a foghúzás általános fogorvosnál és szájsebésznél?", "a": "Az általános fogorvosnál az egyszerű foghúzás foganként 35 000 Ft. Ez a díj a műtét nélkül eltávolítható bölcsességfogra is érvényes. Ha szájsebész végzi a húzást, a díj foganként 55 000 Ft, beleértve a szokásos műtéti bölcsességfog-eltávolítást is. Ha a szájsebész a vizsgálat alapján nagy műtétet javasol, a beavatkozás előtt egyedi árajánlatot egyeztetünk Önnel." },
+        { "q": "Az implantátum árában benne van a foghúzás is?", "a": "Ha a szájsebész a beültetéssel egy időben fogat is eltávolít, a húzás külön soron szerepel az árajánlatban. A díja eltávolított foganként 55 000 Ft. Ha nincs foghúzás, ezt a díjat nem számítjuk fel." },
         { "q": "Fáj a foghúzás?", "a": "Helyi érzéstelenítést alkalmazunk. Nyomást vagy feszítést érezhet, fájdalom esetén szóljon a fogorvosnak." },
         { "q": "Mit ehetek és ihatok a foghúzás után?", "a": "A húzást követően javasolt kerülni a tejtermékeket, apró magvas, valamint forró és fűszeres ételeket." },
         { "q": "Mikor moshatok újra fogat?", "a": "Fogat mosni már aznap este lehet és kell is, de a foghúzás helyét el kell kerülni, hogy a kialakult vérdugó ne sérüljön meg." },
@@ -1140,8 +1144,8 @@
     "szajsebeszet": {
       "heroBadge": "Biztonság és Szakértelem",
       "heroTitle": "Szájsebészet és bölcsességfog-eltávolítás",
-      "heroDesc": "Bölcsességfog-eltávolítás, műtéti foghúzás és gyökércsúcs-rezekció Esztergomban. Nézze meg a beavatkozások díját, és kérjen vizsgálati időpontot.",
-      "heroPriceLabel": "Bölcsességfog eltávolítása műtét nélkül",
+      "heroDesc": "A szájsebészi fogeltávolítás díja foganként 55 000 Ft. Ha a bölcsességfog eltávolítása nagy műtétet igényel, vizsgálat után előre egyeztetjük a díjat.",
+      "heroPriceLabel": "Fogeltávolítás szájsebésznél (foganként)",
       "heroPriceValue": "55.000 Ft",
       "problemTitle": "A Probléma: Gyulladások, fájó fogak",
       "problemDesc": "A félig kibújt, rossz irányba növő bölcsességfogak, a betört gyökerek vagy a krónikus gyulladások komoly fájdalmat és gócbetegségeket okozhatnak. Sokan halogatják a beavatkozást a fájdalomtól való félelem miatt.",
@@ -1150,10 +1154,11 @@
       "servicesBadge": "Beavatkozások",
       "servicesTitle": "Szájsebészeti kezelések és díjak",
       "services": [
-        { "title": "Egyszerű foghúzás", "desc": "Ha a fog jól hozzáférhető, sebészi feltárás nélkül eltávolítható.", "price": "35.000 Ft", "feeId": "simple-extraction" },
-        { "title": "Bölcsességfog eltávolítása műtét nélkül", "desc": "A már előtört, jól hozzáférhető bölcsességfogat az íny megnyitása nélkül távolítjuk el.", "price": "55.000 Ft", "feeId": "simple-wisdom" },
-        { "title": "Komplikált, műtéti fogeltávolítás", "desc": "Ha egy betört fog vagy gyökér egyszerű húzással nem távolítható el, sebészi feltárásra lehet szükség.", "price": "Egyedi ajánlat", "feeId": "surgical-extraction" },
-        { "title": "Bölcsességfog műtéti eltávolítása", "desc": "Ha a bölcsességfog műtéti feltárást igényel, a vizsgálat után egyedi árajánlatot adunk.", "price": "Egyedi ajánlat", "feeId": "surgical-wisdom" },
+        { "title": "Egyszerű foghúzás", "desc": "Az általános fogorvos a jól hozzáférhető fogat műtéti feltárás nélkül távolítja el.", "price": "35.000 Ft foganként", "feeId": "simple-extraction" },
+        { "title": "Bölcsességfog-húzás műtét nélkül", "desc": "Ha az általános fogorvos a bölcsességfogat műtét nélkül el tudja távolítani, az egyszerű foghúzás díja érvényes.", "price": "35.000 Ft foganként", "feeId": "simple-wisdom" },
+        { "title": "Fogeltávolítás szájsebésznél", "desc": "Ez a díj vonatkozik a műtét nélkül eltávolítható bölcsességfogra is, ha a húzást a szájsebész végzi.", "price": "55.000 Ft foganként", "feeId": "surgical-extraction" },
+        { "title": "Műtéti bölcsességfog-eltávolítás", "desc": "A szájsebész szokásos műtéti díja a fog eltávolítását is tartalmazza. Ugyanarra a fogra külön húzási díjat nem számítunk fel.", "price": "55.000 Ft foganként", "feeId": "surgical-wisdom" },
+        { "title": "Nagy műtéti bölcsességfog-eltávolítás", "desc": "A szájsebész vizsgálat után dönti el, hogy nagy műtétre van-e szükség. Ilyenkor a beavatkozás előtt egyeztetjük Önnel az adott fog eltávolításának teljes díját.", "price": "Egyedi ajánlat", "feeId": "major-surgical-wisdom" },
         { "title": "Gyökércsúcs rezekció", "desc": "A gyulladt gyökércsúcs sebészi eltávolítása, amellyel a problémás fog megmenthetővé válik.", "price": "55.000 Ft" },
         { "title": "Csontpótlás membrán nélkül", "desc": "A hiányzó csontot csontpótló anyaggal egészítjük ki az implantátum helyén.", "price": "Egyedi ajánlat", "feeId": "bone-graft" },
         { "title": "Csontpótlás membránnal", "desc": "A csontpótló anyagot védőmembránnal fedjük.", "price": "Egyedi ajánlat", "feeId": "bone-membrane" },
@@ -1177,7 +1182,8 @@
       "ctaTitle": "Kérdezze meg, milyen beavatkozásra lesz szüksége",
       "ctaDesc": "Ne szenvedjen tovább a fájó fogaktól! Foglaljon időpontot szakorvosi konzultációra, és bízza magát tapasztalt sebészeinkre.",
       "faqs": [
-        { "q": "Mikor érvényes a bölcsességfog eltávolítására megadott ár?", "a": "Az 55 000 Ft-os díj egy műtét nélkül eltávolítható bölcsességfogra vonatkozik. A fogorvos a vizsgálat és szükség esetén a röntgenfelvétel alapján dönti el, kell-e műtéti feltárás. A műtéti eltávolításra egyedi ajánlatot adunk." },
+        { "q": "Mennyibe kerül egy bölcsességfog eltávolítása?", "a": "Az általános fogorvosnál a bölcsességfog eltávolítása műtét nélkül 35 000 Ft foganként. Szájsebésznél a műtét nélküli és a szokásos műtéti eltávolítás díja egyaránt 55 000 Ft foganként. Ha a szájsebész a vizsgálat alapján nagy műtétet tart szükségesnek, előre egyeztetjük az egyedi díjat. Foganként egyetlen eltávolítási díj fizetendő." },
+        { "q": "Az implantátum árában benne van a foghúzás is?", "a": "Ha a szájsebész a beültetéssel egy időben fogat is eltávolít, a húzás külön soron szerepel az árajánlatban. A díja eltávolított foganként 55 000 Ft. Ha nincs foghúzás, ezt a díjat nem számítjuk fel." },
         { "q": "Mire számíthatok szájsebészeti műtét közben és után?", "a": "A beavatkozás helyi érzéstelenítésben történik. Közben nyomást érezhet, utána duzzanat vagy fájdalom jelentkezhet. A teendőket a kezelőorvos ismerteti." },
         { "q": "Mennyi a gyógyulási idő egy bölcsességfog műtét után?", "a": "A seb általában néhány nap alatt regenerálódik, a varratszedésre a műtétet követő egy hét múlva kerül sor." },
         { "q": "Mit ehetek egy foghúzás után?", "a": "A beavatkozás utáni napokban kerülje a forró, fűszeres, apró magvas ételeket és a tejtermékeket." },

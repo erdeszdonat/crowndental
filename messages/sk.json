@@ -183,7 +183,7 @@
         { "title": "Korunky a mostíky", "subtitle": "Kovokeramické a zirkónové korunky z vlastného laboratória", "price": "Od 55 000 HUF", "slug": "koronak-hidak" },
         { "title": "Koreňová liečba", "subtitle": "Bezbolestná záchrana zuba", "price": "Od 10 000 HUF", "slug": "gyokerkezeles" },
         { "title": "Estetika & Prevencia", "subtitle": "Čistenie zubného kameňa, bielenie", "price": "Od 15 000 HUF", "slug": "esztetikai-fogaszat" },
-        { "title": "Ústna chirurgia a implantáty", "subtitle": "Extrakcia zuba múdrosti bez operácie", "price": "55 000 Ft", "slug": "szajsebeszet" },
+        { "title": "Ústna chirurgia a implantáty", "subtitle": "Extrakcia u zubného chirurga (za zub)", "price": "55 000 Ft", "slug": "szajsebeszet" },
         {"title": "Detská stomatológia", "subtitle": "Výplne mliečnych zubov a pečatenie fisúr", "price": "Od 15 000 HUF", "slug": "gyerekfogaszat"}
       ]
     },
@@ -559,15 +559,16 @@
         "id": "szajsebeszet",
         "title": "Orálna chirurgia a implantológia",
         "items": [
-          { "name": "Jednoduchá extrakcia zuba", "price": "35 000 Ft", "slug": "foghuzas", "feeId": "simple-extraction" },
-          { "name": "Extrakcia zuba múdrosti bez operácie", "price": "55 000 Ft", "slug": "foghuzas", "feeId": "simple-wisdom" },
-          { "name": "Komplikovaná chirurgická extrakcia zuba", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
-          { "name": "Chirurgická extrakcia zuba múdrosti", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Jednoduchá extrakcia u všeobecného zubného lekára (za zub)", "price": "35 000 Ft", "slug": "foghuzas", "feeId": "simple-extraction" },
+          { "name": "Vybratie zuba múdrosti bez operácie u všeobecného zubného lekára (za zub)", "price": "35 000 Ft", "slug": "foghuzas", "feeId": "simple-wisdom" },
+          { "name": "Extrakcia u zubného chirurga vrátane vybratia zuba múdrosti bez operácie (za zub)", "price": "55 000 Ft", "slug": "szajsebeszet", "feeId": "surgical-extraction" },
+          { "name": "Bežné chirurgické vybratie zuba múdrosti u zubného chirurga (za zub)", "price": "55 000 Ft", "slug": "szajsebeszet", "feeId": "surgical-wisdom" },
+          { "name": "Rozsiahla operácia zuba múdrosti po predchádzajúcej dohode (za zub)", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "major-surgical-wisdom" },
           { "name": "Resekcia koreňového hrotu", "price": "55 000 Ft", "slug": "szajsebeszet" },
           { "name": "DIO Implantát", "price": "240 000 Ft", "highlight": true, "slug": "implantatum", "feeId": "dio-implant" },
           { "name": "ALPHA BIO Implantát", "price": "180 000 Ft", "slug": "implantatum", "feeId": "alpha-implant" },
           { "name": "Doplnenie kosti s membránou alebo bez nej, podľa potreby aj so sinus liftom", "price": "Individuálna ponuka", "slug": "szajsebeszet", "feeId": "bone-graft" },
-          { "name": "Poplatok za veľký chirurgický zákrok iba v rámci implantácie", "price": "Bezplatne" },
+          { "name": "Príplatok za chirurgické zavedenie implantátu (extrakciu účtujeme samostatne)", "price": "Bezplatne" },
           {"name": "Hojivá skrutka", "price": "Bezplatne"},
           {"name": "Laboratórny analóg", "price": "Bezplatne"},
           {"name": "Digitálne skenovanie", "price": "Bezplatne"},
@@ -713,6 +714,7 @@
       ],
       "faqs": [
         { "q": "Koľko stojí implantát?", "a": "Zavedenie jedného implantátu Alpha Bio stojí 180 000 Ft a DIO 240 000 Ft. Na nadstavbu vám po vyšetrení pripravíme individuálnu cenovú ponuku. Korunka stojí rovnako na implantáte ako na vlastnom zube. Kovokeramická korunka stojí 55 000 Ft a zirkónová 65 000 Ft za kus." },
+        { "q": "Je vybratie zuba zahrnuté v cene implantátu?", "a": "Ak zubný chirurg vyberie zub pri tej istej návšteve, pri ktorej zavádza implantát, v ponuke uvedieme extrakciu ako samostatnú položku vo výške 55 000 Ft za každý vybratý zub. Ak žiadny zub nevyberá, poplatok za extrakciu neúčtujeme." },
         { "q": "Bolí zavedenie?", "a": "Používame lokálnu anestéziu na minimalizáciu bolesti počas zákroku. Tlak a prechodné ťažkosti po zákroku sa môžu objaviť." },
         { "q": "Ako dlho trvá hojenie?", "a": "Oseointegrácia zvyčajne trvá 3–6 mesiacov." },
         { "q": "Ako porovnať cenové ponuky na zubnú náhradu na implantátoch?", "a": "Porovnajte ponuky na rovnaký počet implantátov a rovnaký typ náhrady. Overte si, či okrem zavedenia implantátov zahŕňajú aj nadstavby, korunku alebo protézu a potrebné doplnkové zákroky. V Crown Dental dostanete po vyšetrení písomný liečebný plán a cenovú ponuku." }
@@ -934,8 +936,8 @@
     "foghuzas": {
       "heroBadge": "Šetrná starostlivosť",
       "heroTitle": "Trhanie zuba",
-      "heroDesc": "Jednoduchá a chirurgická extrakcia zuba v Ostrihome. Zistite, ako prebieha návšteva, koľko stojí zákrok a ako si dohodnúť termín.",
-      "heroPriceLabel": "Jednoduchá extrakcia zuba",
+      "heroDesc": "Jednoduchá extrakcia v Ostrihome stojí u všeobecného zubného lekára 35 000 Ft a u zubného chirurga 55 000 Ft za zub. Platí to aj pre zuby múdrosti bez operácie.",
+      "heroPriceLabel": "Jednoduchá extrakcia u všeobecného zubného lekára (za zub)",
       "heroPriceValue": "35 000 Ft",
       "problemTitle": "Problém: Zuby, ktoré sa nedajú zachrániť",
       "problemDesc": "Silne zhryznuté, zlomené alebo pohyblivé zuby môžu spôsobovať neustály zápal a bolesť a ohrozovať okolité zdravé zuby.",
@@ -944,10 +946,11 @@
       "servicesBadge": "Zákroky",
       "servicesTitle": "Ceny extrakcie zubov",
       "services": [
-        { "title": "Jednoduchá extrakcia zuba", "desc": "Dobre prístupný zub môžeme vybrať bez narezenia ďasna.", "price": "35 000 Ft", "feeId": "simple-extraction" },
-        { "title": "Extrakcia zuba múdrosti bez operácie", "desc": "Prerezaný a dobre prístupný zub múdrosti možno vybrať bez narezenia ďasna.", "price": "55 000 Ft", "feeId": "simple-wisdom" },
-        { "title": "Komplikovaná chirurgická extrakcia zuba", "desc": "Ak sa zlomený zub alebo zvyšok koreňa nedá vybrať jednoduchou extrakciou, môže byť potrebný chirurgický zákrok.", "price": "Individuálna ponuka", "feeId": "surgical-extraction" },
-        { "title": "Chirurgická extrakcia zuba múdrosti", "desc": "Ak je potrebné chirurgické odstránenie zuba múdrosti, po vyšetrení vám pripravíme individuálnu cenovú ponuku.", "price": "Individuálna ponuka", "feeId": "surgical-wisdom" }
+        { "title": "Jednoduchá extrakcia zuba", "desc": "Všeobecný zubný lekár vyberie dobre prístupný zub bez chirurgického zákroku.", "price": "35 000 Ft za zub", "feeId": "simple-extraction" },
+        { "title": "Vybratie zuba múdrosti bez operácie", "desc": "Ak všeobecný zubný lekár vyberie zub múdrosti bez operácie, platí cena jednoduchej extrakcie.", "price": "35 000 Ft za zub", "feeId": "simple-wisdom" },
+        { "title": "Extrakcia u zubného chirurga", "desc": "Táto cena platí aj vtedy, keď zubný chirurg vyberie zub múdrosti bez operácie.", "price": "55 000 Ft za zub", "feeId": "surgical-extraction" },
+        { "title": "Chirurgické vybratie zuba múdrosti", "desc": "Cena za bežný chirurgický zákrok zahŕňa aj samotné vybratie zuba. Za ten istý zub neúčtujeme ďalší poplatok za extrakciu.", "price": "55 000 Ft za zub", "feeId": "surgical-wisdom" },
+        { "title": "Rozsiahla operácia zuba múdrosti", "desc": "Zubný chirurg po vyšetrení posúdi, či je potrebná rozsiahla operácia. Celkovú cenu za vybratie konkrétneho zuba si s vami dohodneme vopred.", "price": "Individuálna ponuka", "feeId": "major-surgical-wisdom" }
       ],
       "benefitsTitle": "Bezpečná extrakcia zuba",
       "benefitItems": [
@@ -966,7 +969,8 @@
       "ctaTitle": "Ukončite bolesť zubov!",
       "ctaDesc": "Požiadajte o termín vyšetrenia. Pred extrakciou vám zubný lekár vysvetlí navrhovaný postup a predpokladanú cenu.",
       "faqs": [
-        { "q": "Koľko stojí jednoduchá extrakcia zuba a vybratie zuba múdrosti?", "a": "V Crown Dental stojí jednoduchá extrakcia 35 000 Ft za zub. Vybratie zuba múdrosti bez operácie stojí 55 000 Ft za zub. Ak je potrebný chirurgický zákrok, po vyšetrení pripravíme individuálnu cenovú ponuku." },
+        { "q": "Od čoho závisí cena vybratia zuba?", "a": "U všeobecného zubného lekára stojí jednoduchá extrakcia 35 000 Ft za zub vrátane zuba múdrosti bez operácie. U zubného chirurga je cena 55 000 Ft za zub aj pri bežnom chirurgickom vybratí zuba múdrosti. Ak chirurg po vyšetrení odporučí rozsiahlu operáciu, vopred s vami preberieme individuálnu cenovú ponuku." },
+        { "q": "Je vybratie zuba zahrnuté v cene implantátu?", "a": "Ak zubný chirurg vyberie zub pri tej istej návšteve, pri ktorej zavádza implantát, v ponuke uvedieme extrakciu ako samostatnú položku vo výške 55 000 Ft za každý vybratý zub. Ak žiadny zub nevyberá, poplatok za extrakciu neúčtujeme." },
         { "q": "Bolí vybratie zuba?", "a": "Používame lokálnu anestéziu. Môžete cítiť tlak alebo napätie. Ak pocítite bolesť, povedzte to zubnému lekárovi." },
         { "q": "Čo môžem jesť a piť po extrakcii?", "a": "Odporúča sa vyhýbať mliečnym výrobkom, jedlám s malými semienkami a horúcim alebo korenistým jedlám." },
         { "q": "Kedy si môžem znovu čistiť zuby?", "a": "Zuby si môžete a mali by ste si čistiť už v ten istý večer, ale vyhnite sa miestu extrakcie, aby sa nenarušila krvná zrazenina." },
@@ -1140,8 +1144,8 @@
     "szajsebeszet": {
       "heroBadge": "Bezpečnosť a odbornosť",
       "heroTitle": "Stomatochirurgia",
-      "heroDesc": "Vyberanie zubov múdrosti, chirurgické extrakcie a resekcie koreňového hrotu v Ostrihome. Pozrite si ceny výkonov a dohodnite si vyšetrenie.",
-      "heroPriceLabel": "Extrakcia zuba múdrosti bez operácie",
+      "heroDesc": "Extrakcia u zubného chirurga stojí 55 000 Ft za zub. Pri rozsiahlej operácii zuba múdrosti si cenu po vyšetrení dohodneme vopred.",
+      "heroPriceLabel": "Extrakcia u zubného chirurga (za zub)",
       "heroPriceValue": "55 000 Ft",
       "problemTitle": "Problém: Zápaly, bolestivé zuby",
       "problemDesc": "Čiastočne prederastené zuby múdrosti rastúce nesprávnym smerom, zaklinené korene alebo chronické zápaly môžu spôsobovať silnú bolesť a fokusové infekcie. Mnohí odkladajú zákrok zo strachu z bolesti.",
@@ -1150,10 +1154,11 @@
       "servicesBadge": "Zákroky",
       "servicesTitle": "Chirurgické zákroky a ich ceny",
       "services": [
-        { "title": "Jednoduchá extrakcia zuba", "desc": "Dobre prístupný zub môžeme vybrať bez narezenia ďasna.", "price": "35 000 Ft", "feeId": "simple-extraction" },
-        { "title": "Extrakcia zuba múdrosti bez operácie", "desc": "Prerezaný a dobre prístupný zub múdrosti možno vybrať bez narezenia ďasna.", "price": "55 000 Ft", "feeId": "simple-wisdom" },
-        { "title": "Komplikovaná chirurgická extrakcia zuba", "desc": "Ak sa zlomený zub alebo zvyšok koreňa nedá vybrať jednoduchou extrakciou, môže byť potrebný chirurgický zákrok.", "price": "Individuálna ponuka", "feeId": "surgical-extraction" },
-        { "title": "Chirurgická extrakcia zuba múdrosti", "desc": "Ak je potrebné chirurgické odstránenie zuba múdrosti, po vyšetrení vám pripravíme individuálnu cenovú ponuku.", "price": "Individuálna ponuka", "feeId": "surgical-wisdom" },
+        { "title": "Jednoduchá extrakcia zuba", "desc": "Všeobecný zubný lekár vyberie dobre prístupný zub bez chirurgického zákroku.", "price": "35 000 Ft za zub", "feeId": "simple-extraction" },
+        { "title": "Vybratie zuba múdrosti bez operácie", "desc": "Ak všeobecný zubný lekár vyberie zub múdrosti bez operácie, platí cena jednoduchej extrakcie.", "price": "35 000 Ft za zub", "feeId": "simple-wisdom" },
+        { "title": "Extrakcia u zubného chirurga", "desc": "Táto cena platí aj vtedy, keď zubný chirurg vyberie zub múdrosti bez operácie.", "price": "55 000 Ft za zub", "feeId": "surgical-extraction" },
+        { "title": "Chirurgické vybratie zuba múdrosti", "desc": "Cena za bežný chirurgický zákrok zahŕňa aj samotné vybratie zuba. Za ten istý zub neúčtujeme ďalší poplatok za extrakciu.", "price": "55 000 Ft za zub", "feeId": "surgical-wisdom" },
+        { "title": "Rozsiahla operácia zuba múdrosti", "desc": "Zubný chirurg po vyšetrení posúdi, či je potrebná rozsiahla operácia. Celkovú cenu za vybratie konkrétneho zuba si s vami dohodneme vopred.", "price": "Individuálna ponuka", "feeId": "major-surgical-wisdom" },
         { "title": "Resekcia koreňového hrotu", "desc": "Chirurgické odstránenie zapáleného koreňového hrotu, čím sa zachráni problematický zub.", "price": "55 000 Ft" },
         { "title": "Doplnenie kosti bez membrány", "desc": "Chýbajúcu kosť v mieste plánovaného implantátu doplníme kostným materiálom.", "price": "Individuálna ponuka", "feeId": "bone-graft" },
         { "title": "Doplnenie kosti s membránou", "desc": "Kostný materiál prekryjeme ochrannou membránou.", "price": "Individuálna ponuka", "feeId": "bone-membrane" },
@@ -1177,7 +1182,8 @@
       "ctaTitle": "Informujte sa o možnostiach ošetrenia",
       "ctaDesc": "Netrpte ďalej bolestivými zubmi! Rezervujte si špecialistickú konzultáciu a zverejte sa našim skúseným chirurgom.",
       "faqs": [
-        { "q": "Kedy platí uvedená cena za vybratie zuba múdrosti?", "a": "Cena 55 000 Ft platí za vybratie jedného zuba múdrosti bez operácie. Lekár pri vyšetrení a podľa potreby aj na základe röntgenovej snímky posúdi, či je potrebný chirurgický zákrok. Na chirurgické odstránenie pripravíme individuálnu ponuku." },
+        { "q": "Koľko stojí vybratie zuba múdrosti?", "a": "Vybratie zuba múdrosti bez operácie stojí u všeobecného zubného lekára 35 000 Ft za zub. U zubného chirurga stojí bežné vybratie s operáciou aj bez nej 55 000 Ft za zub. Ak chirurg po vyšetrení určí, že je potrebná rozsiahla operácia, vopred s vami dohodneme individuálnu cenu. Za každý zub účtujeme len jednu extrakciu." },
+        { "q": "Je vybratie zuba zahrnuté v cene implantátu?", "a": "Ak zubný chirurg vyberie zub pri tej istej návšteve, pri ktorej zavádza implantát, v ponuke uvedieme extrakciu ako samostatnú položku vo výške 55 000 Ft za každý vybratý zub. Ak žiadny zub nevyberá, poplatok za extrakciu neúčtujeme." },
         { "q": "Čo môžem očakávať počas chirurgického zákroku a po ňom?", "a": "Zákrok prebieha v lokálnej anestézii. Počas ošetrenia môžete cítiť tlak, po ňom sa môže objaviť opuch alebo bolesť. Lekár vám vysvetlí, ako sa starať o ranu." },
         { "q": "Ako dlho trvá zotavenie po operácii zuba múdrosti?", "a": "Rana sa zvyčajne zahojí za niekoľko dní; stehy sa vyberajú týždeň po operácii." },
         { "q": "Čo môžem jesť po extrakcii?", "a": "V dňoch po zákroku sa vyhýbajte horúcim, korenistým jedlám s malými semienkami a mliečnym výrobkom." },

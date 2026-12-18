@@ -111,9 +111,20 @@ try {
     assert.match(await price(), /760000/);
     await select.nth(2).selectOption('composite');
     assert.match(await price(), /580000/);
+    assert.equal(await select.last().inputValue(), '0');
+    await select.last().selectOption('3');
+    assert.match(await price(), /165000.*745000/);
+    await select.nth(4).selectOption('0');
+    assert.doesNotMatch(await price(), /\d/);
+    await select.nth(4).selectOption('2');
+    assert.equal(await select.last().inputValue(), '0');
+    assert.match(await price(), /580000/);
+    await select.last().selectOption('1');
+    assert.match(await price(), /55000.*635000/);
     await verifyQuote();
     await screenshot(locale + '-retained-mobile');
     await card.locator('button[aria-pressed]').nth(1).click();
+    assert.equal(await select.last().inputValue(), '0');
     await select.first().selectOption('compare');
     await select.nth(1).selectOption('4');
     assert.match(await price(), /720000/);
@@ -131,6 +142,8 @@ try {
     assert.match(await price(), /2400€/);
     await verifyQuote();
     assert.match(await price(), /720000/);
+    await select.last().selectOption('2');
+    assert.match(await price(), /110000.*275€.*830000.*1070000/);
     await fit(locale);
     await euro.click();
     assert.doesNotMatch(await price(), /€/);
@@ -186,6 +199,7 @@ try {
             assert.match(await price(), /235000/);
             assert.match(await price(), /295000/);
           }
+          await select.last().selectOption('3');
           await card.locator('a[href="' + target + '"]').click();
           const shared = page.locator('section[aria-labelledby="booking-estimate"] p');
           await shared.waitFor();
@@ -194,8 +208,8 @@ try {
           assert.ok((await shared.innerText()).includes(subtotal));
           assert.ok((await shared.innerText()).includes(quote));
           const details = (await shared.innerText()).replace(/[.,\s]/g, '');
-          if (value === 'retained') assert.match(details, /Multi-unit.*560000/);
-          else assert.match(details, /AlphaBio.*235000.*DIO.*295000/);
+          if (value === 'retained') assert.match(details, /Multi-unit.*165000.*725000/);
+          else assert.match(details, /165000.*AlphaBio.*400000.*DIO.*460000/);
         }
       }
     }

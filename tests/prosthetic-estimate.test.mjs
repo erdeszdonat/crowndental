@@ -43,6 +43,9 @@ test('only visible fields are accepted, including whole implant counts from 1 to
     { ...crowned, crownCount: 17 }, { ...crowned, crown: 'none' }, { ...crowned, crown: 'metal' },
     { ...crowned, abutmentCount: 48 }, { ...crowned, crownCount: 0 }, { ...crowned, abutment: 'standard+multi' },
     { ...crowned, summaryHu: 'fake' }, { ...crowned, total: 1 }, { ...crowned, base: 'metal' },
+    ...[-1, 1.5, '2', 33, Infinity, NaN, null].map(extractionCount => ({ ...crowned, extractionCount })),
+    { ...retained, extractionCount: 1, extractionPrice: 1 }, { ...quote('retained'), extractionCount: 2 },
+    { ...quote('metal', 'both'), extractionCount: 1 }, { ...quote('reline'), extractionCount: 1 },
   ]) assert.equal(parseEstimate(candidate), null, JSON.stringify(candidate));
 });
 
@@ -133,6 +136,35 @@ test('retained denture subtotals include implants once and dentures per jaw, exc
   }
 });
 
+test('only selected same-visit extractions are added once per tooth and itemised in the booking estimate', () => {
+  for (const plan of [implant('alpha', 1), crowned, { ...retained, jaw: 'both', brand: 'compare' }]) {
+    const original = estimateFees(plan);
+    assert.deepEqual(plain(estimateFees({ ...plan, extractionCount: 0 })), plain(original));
+    for (const extractionCount of [1, 3, 32]) {
+      const selected = { ...plan, extractionCount };
+      assert.deepEqual(plain(parseEstimate(selected)), selected);
+      const fees = estimateFees(selected);
+      const amount = extractionCount * 55000;
+      assert.deepEqual(plain(fees.parts.filter(part => part.type === 'extraction')), [
+        { type: 'extraction', count: extractionCount, cost: { min: amount, max: amount } },
+      ]);
+      for (const [i, option] of fees.options.entries()) {
+        assert.equal(option.total.min, original.options[i].total.min + amount);
+        assert.equal(option.total.max, original.options[i].total.max + amount);
+      }
+      for (const locale of locales) {
+        const label = estimateLabels[locale].extraction;
+        const lines = estimateSummary(selected, locale).split('\n');
+        assert.equal(lines.length, 3);
+        assert.ok(lines[1].startsWith(extractionCount + ' × ' + label));
+        assert.ok(lines[1].replace(/\D/g, '').endsWith(String(amount)));
+        assert.ok(lines[2].startsWith(estimateLabels[locale].subtotal));
+        assert.ok(!estimateSummary(plan, locale).includes(label));
+      }
+    }
+  }
+});
+
 test('changing the abutment type or count never changes the public subtotal or adds a price to booking summaries', () => {
   for (const plan of [crowned, retained]) {
     const baseline = estimateFees({ ...plan, abutment: 'skip', abutmentCount: 0 });
@@ -162,6 +194,7 @@ test('all four public price lists agree with the calculator in HUF and at the sa
     'dio-implant': compared.options[1].base, 'alpha-implant': compared.options[0].base,
     'metal-ceramic-crown': estimateFees(crowned).parts[0].cost,
     'zirconia-crown': estimateFees({ ...crowned, crown: 'zirconia' }).parts[0].cost,
+    'surgical-extraction': estimateFees({ ...implant('alpha', 1), extractionCount: 1 }).parts[0].cost,
   };
   for (const locale of locales) {
     const categories = JSON.parse(read('messages/' + locale + '.json')).treatments.priceCategories;

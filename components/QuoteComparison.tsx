@@ -1,7 +1,7 @@
 import { Calendar, CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { QuoteResult } from '@/lib/quotePricing';
-import { quoteResultCopy } from '@/lib/quoteCopy';
+import { extractionBreakdown, quoteResultCopy } from '@/lib/quoteCopy';
 
 type Locale = keyof typeof quoteResultCopy;
 
@@ -50,6 +50,7 @@ export default function QuoteComparison({ result, locale, heading, treatmentLabe
                 <th scope="row" className="py-3 pr-2 font-medium text-slate-800">{item.name}</th>
                 <td className="py-3 px-1 text-right text-slate-500">{money(item.competitorPrice)}</td>
                 <td className={`py-3 pl-2 text-right font-bold ${item.ourPriceMax === 0 ? 'text-emerald-700' : 'text-sky-700'}`}>
+                  {extractionBreakdown(item, formatter)}
                   {item.includedInPackage ? copy.included : range(item.ourPriceMin, item.ourPriceMax)}
                 </td>
               </tr>
