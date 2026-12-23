@@ -41,6 +41,7 @@ export const nfcCopy = {
     serviceNote:
       "A kezelés lehetőségeit és pontos árát személyes állapotfelmérés alapján egyeztetjük.",
     selected: "Választott kolléga",
+    specialist: "Hozzá kér időpontot",
     address: "Itt várjuk",
     back: "Vissza a Crown Dental oldalára",
   },
@@ -86,6 +87,7 @@ export const nfcCopy = {
     serviceNote:
       "Treatment options and the exact price are discussed after an in-person assessment.",
     selected: "Selected colleague",
+    specialist: "Your appointment request is for",
     address: "Visit us here",
     back: "Back to Crown Dental",
   },
@@ -132,6 +134,7 @@ export const nfcCopy = {
     serviceNote:
       "Možnosti ošetrenia a presnú cenu dohodneme po osobnom vyšetrení.",
     selected: "Vybraná kolegyňa",
+    specialist: "Žiadate o termín u",
     address: "Tu vás privítame",
     back: "Späť na Crown Dental",
   },
@@ -178,6 +181,7 @@ export const nfcCopy = {
     serviceNote:
       "Behandlungsmöglichkeiten und den genauen Preis besprechen wir nach einer persönlichen Untersuchung.",
     selected: "Gewählte Kollegin",
+    specialist: "Ihre Terminanfrage für",
     address: "Hier erwarten wir Sie",
     back: "Zurück zu Crown Dental",
   },

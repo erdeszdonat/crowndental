@@ -34,6 +34,11 @@ const staticPaths = [
 
 // Date of the last substantive content update, independent of rebuilds.
 const updatedPages: Partial<Record<string, string>> = {
+  'idopont': '2026-12-23',
+  'kezelesek/lagylezer-terapia': '2026-12-23',
+  'kezelesek/apdt': '2026-12-23',
+  'kezelesek/air-polishing': '2026-12-23',
+  'kezelesek/premium-biofilm-terapia': '2026-12-23',
   '': '2026-12-18',
   'kezelesek': '2026-12-18',
   'kezelesek/fogsor': '2026-12-18',

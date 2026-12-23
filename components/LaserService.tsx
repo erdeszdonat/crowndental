@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import ClinicPhoneLinks from './ClinicPhoneLinks';
+import BookingSpecialist from './BookingSpecialist';
 import { buildFaqJsonLd } from '@/lib/faqSchema';
 import { laserContent } from '@/lib/laserContent';
 import { laserGuideSlugs, type LaserGuideKey } from '@/lib/laserGuides';
@@ -71,6 +72,7 @@ export default function LaserService({ language, slug }: { language: string; slu
                 <dd className="mt-1 text-3xl font-bold tracking-tight">{laserFee(locale, featured.price)}</dd>
               </dl>
               <p className="mt-3 text-sm leading-relaxed text-[var(--crown-muted)]">{service.featuredNote}</p>
+              <BookingSpecialist locale={locale} treatment={apdt ? 'apdt' : 'lagylezer'} />
               <div className="crown-actions">
                 <Link className="crown-button" href={apdt ? booking : prefix + laserBookingPath('afta')}>
                   {service.cta}<ArrowUpRight size={18} aria-hidden />

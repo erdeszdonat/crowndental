@@ -13,13 +13,13 @@ import { useTranslations, useLocale } from 'next-intl';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
 import { bookingLabels } from '@/lib/bookingLabels';
-import { getHygienist, HYGIENISTS, hygieneTreatmentId } from '@/lib/nfcCards';
+import { getHygienist, HYGIENISTS, hygieneTreatmentId, specialistForTreatment } from '@/lib/nfcCards';
 import { nfcCopy } from '@/lib/nfcCopy';
 import { bookingTreatmentIds, type BookingTreatmentId } from '@/lib/bookingTreatment';
 import { getAppointmentClinic } from '@/lib/appointmentClinics';
 import { diagnosticClinicId, diagnosticScans, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
 import { isLaserTreatmentId, laserBookingOptions } from '@/lib/laserBooking';
-import { isItopVisit, itopCopy, itopFees, itopPractitioner } from '@/lib/itop';
+import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { bookingContactErrors, bookingContactFields, invalidBookingContacts, type BookingContactField } from '@/lib/bookingContact';
 import { bookingOptionsCopy, callbackLabels, callbackWindows, parseCallbackWindow, type CallbackWindow } from '@/lib/bookingCallback';
@@ -192,6 +192,8 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       setSmileSelection(selection);
       setFormData(prev => ({ ...prev, treatment: selection.treatment }));
       onTreatmentChange?.(selection.treatment);
+      setHygienist('');
+      setLaserArea('');
       setUpgradeRequested(false);
       setSubmitError(null);
       setStep(2);
@@ -209,9 +211,11 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const treatmentLabels = bookingLabels(safeLocale, t.raw('treatments'));
   const isOther = formData.treatment === 'egyeb';
   const upgrade = hygieneUpgradeFor(formData.treatment);
+  const upgradePractitioner = upgrade ? getHygienist(specialistForTreatment(upgrade.target)) : null;
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
-  const canChooseHygienist = !!hygieneTreatmentId(selectedTreatment) && !isItopVisit(selectedTreatment);
-  const practitioner = getHygienist(isItopVisit(selectedTreatment) ? itopPractitioner : canChooseHygienist ? hygienist : null);
+  const specialist = specialistForTreatment(selectedTreatment);
+  const canChooseHygienist = !specialist && !!hygieneTreatmentId(selectedTreatment);
+  const practitioner = getHygienist(specialist ?? (canChooseHygienist ? hygienist : null));
   const attachedEstimate = estimate?.kind === selectedTreatment ? estimate : null;
   const diagnosticClinic = isDiagnosticTreatmentId(selectedTreatment) ? getAppointmentClinic(diagnosticClinicId) : null;
   const scan = diagnosticScans.find(scan => scan.id === selectedTreatment);
@@ -435,9 +439,13 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                   <p id="booking-person-location" className="crown-booking-note mt-2">{hygieneCopy.personalLocationNote}</p>
                 </div>
               )}
-              {isItopVisit(selectedTreatment) && <p className="rounded-xl bg-sky-50 p-4 text-slate-800">
-                <strong>{hygieneFee(safeLocale, itopFees[selectedTreatment])}</strong> · {selectedTreatment === 'itop' ? itopCopy[safeLocale].first : itopCopy[safeLocale].control} {itopCopy[safeLocale].bookingNote}
-              </p>}
+              {specialist && !laser && <div className="rounded-xl bg-[var(--crown-surface)] p-4 text-sm" aria-live="polite">
+                <p>{hygieneCopy.specialist} · <strong>{practitioner?.name}</strong></p>
+                {isItopVisit(selectedTreatment) && <p className="mt-2">
+                  <strong>{hygieneFee(safeLocale, itopFees[selectedTreatment])}</strong> · {selectedTreatment === 'itop' ? itopCopy[safeLocale].first : itopCopy[safeLocale].control}
+                </p>}
+                <p className="crown-booking-note mt-2">{hygieneCopy.personalLocationNote}</p>
+              </div>}
               {['fogszabalyozas', 'fogszabalyozo-kezeles', 'implantatum', 'koronak-hidak', 'fogsor'].includes(selectedTreatment) && <p className="text-sm text-slate-700">
                 {['fogszabalyozas', 'fogszabalyozo-kezeles'].includes(selectedTreatment) ? itopCopy[safeLocale].braces : itopCopy[safeLocale].restoration} · <Link className="font-semibold text-sky-800 underline" href={p + '/kezelesek/itop'}>{itopCopy[safeLocale].title}</Link>
               </p>}
@@ -451,11 +459,19 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                     <strong className="text-slate-950">{upgradePrice}</strong>
                     <span className="text-slate-700">{t('hygieneUpgrade.difference', { amount: hygieneFee(safeLocale, upgrade.difference) })}</span>
                   </p>
+                  {upgradePractitioner && upgradePractitioner.id !== practitioner?.id && (
+                    <p id="booking-upgrade-person" className="mt-2 text-sm text-slate-800">
+                      {hygieneCopy.role} · <strong>{upgradePractitioner.name}</strong>
+                    </p>
+                  )}
                   <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm font-semibold text-slate-950">
-                    <input type="checkbox" checked={upgradeRequested} aria-describedby="booking-upgrade-price"
+                    <input type="checkbox" checked={upgradeRequested}
+                      aria-describedby={upgradePractitioner && upgradePractitioner.id !== practitioner?.id ? 'booking-upgrade-price booking-upgrade-person' : 'booking-upgrade-price'}
                       className="h-5 w-5 shrink-0 accent-sky-700"
                       onChange={event => {
                         idempotencyKeyRef.current = null;
+                        setSubmitError(null);
+                        setHygienist('');
                         setUpgradeRequested(event.currentTarget.checked);
                       }} />
                     {t(`hygieneUpgrade.${upgrade.target}.choice`)}
@@ -482,6 +498,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
               <strong>{treatmentLabel}</strong>
               <button type="button" className="min-h-11 text-sm font-semibold text-[var(--crown-accent)] underline" onClick={editTreatment}>{t('laser.change')}</button>
             </div>}
+            {practitioner && <p className="text-sm" aria-live="polite">{hygieneCopy.specialist} · <strong>{practitioner.name}</strong></p>}
             {laser !== 'afta' && <>
               <label htmlFor="booking-laser-area" className="crown-field-label">{t(`laser.${laser}`)}</label>
               <select id="booking-laser-area" className="crown-input" value={laserVisit?.id ?? ''}
@@ -524,7 +541,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                 <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-[var(--crown-line)] bg-[var(--crown-surface)] px-4 py-2 text-sm [overflow-wrap:anywhere]">
                   <p aria-live="polite">
                     <strong>{treatmentLabel}</strong>
-                    {practitioner && <span className="mt-1 block">{hygieneCopy.selected} · {practitioner.name}</span>}
+                    {practitioner && <span className="mt-1 block">{specialist ? hygieneCopy.specialist : hygieneCopy.selected} · {practitioner.name}</span>}
                     {countLabel && <span className="mt-1 block">{countLabel}</span>}
                     {upgradeRequested && upgrade && <span className="mt-1 block">{upgradePrice}</span>}
                   </p>

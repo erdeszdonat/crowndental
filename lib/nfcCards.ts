@@ -1,6 +1,7 @@
 import { getAppointmentClinic } from "./appointmentClinics";
 import { isBookingTreatmentId } from "./bookingTreatmentIds";
 import { isItopVisit, itopPractitioner, itopVisits } from "./itop";
+import { isLaserTreatmentId, laserBookingLabels, type LaserTreatmentId } from "./laserBooking";
 
 export const HYGIENISTS = [
   { id: "ujvari-lili", name: "Ujvári Lili" },
@@ -25,8 +26,21 @@ export const NFC_CARDS = [
 ] as const;
 export type NfcCard = (typeof NFC_CARDS)[number];
 export type NfcCardId = NfcCard["id"];
+// Use the very same service names as the regular booking form. Appointment
+// prices and durations are resolved separately from the chosen treatment area.
+const lasers = {
+  hu: laserBookingLabels("hu"), en: laserBookingLabels("en"),
+  sk: laserBookingLabels("sk"), de: laserBookingLabels("de"),
+};
+function laserNames(id: LaserTreatmentId) {
+  return { hu: lasers.hu[id], en: lasers.en[id], sk: lasers.sk[id], de: lasers.de[id] };
+}
+
 export const HYGIENE_TREATMENTS = {
   ...itopVisits,
+  afta: laserNames("afta"),
+  lagylezer: laserNames("lagylezer"),
+  apdt: laserNames("apdt"),
   fogfeherites: {
     hu: "Fogfehérítés",
     en: "Teeth whitening",
@@ -77,9 +91,17 @@ export function hygieneTreatmentId(value: unknown): HygieneTreatmentId | null {
     ? value as HygieneTreatmentId : null;
 }
 
+export function specialistForTreatment(id: unknown): HygienistId | null {
+  if (isLaserTreatmentId(id)) return "wierl-eva";
+  if (isItopVisit(id) || id === "air-polishing" || id === "premium-biofilm-terapia") return itopPractitioner;
+  return null;
+}
+
 export function cardTreatments(card: NfcCard) {
-  return Object.entries(HYGIENE_TREATMENTS).filter(([id]) =>
-    !isItopVisit(id) || !card.hygienistId || card.hygienistId === itopPractitioner);
+  return Object.entries(HYGIENE_TREATMENTS).filter(([id]) => {
+    const specialist = specialistForTreatment(id);
+    return !specialist || !card.hygienistId || card.hygienistId === specialist;
+  });
 }
 
 export function resolveHygieneBooking(hygienistId: unknown, treatmentId: unknown) {
@@ -87,10 +109,10 @@ export function resolveHygieneBooking(hygienistId: unknown, treatmentId: unknown
   if (!hygiene) return null;
   const person = getHygienist(hygienistId);
   if (hygienistId != null && hygienistId !== "" && !person) return null;
-  const itop = isItopVisit(hygiene);
-  if (itop && person && person.id !== itopPractitioner) return null;
+  const specialist = specialistForTreatment(hygiene);
+  if (specialist && person && person.id !== specialist) return null;
   return {
-    requested_hygienist_id: itop ? itopPractitioner : person?.id ?? null,
+    requested_hygienist_id: specialist ?? person?.id ?? null,
     requested_clinic_id: null,
     hygiene_treatment_id: hygiene,
   };

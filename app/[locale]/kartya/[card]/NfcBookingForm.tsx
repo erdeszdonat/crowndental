@@ -12,13 +12,14 @@ import { readCancellationAcceptance, useCancellationSubmit } from "@/components/
 import {
   getHygienist,
   hygieneTreatmentId,
+  specialistForTreatment,
   HYGIENISTS,
   HYGIENE_TREATMENTS,
   cardTreatments,
   type NfcCard,
 } from "@/lib/nfcCards";
 import { hygieneFee } from "@/lib/hygiene";
-import { isItopVisit, itopCopy, itopFees, itopPractitioner } from "@/lib/itop";
+import { isItopVisit, itopCopy, itopFees } from "@/lib/itop";
 import { nfcCopy } from "@/lib/nfcCopy";
 import { bookingAnalyticsContext } from "@/lib/firstPartyAnalytics";
 import { ANALYTICS_READY_EVENT, trackSiteEvent, rememberBookingSource } from "@/lib/siteAnalytics";
@@ -28,9 +29,9 @@ const subscribeToHydration = () => () => {};
 const clinicTreatments = [...bookingTreatmentIds, "fogekszer", "konzultacio"] as const;
 type Group = keyof typeof nfcCopy.hu.groups;
 function treatmentGroup(id: string): Group {
+  if (isLaserTreatmentId(id)) return "laser";
   if (hygieneTreatmentId(id)) return "hygiene";
   if (isDiagnosticTreatmentId(id)) return "diagnostics";
-  if (isLaserTreatmentId(id)) return "laser";
   if (["implantatum", "koronak-hidak", "fogsor", "fogtechnikai-megoldasok"].includes(id)) return "restorative";
   if (["fogszabalyozas", "fogszabalyozo-kezeles", "direkt-hej", "indirekt-hej", "hollywood-mosoly", "esztetikai-fogaszat"].includes(id)) return "aesthetic";
   return "general";
@@ -55,7 +56,8 @@ export default function NfcBookingForm({
   const [treatment, setTreatment] = useState("");
   const [person, setPerson] = useState("");
   const [laserArea, setLaserArea] = useState("");
-  const fixedPerson = card.hygienistId ?? (isItopVisit(treatment) ? itopPractitioner : null);
+  const specialist = specialistForTreatment(treatment);
+  const fixedPerson = card.hygienistId ?? specialist;
   const canChoosePerson = !fixedPerson && !!hygieneTreatmentId(treatment);
   const practitioner = getHygienist(fixedPerson ?? (canChoosePerson ? person : null));
   const labels: Record<string, string> = card.hygienistId
@@ -269,16 +271,21 @@ export default function NfcBookingForm({
                 <div>
                   <label htmlFor="nfc-laser-area" className="crown-field-label">{t(`laser.${laser}`)}</label>
                   <select id="nfc-laser-area" className="crown-input min-w-0 max-w-full truncate"
-                    value={laserArea} onChange={event => setLaserArea(event.currentTarget.value)}>
+                    value={laserArea} onChange={event => {
+                      const area = event.currentTarget.value;
+                      if (area === "afta") chooseTreatment("afta");
+                      else setLaserArea(area);
+                    }}>
                     <option value="">{t("laser.undecided")}</option>
+                    {laser === "lagylezer" && <option value="afta">{labels.afta}</option>}
                     {laserOptions.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
                   </select>
                 </div>
               )}
               {laserVisit && <p className="text-sm font-semibold" aria-live="polite">{laserVisit.formattedFee}</p>}
               {fixedPerson && (
-                <div className="rounded-xl border-l-2 border-[#b39860] bg-[#f7f4ec] px-4 py-3 text-sm">
-                  <p>{copy.selected}</p>
+                <div className="rounded-xl border-l-2 border-[#b39860] bg-[#f7f4ec] px-4 py-3 text-sm" aria-live="polite">
+                  <p>{specialist ? copy.specialist : copy.selected}</p>
                   <p className="mt-1 font-bold">{practitioner?.name}</p>
                   {isItopVisit(treatment) && <p className="mt-2 leading-relaxed">
                     {treatment === "itop" ? itopCopy[locale].first : itopCopy[locale].control}
