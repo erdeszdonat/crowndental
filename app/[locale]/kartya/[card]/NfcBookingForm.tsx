@@ -14,7 +14,6 @@ import {
   hygieneTreatmentId,
   specialistForTreatment,
   HYGIENISTS,
-  HYGIENE_TREATMENTS,
   cardTreatments,
   type NfcCard,
 } from "@/lib/nfcCards";
@@ -26,7 +25,6 @@ import { ANALYTICS_READY_EVENT, trackSiteEvent, rememberBookingSource } from "@/
 
 type Locale = keyof typeof nfcCopy;
 const subscribeToHydration = () => () => {};
-const clinicTreatments = [...bookingTreatmentIds, "fogekszer", "konzultacio"] as const;
 type Group = keyof typeof nfcCopy.hu.groups;
 function treatmentGroup(id: string): Group {
   if (isLaserTreatmentId(id)) return "laser";
@@ -38,7 +36,7 @@ function treatmentGroup(id: string): Group {
 }
 const groups: Group[] = ["general", "restorative", "aesthetic", "hygiene", "diagnostics", "laser"];
 const groupedTreatments = groups.map(group => ({
-  group, ids: clinicTreatments.filter(id => id !== "egyeb" && treatmentGroup(id) === group),
+  group, ids: bookingTreatmentIds.filter(id => id !== "egyeb" && treatmentGroup(id) === group),
 }));
 
 export default function NfcBookingForm({
@@ -62,11 +60,7 @@ export default function NfcBookingForm({
   const practitioner = getHygienist(fixedPerson ?? (canChoosePerson ? person : null));
   const labels: Record<string, string> = card.hygienistId
     ? Object.fromEntries(cardTreatments(card).map(([id, names]) => [id, names[locale]]))
-    : {
-        ...bookingLabels(locale, t.raw("treatments")),
-        fogekszer: HYGIENE_TREATMENTS.fogekszer[locale],
-        konzultacio: HYGIENE_TREATMENTS.konzultacio[locale],
-      };
+    : bookingLabels(locale, t.raw("treatments"));
   const laser = isLaserTreatmentId(treatment) ? treatment : null;
   const laserOptions = laser ? laserBookingOptions(locale, laser) : [];
   const laserVisit = laser === "afta" ? laserOptions[0] : laserOptions.find(row => row.id === laserArea);

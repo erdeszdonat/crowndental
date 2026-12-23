@@ -113,7 +113,8 @@ try {
   for (const locale of ['hu', 'en', 'de', 'sk']) {
     const prefix = locale === 'hu' ? '' : '/' + locale;
     await open(prefix + '/idopont?kezeles=fogko', normal);
-    const expected = [...await treatmentValues(normalTreatment), 'fogekszer', 'konzultacio'].sort();
+    const expected = (await treatmentValues(normalTreatment)).sort();
+    for (const id of basic) assert.ok(expected.includes(id));
     assert.ok(expected.length > 30);
     const personField = normal.locator('#booking-person');
     const upgrade = normal.locator('input[aria-describedby~="booking-upgrade-price"]');
@@ -149,6 +150,15 @@ try {
     await normal.locator('#booking-name').waitFor();
     await assigned(normal, oxana);
     await submit(normal, locale, undefined, 'premium-biofilm-terapia', oxana);
+    for (const id of basic) {
+      await open(prefix + '/idopont', normal);
+      await normalTreatment.selectOption(id);
+      assert.deepEqual(await treatmentValues(personField), ['', ...people]);
+      await personField.selectOption('ujvari-lili');
+      await normal.locator('button[type=submit]').click();
+      await normal.locator('#booking-name').waitFor();
+      await submit(normal, locale, undefined, id, 'ujvari-lili');
+    }
     for (const laser of ['afta', 'lagylezer', 'apdt']) {
       await open(prefix + '/idopont?kezeles=' + laser, normal);
       await assigned(normal, eva);

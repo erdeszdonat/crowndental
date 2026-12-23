@@ -573,7 +573,7 @@ test('both clinic cards accept the complete appointment catalogue in all four la
     const labels = bookingLabels(locale, JSON.parse(read('messages/' + locale + '.json')).booking.treatments);
     for (const nfcCardId of ['belvaros', 'primas-sziget']) {
       const e = booking();
-      for (const treatmentId of [...bookingTreatmentIds, 'fogekszer', 'konzultacio']) {
+      for (const treatmentId of bookingTreatmentIds) {
         const response = await e.run({
           locale, nfcCardId, treatmentId, requestedHygienistId: null, hygieneTreatmentId: undefined,
           requestedClinicId: nfcCardId, treatment: 'CBCT (3D) felvétel', city: 'Budapest',
