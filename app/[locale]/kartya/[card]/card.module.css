@@ -70,6 +70,8 @@
 .sectionTitle h2 { font: 400 clamp(2rem, 3.6vw, 3.15rem)/1.08 var(--serif); letter-spacing: -.04em; margin: .8rem 0 1.7rem; }
 .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .shortcuts[data-personal="true"] { grid-template-columns: 1fr; }
+.shortcuts + .shortcuts { margin-top: 1.65rem; }
+.shortcuts h3 { font-size: 1rem; font-weight: 600; color: #835720; }
 .shortcuts a {
   display: flex; align-items: center; justify-content: space-between; gap: .45rem; font-size: .94rem;
   font-weight: 600; min-height: 4.2rem; line-height: 1.45; hyphens: auto; padding: 1rem .9rem 1rem 1.05rem;

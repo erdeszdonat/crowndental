@@ -1,10 +1,9 @@
 import { isCancellationVersion, cancellationCopy, cancellationNotice, hasCancellationAcceptance } from '@/lib/cancellationPolicy.mjs';
-import { isItopVisit } from '@/lib/itop';
 import { bookingLabels } from '@/lib/bookingLabels';
 import { isBookingTreatmentId } from '@/lib/bookingTreatmentIds';
-import { resolveNfcBooking, resolveHygieneBooking, hygieneTreatmentId, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
+import { resolveNfcBooking, resolveHygieneBooking, hygieneTreatmentId, specialistForTreatment, getRequestedBookingClinic, getHygienist, HYGIENE_TREATMENTS } from '@/lib/nfcCards';
 import { diagnosticBookingLabels, diagnosticClinicId, diagnosticIdFromLabel, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
-import { isLaserTreatmentId, laserRequestLabel } from '@/lib/laserBooking';
+import { isLaserTreatmentId, laserBookingOptions, laserRequestLabel } from '@/lib/laserBooking';
 import { parseCallbackWindow } from '@/lib/bookingCallback';
 import { estimateSummary, parseEstimate } from '@/lib/prostheticEstimate';
 import { getAppointmentClinic, getAppointmentContacts } from '@/lib/appointmentClinics';
@@ -91,6 +90,21 @@ async function sendBookingReceipt(booking: BookingReceipt, providerKey: string) 
   }, providerKey);
 }
 
+// Older forms sent only a translated treatment label. Never infer a
+// specialist from part of a free-text note or trust a client-supplied fee.
+function legacySpecialistVisit(label: string, locale: SupportedLocale) {
+  if (!label) return null;
+  for (const [id, names] of Object.entries(HYGIENE_TREATMENTS)) {
+    if (!specialistForTreatment(id)) continue;
+    if (names[locale] === label) return { id };
+    if (isLaserTreatmentId(id)) {
+      const area = laserBookingOptions(locale, id).find(row => row.label === label);
+      if (area) return { id, area: area.id };
+    }
+  }
+  return null;
+}
+
 function settleBookingIdempotency(idempotencyKey: string, payload: Record<string, unknown>, emailSent: boolean) {
   if (emailSent) completeIdempotency('booking', idempotencyKey, payload, 24 * 60 * 60_000);
   else releaseIdempotency('booking', idempotencyKey);
@@ -113,14 +127,19 @@ export async function POST(request: Request) {
     }
 
     const fromCard = body.nfcCardId !== undefined;
+    const locale = normalizeLocale(body.locale || body.marketingConsentLocale);
+    const suppliedTreatment = cleanText(body.treatment, 280);
     // Open personal/older card forms may still use the hygiene-only field.
-    const treatmentId: unknown = fromCard && body.treatmentId === undefined ? body.hygieneTreatmentId : body.treatmentId;
+    const suppliedId: unknown = body.treatmentId === undefined && (fromCard || specialistForTreatment(body.hygieneTreatmentId))
+      ? body.hygieneTreatmentId : body.treatmentId;
+    const legacy = suppliedId === undefined && !fromCard ? legacySpecialistVisit(suppliedTreatment, locale) : null;
+    const treatmentId = suppliedId === 'lagylezer-terapia' ? 'lagylezer' : suppliedId ?? legacy?.id;
     const hygieneId = hygieneTreatmentId(treatmentId);
     const nfc = fromCard ? resolveNfcBooking(body.nfcCardId, body.requestedHygienistId, treatmentId) : null;
     const conflictingHygiene = body.hygieneTreatmentId !== undefined &&
       (!hygieneId || hygieneTreatmentId(body.hygieneTreatmentId) !== hygieneId);
     const selectedHygienist = body.requestedHygienistId != null && body.requestedHygienistId !== '';
-    const needsHygieneBooking = !fromCard && (isItopVisit(treatmentId) || (hygieneId && selectedHygienist));
+    const needsHygieneBooking = !fromCard && !!hygieneId && (selectedHygienist || !!specialistForTreatment(hygieneId));
     const hygiene = needsHygieneBooking ? resolveHygieneBooking(body.requestedHygienistId, treatmentId) : null;
     if ((fromCard && (!nfc || conflictingHygiene || body.privacyAcknowledged !== true)) ||
         (needsHygieneBooking && !hygiene)) {
@@ -128,7 +147,6 @@ export async function POST(request: Request) {
       return noStoreJson({ error: 'Érvénytelen kártya, kolléga, kezelés vagy adatkezelési visszajelzés.' }, { status: 400 });
     }
     const laserVisit = isLaserTreatmentId(treatmentId) ? treatmentId : null;
-    const suppliedTreatment = cleanText(body.treatment, 280);
     // Legacy, label-only imaging bookings are still supported. A client label
     // must not redirect a card or named hygienist request to another treatment.
     const diagnostic = isDiagnosticTreatmentId(treatmentId) ? treatmentId
@@ -139,10 +157,12 @@ export async function POST(request: Request) {
     const nickname = cleanText(body.nickname, 80);
     const email = normalizeEmail(body.email);
     const phone = cleanText(body.phone, 40);
-    const locale = normalizeLocale(body.locale || body.marketingConsentLocale);
     const hygieneVisit = nfc?.hygiene_treatment_id ?? hygiene?.hygiene_treatment_id;
-    let treatment = hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
-      : laserVisit ? laserRequestLabel(locale, laserVisit, body.laserArea)
+    // Laser appointments also carry a hygiene ID. The area-specific label
+    // must take priority, and a forged area must still fail validation.
+    const laserArea = body.laserArea === undefined ? legacy?.area : body.laserArea;
+    let treatment = laserVisit ? laserRequestLabel(locale, laserVisit, laserArea)
+      : hygieneVisit ? HYGIENE_TREATMENTS[hygieneVisit][locale]
       : diagnostic ? diagnosticBookingLabels[locale][diagnostic] : suppliedTreatment;
     if (((nfc && body.treatmentId !== undefined) || hygiene) && !laserVisit && !diagnostic && isBookingTreatmentId(treatmentId)) {
       const { default: messages } = await import(`../../../messages/${locale}.json`);

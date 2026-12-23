@@ -6,7 +6,7 @@ import {
   Accessibility, ArrowDown, ArrowUpRight, CalendarDays, ChevronRight, Clock3,
   ContactRound, MapPin, Navigation, ParkingCircle, Phone, Star,
 } from 'lucide-react';
-import { getNfcCard, getHygienist, NFC_CARDS, cardTreatments } from '@/lib/nfcCards';
+import { getNfcCard, getHygienist, NFC_CARDS, cardTreatments, specialistForTreatment } from '@/lib/nfcCards';
 import { clinicCopy, CLINIC_LOCATIONS } from '@/lib/clinicLocations';
 import opening from '@/lib/openingAnnouncement.json';
 import { hygieneFee } from '@/lib/hygiene';
@@ -21,6 +21,7 @@ import NfcBookingForm from './NfcBookingForm';
 import NfcPortrait from './NfcPortrait';
 import NfcShareButton from './NfcShareButton';
 import { cardText, shortcuts } from './clinicCard';
+import { profiles } from './profiles';
 import styles from './card.module.css';
 
 export const revalidate = 300;
@@ -46,7 +47,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ...buildLocalizedMetadata({
       locale, path: 'kartya/' + card.id,
       title: (clinic?.name || card.name + ' · Crown Dental') + ' | ' + copy.book,
-      description: clinic ? clinic.address + ' ' + text.lead : copy.intro,
+      description: card.hygienistId ? profiles[locale][card.hygienistId] : clinic?.address + ' ' + text.lead,
       ...(clinic && { image: '/images/clinic/' + clinic.path + '.webp', imageHeight: clinic.id === 'belvaros' ? 702 : 800 }),
     }),
     robots: { index: false, follow: true },
@@ -77,6 +78,12 @@ export default async function CardPage(props: Props) {
     .find(member => member.role === 'dental_hygienist' && key(member.name) === key(person.name));
   const bio = profile && localizedTeamText(profile.bio, locale);
   const island = clinic?.id === 'primas-sziget';
+  const personal = person ? cardTreatments(card) : [];
+  const treatments = [
+    { title: person?.id === itopPractitioner ? profiles[locale].advanced : copy.groups.laser,
+      items: personal.filter(([id]) => specialistForTreatment(id)) },
+    { title: profiles[locale].basics, items: personal.filter(([id]) => !specialistForTreatment(id)) },
+  ].filter(group => group.items.length > 0);
 
   return (
     <main className={styles.page} data-cta-location="nfc_card">
@@ -95,7 +102,7 @@ export default async function CardPage(props: Props) {
             {clinic && links && <a className={styles.address} href={links.directions} target="_blank" rel="noopener noreferrer">
               <MapPin size={17} aria-hidden="true" />{clinic.address}
             </a>}
-            {person && <p className={styles.intro}>{person.id === itopPractitioner ? itopCopy[locale].profile : copy.intro}</p>}
+            {person && <p className={styles.intro}>{profiles[locale][person.id]}</p>}
             <a href="#konzultacio" data-booking-cta className={styles.cta}>
               <CalendarDays size={20} aria-hidden="true" />{person ? nfcPersonalBook(locale, person.id) : copy.book}
               <ArrowDown size={18} aria-hidden="true" />
@@ -122,17 +129,22 @@ export default async function CardPage(props: Props) {
             <p>{person ? card.name : actions.clinicRole}</p>
             <h2>{person ? copy.groups.hygiene : text.menu}</h2>
           </div>
-          <div className={styles.shortcuts} data-personal={!!person}>
-            {clinic ? shortcuts.map(id => (
+          {clinic ? <div className={styles.shortcuts}>
+            {shortcuts.map(id => (
               <a key={id} href="#konzultacio" data-nfc-treatment={id} data-booking-cta>
                 {text.treatments[id]}<ChevronRight aria-hidden="true" />
               </a>
-            )) : cardTreatments(card).map(([id, names]) => (
-              <a key={id} href="#konzultacio" data-nfc-treatment={id} data-booking-cta>
-                {names[locale]}{isItopVisit(id) && ' · ' + hygieneFee(locale, itopFees[id])}<ChevronRight aria-hidden="true" />
-              </a>
             ))}
-          </div>
+          </div> : treatments.map(({ title, items }) => (
+            <div key={title} className={styles.shortcuts} data-personal="true">
+              {treatments.length > 1 && <h3>{title}</h3>}
+              {items.map(([id, names]) => (
+                <a key={id} href="#konzultacio" data-nfc-treatment={id} data-booking-cta>
+                  {names[locale]}{isItopVisit(id) && ' · ' + hygieneFee(locale, itopFees[id])}<ChevronRight aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          ))}
           {clinic && <div className={styles.more}>
             <a href="#konzultacio" data-booking-cta>{text.list}<ArrowDown size={16} aria-hidden="true" /></a>
             <Link href={prefix + '/kezelesek'}>{info.allTreatments}<ArrowUpRight size={16} aria-hidden="true" /></Link>

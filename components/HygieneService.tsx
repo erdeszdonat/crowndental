@@ -2,6 +2,7 @@ import LaserAftercareLink from '@/components/LaserAftercareLink';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ClinicPhoneLinks from './ClinicPhoneLinks';
+import BookingSpecialist from './BookingSpecialist';
 import { hygieneCopy, hygieneFee, hygieneGuides, hygienePrices, type HygieneSlug } from '@/lib/hygiene';
 import { buildBreadcrumbJsonLd, buildLocalizedMetadata, localePrefix, localizedUrl, normalizeLocale, safeJsonLd, SITE_URL } from '@/lib/seo';
 import { getSiteCopy } from '@/lib/siteCopy';
@@ -56,6 +57,7 @@ export default function HygieneService({ language, slug }: { language: string; s
                       <h2 className="font-semibold">{name}</h2>
                       <p><strong>{fee(hygienePrices[id])}</strong> / {copy.unit}</p>
                       <p className="text-sm text-slate-600">{copy.both} · {fee(hygienePrices[id] * 2)}</p>
+                      {id === 'air-polishing' && <BookingSpecialist locale={locale} treatment={id} />}
                     </div>
                     <Link href={p + '/idopont?kezeles=' + id} className="inline-flex min-h-11 items-center gap-1 font-semibold text-sky-800 underline underline-offset-4" aria-label={site.book + ' – ' + name}>
                       {site.book}<ArrowUpRight size={16} aria-hidden="true" />
@@ -68,6 +70,7 @@ export default function HygieneService({ language, slug }: { language: string; s
             ) : (
               <>
                 <p className="mt-5 text-2xl font-bold">{fee(price)} / {copy.unit}</p>
+                <BookingSpecialist locale={locale} treatment={slug} />
                 <div className="crown-actions"><Link className="crown-button" href={booking}>{site.book}<ArrowUpRight size={18} /></Link><ClinicPhoneLinks tone="light" /></div>
               </>
             )}
