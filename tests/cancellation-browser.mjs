@@ -92,7 +92,7 @@ try {
         assert.equal(await privacy.evaluate(el => el.validity.valueMissing), true);
         assert.equal(captured.length, initialCount);
         await privacy.check();
-        await form.locator('#nfc-treatment').selectOption('fogkoleszedes');
+        await form.locator('#nfc-treatment').selectOption('fogko');
         assert.equal(await privacy.isChecked(), true);
       } else {
         assert.equal(await form.locator('#booking-review-opt-in').isChecked(), false);

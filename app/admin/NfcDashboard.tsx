@@ -136,7 +136,7 @@ export function NfcReportView({ report }: { report: NfcReport }) {
                       <ArrowUpRight className="h-4 w-4" />
                     </a>
                     <p className="mt-1 text-xs font-normal text-slate-500">
-                      {getAppointmentClinic(card.clinicId)?.name}
+                      {card.hygienistId ? "Személyes kártya" : getAppointmentClinic(card.clinicId)?.name}
                     </p>
                   </th>
                   {[
@@ -187,7 +187,7 @@ export function NfcReportView({ report }: { report: NfcReport }) {
                 className="mt-3 flex justify-between gap-4 text-sm"
               >
                 <span>
-                  {getHygienist(row.id)?.name || "Legkorábbi elérhető kolléga"}
+                  {getHygienist(row.id)?.name || "Nincs választott dentálhigiénikus"}
                 </span>
                 <strong>
                   {n(row.requests)} kérés · {n(row.confirmed)} egyeztetett
@@ -204,13 +204,13 @@ export function NfcReportView({ report }: { report: NfcReport }) {
           <h3 className="font-bold">Kezelések kártyánként</h3>
           {report.treatments.map((row) => (
             <p
-              key={row.card_id + row.treatment}
+              key={row.card_id + (row.treatment || "other")}
               className="mt-3 flex justify-between gap-4 text-sm"
             >
               <span>
                 {getNfcCard(row.card_id)?.name} ·{" "}
-                {HYGIENE_TREATMENTS[row.treatment as HygieneTreatmentId]?.hu ||
-                  row.treatment}
+                {(row.treatment && HYGIENE_TREATMENTS[row.treatment as HygieneTreatmentId]?.hu) ||
+                  row.treatment || "Egyéb fogászati kezelés"}
               </span>
               <strong>{n(row.requests)}</strong>
             </p>

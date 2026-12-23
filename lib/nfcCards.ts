@@ -1,15 +1,11 @@
 import { getAppointmentClinic } from "./appointmentClinics";
-
+import { isBookingTreatmentId } from "./bookingTreatmentIds";
 import { isItopVisit, itopPractitioner, itopVisits } from "./itop";
 
 export const HYGIENISTS = [
-  { id: "ujvari-lili", name: "Ujvári Lili", clinicId: "belvaros" },
-  {
-    id: "berber-waller-oxana",
-    name: "Berber-Waller Oxána",
-    clinicId: "primas-sziget",
-  },
-  { id: "wierl-eva", name: "Wierl Éva", clinicId: "belvaros" },
+  { id: "ujvari-lili", name: "Ujvári Lili" },
+  { id: "berber-waller-oxana", name: "Berber-Waller Oxána" },
+  { id: "wierl-eva", name: "Wierl Éva" },
 ] as const;
 export type HygienistId = (typeof HYGIENISTS)[number]["id"];
 export const NFC_CARDS = [
@@ -23,7 +19,7 @@ export const NFC_CARDS = [
   ...HYGIENISTS.map((person) => ({
     id: person.id,
     name: person.name,
-    clinicId: person.clinicId,
+    clinicId: null,
     hygienistId: person.id,
   })),
 ] as const;
@@ -69,13 +65,35 @@ export const getNfcCard = (id: unknown) =>
   NFC_CARDS.find((card) => card.id === id) ?? null;
 export const getHygienist = (id: unknown) =>
   HYGIENISTS.find((person) => person.id === id) ?? null;
-// A personal card identifies the colleague. Only a clinic card selects a site.
+// This is the card's public contact information, never a choice of appointment site.
 export function getCardBookingClinic(card: NfcCard) {
   return card.hygienistId ? null : getAppointmentClinic(card.clinicId);
 }
 
+export function hygieneTreatmentId(value: unknown): HygieneTreatmentId | null {
+  // The main booking form and the historical NFC reports use different scaling IDs.
+  if (value === "fogko") return "fogkoleszedes";
+  return typeof value === "string" && Object.hasOwn(HYGIENE_TREATMENTS, value)
+    ? value as HygieneTreatmentId : null;
+}
+
 export function cardTreatments(card: NfcCard) {
-  return Object.entries(HYGIENE_TREATMENTS).filter(([id]) => !isItopVisit(id) || card.hygienistId === itopPractitioner);
+  return Object.entries(HYGIENE_TREATMENTS).filter(([id]) =>
+    !isItopVisit(id) || !card.hygienistId || card.hygienistId === itopPractitioner);
+}
+
+export function resolveHygieneBooking(hygienistId: unknown, treatmentId: unknown) {
+  const hygiene = hygieneTreatmentId(treatmentId);
+  if (!hygiene) return null;
+  const person = getHygienist(hygienistId);
+  if (hygienistId != null && hygienistId !== "" && !person) return null;
+  const itop = isItopVisit(hygiene);
+  if (itop && person && person.id !== itopPractitioner) return null;
+  return {
+    requested_hygienist_id: itop ? itopPractitioner : person?.id ?? null,
+    requested_clinic_id: null,
+    hygiene_treatment_id: hygiene,
+  };
 }
 
 export function resolveNfcBooking(
@@ -84,27 +102,22 @@ export function resolveNfcBooking(
   treatmentId: unknown,
 ) {
   const card = getNfcCard(cardId);
-  if (
-    !card ||
-    (isItopVisit(treatmentId) && card.hygienistId !== itopPractitioner) ||
-    typeof treatmentId !== "string" ||
-    !Object.hasOwn(HYGIENE_TREATMENTS, treatmentId)
-  )
-    return null;
-  const selected =
-    hygienistId == null || hygienistId === ""
-      ? null
-      : getHygienist(hygienistId);
-  if (hygienistId != null && hygienistId !== "" && !selected) return null;
-  if (selected && (card.hygienistId ? selected.id !== card.hygienistId : selected.clinicId !== card.clinicId))
-    return null;
+  if (!card) return null;
+  const selected = hygienistId == null || hygienistId === "" ? null : hygienistId;
+  if (card.hygienistId && selected !== null && selected !== card.hygienistId) return null;
+  if (hygieneTreatmentId(treatmentId)) {
+    const hygiene = resolveHygieneBooking(card.hygienistId ?? selected, treatmentId);
+    return hygiene && { nfc_card_id: card.id, ...hygiene };
+  }
+  if (card.hygienistId || selected !== null || !isBookingTreatmentId(treatmentId)) return null;
   return {
     nfc_card_id: card.id,
-    requested_hygienist_id: card.hygienistId || selected?.id || null,
-    requested_clinic_id: getCardBookingClinic(card)?.id ?? null,
-    hygiene_treatment_id: treatmentId as HygieneTreatmentId,
+    requested_hygienist_id: null,
+    requested_clinic_id: null,
+    hygiene_treatment_id: null,
   };
 }
+
 export function getRequestedBookingClinic(record: { nfc_card_id?: unknown; requested_clinic_id?: unknown }) {
   // Historical personal-card requests also stored the location printed on the card.
   if (getNfcCard(record.nfc_card_id)?.hygienistId) return null;
@@ -120,8 +133,7 @@ export function nfcBookingLabel(record: {
   const person = getHygienist(record.requested_hygienist_id);
   if (!card) return person ? `Választott kolléga: ${person.name}` : "";
   if (card.hygienistId) return `Választott kolléga: ${card.name}`;
-  const clinic = getRequestedBookingClinic(record);
-  return `${person ? `${person.name} páciense · ` : ""}${clinic?.name || card.name} · Kártya: ${card.name}`;
+  return `${person ? `Választott kolléga: ${person.name} · ` : ""}Kártya: ${card.name}`;
 }
 
 export function isNfcCardPath(pathname: string): boolean {

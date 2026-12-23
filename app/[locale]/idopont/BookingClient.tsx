@@ -12,12 +12,14 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import GoogleReviewsCta from '@/components/GoogleReviewsCta';
 import { getVeneerOffer } from '@/lib/veneers.mjs';
-import { getVeneerLabels } from '@/lib/veneerI18n';
+import { bookingLabels } from '@/lib/bookingLabels';
+import { getHygienist, HYGIENISTS, hygieneTreatmentId } from '@/lib/nfcCards';
+import { nfcCopy } from '@/lib/nfcCopy';
 import { bookingTreatmentIds, type BookingTreatmentId } from '@/lib/bookingTreatment';
 import { getAppointmentClinic } from '@/lib/appointmentClinics';
-import { diagnosticBookingLabels, diagnosticClinicId, diagnosticScans, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
-import { isLaserTreatmentId, laserBookingLabels, laserBookingOptions } from '@/lib/laserBooking';
-import { isItopVisit, itopCopy, itopFees } from '@/lib/itop';
+import { diagnosticClinicId, diagnosticScans, isDiagnosticTreatmentId } from '@/lib/diagnosticBooking';
+import { isLaserTreatmentId, laserBookingOptions } from '@/lib/laserBooking';
+import { isItopVisit, itopCopy, itopFees, itopPractitioner } from '@/lib/itop';
 import { hygieneFee, hygienePrices } from '@/lib/hygiene';
 import { bookingContactErrors, bookingContactFields, invalidBookingContacts, type BookingContactField } from '@/lib/bookingContact';
 import { bookingOptionsCopy, callbackLabels, callbackWindows, parseCallbackWindow, type CallbackWindow } from '@/lib/bookingCallback';
@@ -27,7 +29,6 @@ import { isSmileTreatment, onSmileConsultation, smileCountLabel, type SmileSelec
 import VeneerOfferCard from '@/components/VeneerOffer';
 
 type VeneerOffer = ReturnType<typeof getVeneerOffer>;
-type VeneerTreatmentSlug = 'direkt-hej' | 'indirekt-hej' | 'hollywood-mosoly';
 
 const BOOKING_SUCCESS_STORAGE_KEY = 'crown_booking_success';
 const BOOKING_SUCCESS_CONTACT_KEY = 'crown_booking_contact';
@@ -90,15 +91,6 @@ function createIdempotencyKey(prefix: string) {
   return `${prefix}-${value}`;
 }
 
-function veneerBookingLabels(locale: string): Record<VeneerTreatmentSlug, string> {
-  const labels = getVeneerLabels(locale);
-  return {
-    'direkt-hej': labels.directName,
-    'indirekt-hej': labels.indirectName,
-    'hollywood-mosoly': labels.hollywoodName,
-  };
-}
-
 const veneerBookingNotes: Record<SupportedLocale, { confirmation: string; consultation: string }> = {
   hu: {
     confirmation: 'A pontos időpontot és a személyre szabott kezelési tervet munkatársunk egyezteti Önnel.',
@@ -143,7 +135,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const locale = useLocale();
   const safeLocale = normalizeLocale(locale);
   const cancellation = useCancellationSubmit(safeLocale);
-  const veneerLabels = veneerBookingLabels(safeLocale);
+  const hygieneCopy = nfcCopy[safeLocale];
   const router = useRouter();
   const p = safeLocale === 'hu' ? '' : `/${safeLocale}`;
   const [step, setStep] = useState<1 | 2>(startAtContact || isSmileTreatment(initialTreatmentSlug) ? 2 : 1);
@@ -166,6 +158,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const [otherNote, setOtherNote] = useState('');
   const [laserArea, setLaserArea] = useState(initialLaserArea ?? '');
   const [upgradeRequested, setUpgradeRequested] = useState(false);
+  const [hygienist, setHygienist] = useState('');
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [reviewOptIn, setReviewOptIn] = useState(false);
   const [callbackWindow, setCallbackWindow] = useState<CallbackWindow | null>(null);
@@ -213,10 +206,12 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
   const otherNotePlaceholder = otherNotePlaceholders[safeLocale] ?? otherNotePlaceholders.hu;
   const feedback = bookingFeedback[safeLocale];
 
-  const treatmentLabels: Record<string, string> = { ...t.raw('treatments'), ...veneerLabels, ...diagnosticBookingLabels[safeLocale], ...laserBookingLabels(safeLocale) };
+  const treatmentLabels = bookingLabels(safeLocale, t.raw('treatments'));
   const isOther = formData.treatment === 'egyeb';
   const upgrade = hygieneUpgradeFor(formData.treatment);
   const selectedTreatment = upgradeRequested && upgrade ? upgrade.target : formData.treatment;
+  const canChooseHygienist = !!hygieneTreatmentId(selectedTreatment) && !isItopVisit(selectedTreatment);
+  const practitioner = getHygienist(isItopVisit(selectedTreatment) ? itopPractitioner : canChooseHygienist ? hygienist : null);
   const attachedEstimate = estimate?.kind === selectedTreatment ? estimate : null;
   const diagnosticClinic = isDiagnosticTreatmentId(selectedTreatment) ? getAppointmentClinic(diagnosticClinicId) : null;
   const scan = diagnosticScans.find(scan => scan.id === selectedTreatment);
@@ -274,6 +269,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
       setEstimate(null);
       setMissingEstimate(false);
       setLaserArea('');
+      setHygienist('');
       setUpgradeRequested(false);
       setSmileSelection(null);
     }
@@ -333,6 +329,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
         name, nickname, email, phone,
         city: 'Esztergom',
         treatmentId: selectedTreatment,
+        requestedHygienistId: practitioner?.id,
         cancellationPolicyVersion,
         callbackWindow,
         prostheticEstimate: attachedEstimate,
@@ -422,6 +419,22 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                   {bookingTreatmentIds.map(id => <option key={id} value={id}>{treatmentLabels[id]}</option>)}
                 </select>
               </div>
+              {canChooseHygienist && (
+                <div>
+                  <label htmlFor="booking-person" className="crown-field-label">{hygieneCopy.person}</label>
+                  <select id="booking-person" className="crown-input" value={hygienist}
+                    aria-describedby="booking-person-location"
+                    onChange={event => {
+                      idempotencyKeyRef.current = null;
+                      setSubmitError(null);
+                      setHygienist(event.currentTarget.value);
+                    }}>
+                    <option value="">{hygieneCopy.any}</option>
+                    {HYGIENISTS.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+                  </select>
+                  <p id="booking-person-location" className="crown-booking-note mt-2">{hygieneCopy.personalLocationNote}</p>
+                </div>
+              )}
               {isItopVisit(selectedTreatment) && <p className="rounded-xl bg-sky-50 p-4 text-slate-800">
                 <strong>{hygieneFee(safeLocale, itopFees[selectedTreatment])}</strong> · {selectedTreatment === 'itop' ? itopCopy[safeLocale].first : itopCopy[safeLocale].control} {itopCopy[safeLocale].bookingNote}
               </p>}
@@ -511,6 +524,7 @@ export function BookingForm({ directOffer, initialTreatmentSlug, initialLaserAre
                 <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-[var(--crown-line)] bg-[var(--crown-surface)] px-4 py-2 text-sm [overflow-wrap:anywhere]">
                   <p aria-live="polite">
                     <strong>{treatmentLabel}</strong>
+                    {practitioner && <span className="mt-1 block">{hygieneCopy.selected} · {practitioner.name}</span>}
                     {countLabel && <span className="mt-1 block">{countLabel}</span>}
                     {upgradeRequested && upgrade && <span className="mt-1 block">{upgradePrice}</span>}
                   </p>
