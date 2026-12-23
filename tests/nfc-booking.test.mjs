@@ -7,15 +7,16 @@ import ts from "typescript";
 const read = (f) =>
   fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const cache = new Map();
+const compiled = new Map();
 function load(file, imports = {}, globals = {}) {
   const m = { exports: {} };
-  const code = ts.transpileModule(read(file), {
+  if (!compiled.has(file)) compiled.set(file, ts.transpileModule(read(file), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2022,
     },
-  }).outputText;
-  vm.runInNewContext(code, {
+  }).outputText);
+  vm.runInNewContext(compiled.get(file), {
     module: m,
     exports: m.exports,
     Request,
@@ -31,6 +32,9 @@ function load(file, imports = {}, globals = {}) {
     },
     require: (n) => {
       if (n in imports) return imports[n];
+      if (/^\.\.\/\.\.\/\.\.\/messages\/(hu|en|de|sk)\.json$/.test(n)) {
+        return { default: JSON.parse(read(n.slice(9))) };
+      }
       if (n.startsWith("./") || n.startsWith("@/lib/")) {
         const f =
           "lib/" + n.replace(/^\.\//, "").replace(/^@\/lib\//, "") + ".ts";
@@ -72,37 +76,42 @@ test("personal card buttons name the hygienist in every supported language", () 
     for (const locale of ["en", "sk", "de"]) assert.ok(actions.nfcPersonalBook(locale, id).includes(name));
   }
 });
-test("personal and clinic cards enforce the professional/clinic mapping and treatment allowlist", () => {
+test("personal cards request one colleague and clinic cards allow any qualified hygienist without a location", () => {
+  for (const person of cards.HYGIENISTS) assert.equal(Object.hasOwn(person, 'clinicId'), false);
   for (const c of cards.NFC_CARDS) {
+    if (c.hygienistId) assert.equal(c.clinicId, null);
     for (const treatment of Object.keys(cards.HYGIENE_TREATMENTS)) {
+      const isItop = ["itop", "itop-kontroll"].includes(treatment);
       const r = cards.resolveNfcBooking(c.id, c.hygienistId, treatment);
-      if (["itop", "itop-kontroll"].includes(treatment) && c.id !== "berber-waller-oxana") {
+      if (isItop && c.hygienistId && c.id !== "berber-waller-oxana") {
         assert.equal(r, null);
         assert.ok(!cards.cardTreatments(c).some(([id]) => id === treatment));
         continue;
       }
-      assert.equal(r.requested_clinic_id, c.hygienistId ? null : c.clinicId);
-      assert.equal(r.requested_hygienist_id, c.hygienistId);
+      assert.equal(r.requested_clinic_id, null);
+      assert.equal(r.requested_hygienist_id, isItop ? "berber-waller-oxana" : c.hygienistId);
+      assert.equal(r.hygiene_treatment_id, treatment);
+      assert.equal(r.nfc_card_id, c.id);
+      if (!c.hygienistId) for (const person of cards.HYGIENISTS) {
+        const selected = cards.resolveNfcBooking(c.id, person.id, treatment);
+        if (isItop && person.id !== "berber-waller-oxana") assert.equal(selected, null);
+        else {
+          assert.equal(selected.requested_hygienist_id, person.id);
+          assert.equal(selected.requested_clinic_id, null);
+        }
+      }
     }
   }
-  assert.equal(
-    cards.resolveNfcBooking("belvaros", "wierl-eva", "fogfeherites")
-      .requested_hygienist_id,
-    "wierl-eva",
-  );
-  assert.equal(
-    cards.resolveNfcBooking("belvaros", null, "fogekszer")
-      .requested_hygienist_id,
-    null,
-  );
   for (const args of [
     ["ujvari-lili", "wierl-eva", "fogfeherites"],
-    ["primas-sziget", "ujvari-lili", "fogfeherites"],
+    ["ujvari-lili", null, "implantatum"],
+    ["belvaros", "ujvari-lili", "implantatum"],
     ["bad", null, "fogfeherites"],
     ["belvaros", null, "toString"],
     ["belvaros", "bad", "fogfeherites"],
-  ])
-    assert.equal(cards.resolveNfcBooking(...args), null);
+    ["primas-sziget", null, "not-a-treatment"],
+    ["primas-sziget", null, ["fogko"]],
+  ]) assert.equal(cards.resolveNfcBooking(...args), null);
 });
 function booking({ existing = null, mailOk = true, deny = false } = {}) {
   const inserts = [],
@@ -256,7 +265,7 @@ test("booking stores canonical source/professional/clinic separately without ana
     assert.ok(html.indexOf("+36706042500") < html.indexOf("+36305892468"));
   }
 });
-test("personal cards leave the clinic to reception, including old receipt retries, while clinic cards keep their address", async () => {
+test("all new cards leave the appointment site to reception and old receipt retries retain historical context", async () => {
   const legacy = booking({ existing: {
     id: 123, name: "Fixture", email: "fixture@example.invalid", phone: "+36123456789", city: "Esztergom",
     treatment: "Fogfehérítés", nfc_card_id: "ujvari-lili", requested_hygienist_id: "ujvari-lili", requested_clinic_id: "belvaros",
@@ -271,7 +280,10 @@ test("personal cards leave the clinic to reception, including old receipt retrie
     else {
       const e = booking();
       assert.equal((await e.run({ nfcCardId: card.id, requestedHygienistId: null })).status, 200);
-      assert.ok(e.emails[0].html.includes(clinics.getAppointmentClinic(card.clinicId).address));
+      assert.equal(e.stored.requested_clinic_id, null);
+      assert.equal(cards.nfcBookingLabel(e.stored), "Kártya: " + card.name);
+      assert.match(e.emails[0].html, /Helyszín:<\/strong> Esztergom<\/p>/);
+      assert.doesNotMatch(e.emails[0].html, /Helischer|Petőfi Sándor/);
     }
   }
 });
@@ -412,7 +424,7 @@ test("online requests default to Esztergom and leave clinic assignment to recept
 
 test("general and personal iTOP requests go to Oxána without preassigning a clinic", async () => {
   for (const visit of ["itop", "itop-kontroll"]) {
-    for (const nfcCardId of [undefined, "berber-waller-oxana"]) {
+    for (const nfcCardId of [undefined, "berber-waller-oxana", "belvaros", "primas-sziget"]) {
       const e = booking();
       const result = await e.run({ nfcCardId, hygieneTreatmentId: visit, treatmentId: visit, requestedClinicId: "belvaros", locale: "sk" });
       assert.equal(result.status, 200);
@@ -457,4 +469,91 @@ test('rejects add-ons and forged laser areas before saving or sending a receipt'
     assert.equal(e.inserts.length, 0);
     assert.equal(e.emails.length, 0);
   }
+});
+
+test('both clinic cards accept the complete appointment catalogue in all four languages without assigning the source clinic', async () => {
+  const { bookingTreatmentIds } = load('lib/bookingTreatmentIds.ts');
+  const { bookingLabels } = load('lib/bookingLabels.ts');
+  const { isLaserTreatmentId, laserRequestLabel } = load('lib/laserBooking.ts');
+  const { isDiagnosticTreatmentId } = load('lib/diagnosticBooking.ts');
+  for (const locale of ['hu', 'en', 'de', 'sk']) {
+    const labels = bookingLabels(locale, JSON.parse(read('messages/' + locale + '.json')).booking.treatments);
+    for (const nfcCardId of ['belvaros', 'primas-sziget']) {
+      const e = booking();
+      for (const treatmentId of [...bookingTreatmentIds, 'fogekszer', 'konzultacio']) {
+        const response = await e.run({
+          locale, nfcCardId, treatmentId, requestedHygienistId: null, hygieneTreatmentId: undefined,
+          requestedClinicId: nfcCardId, treatment: 'CBCT (3D) felvétel', city: 'Budapest',
+        });
+        assert.equal(response.status, 200, [nfcCardId, treatmentId, locale].join(' / '));
+        assert.equal(e.stored.city, 'Esztergom');
+        assert.equal(e.stored.nfc_card_id, nfcCardId);
+        assert.equal(e.stored.requested_clinic_id, null);
+        assert.equal(e.stored.hygiene_treatment_id, cards.hygieneTreatmentId(treatmentId));
+        assert.equal(e.stored.requested_hygienist_id, treatmentId.startsWith('itop') ? 'berber-waller-oxana' : null);
+        assert.equal(e.stored.treatment, isLaserTreatmentId(treatmentId)
+          ? laserRequestLabel(locale, treatmentId)
+          : labels[treatmentId] ?? cards.HYGIENE_TREATMENTS[treatmentId][locale]);
+        const receipt = e.emails.at(-1).html;
+        assert.doesNotMatch(receipt, /Helischer/);
+        if (isDiagnosticTreatmentId(treatmentId)) assert.match(receipt, /Petőfi Sándor utca 11/);
+        else assert.doesNotMatch(receipt, /Petőfi Sándor/);
+      }
+    }
+  }
+});
+
+test('each hygienist can be selected on either clinic card or the standard form, including scaling under the main booking ID', async () => {
+  for (const nfcCardId of [undefined, 'belvaros', 'primas-sziget']) {
+    for (const person of cards.HYGIENISTS) {
+      const e = booking();
+      for (const treatmentId of ['fogko', 'fogfeherites', 'air-polishing', 'premium-biofilm-terapia']) {
+        const r = await e.run({ nfcCardId, treatmentId, requestedHygienistId: person.id, hygieneTreatmentId: undefined,
+          treatment: 'CBCT (3D) felvétel', requestedClinicId: 'primas-sziget' });
+        assert.equal(r.status, 200);
+        assert.equal(e.stored.nfc_card_id, nfcCardId);
+        assert.equal(e.stored.requested_hygienist_id, person.id);
+        assert.equal(e.stored.hygiene_treatment_id, treatmentId === 'fogko' ? 'fogkoleszedes' : treatmentId);
+        assert.equal(e.stored.treatment, JSON.parse(read('messages/hu.json')).booking.treatments[treatmentId]);
+        assert.equal(e.stored.requested_clinic_id, null);
+        assert.ok(e.emails.at(-1).html.includes(person.name));
+        assert.doesNotMatch(e.emails.at(-1).html, /Helischer|Petőfi Sándor/);
+      }
+    }
+  }
+});
+
+test('clinic notes and laser selections are limited to the relevant treatment and escaped in mail', async () => {
+  const e = booking();
+  const base = { nfcCardId: 'primas-sziget', requestedHygienistId: null, hygieneTreatmentId: undefined };
+  assert.equal((await e.run({ ...base, treatmentId: 'egyeb', otherNote: '<test>' + 'x'.repeat(320) })).status, 200);
+  assert.equal(e.stored.treatment.length, 280);
+  assert.match(e.stored.treatment, /^Egyéb \/ Nem tudom pontosan: <test>/);
+  assert.match(e.emails.at(-1).html, /&lt;test&gt;/);
+  assert.equal((await e.run({ ...base, treatmentId: 'apdt', laserArea: 'kvadrans', otherNote: '<test>' })).status, 200);
+  assert.equal(e.stored.treatment, load('lib/laserBooking.ts').laserRequestLabel('hu', 'apdt', 'kvadrans'));
+  assert.doesNotMatch(e.emails.at(-1).html, /&lt;test&gt;/);
+});
+
+test('incompatible, unknown and conflicting card selections are rejected before writes or emails', async () => {
+  const e = booking();
+  for (const overrides of [
+    { treatmentId: 'itop', requestedHygienistId: 'wierl-eva' },
+    { treatmentId: 'fogtomes', requestedHygienistId: 'wierl-eva' },
+    { treatmentId: 'apdt', laserArea: 'afta' },
+    { treatmentId: 'afta', laserArea: 'rovid' },
+    { treatmentId: 'fogtomes', hygieneTreatmentId: 'fogfeherites' },
+    { treatmentId: 'fogko', hygieneTreatmentId: 'fogekszer' },
+    { hygieneTreatmentId: 'szajsebeszet' },
+    { treatmentId: 'implantatum', nfcCardId: 'ujvari-lili' },
+    { treatmentId: 'toString' },
+    { treatmentId: '__proto__' },
+    { treatmentId: 'fogko', nfcCardId: undefined, requestedHygienistId: 'missing' },
+    { treatmentId: 'itop', nfcCardId: undefined, requestedHygienistId: 'ujvari-lili' },
+  ]) {
+    const result = await e.run({ nfcCardId: 'belvaros', requestedHygienistId: null, hygieneTreatmentId: undefined, ...overrides });
+    assert.equal(result.status, 400, JSON.stringify(overrides));
+  }
+  assert.equal(e.queries.length, 0);
+  assert.equal(e.emails.length, 0);
 });

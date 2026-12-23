@@ -1,17 +1,10 @@
-import { diagnosticTreatmentIds, isDiagnosticTreatmentId } from './diagnosticBooking';
+import { isDiagnosticTreatmentId } from './diagnosticBooking';
 import { imagingBookingForPath, imagingPatientGuides } from './imagingGuides';
 import { laserGuideForSlug } from './laserGuides';
 import { patientGuideLinks } from './patientGuideLinks';
 
-// These IDs are shared by all four locales. The appointment keeps the translated label.
-export const bookingTreatmentIds = [
-  'allapotfelmeres', 'fogszabalyozas', 'implantatum', 'koronak-hidak', 'fogfeherites',
-  'direkt-hej', 'indirekt-hej', 'hollywood-mosoly', 'fogko', 'air-polishing', 'premium-biofilm-terapia', 'itop', 'itop-kontroll', ...diagnosticTreatmentIds,
-  'afta', 'lagylezer', 'apdt', 'fogsor', 'szajsebeszet', 'gyokerkezeles', 'fogtomes', 'fogszabalyozo-kezeles',
-  'gyerekfogaszat', 'gockutatas', 'esztetikai-fogaszat', 'fogtechnikai-megoldasok', 'egyeb',
-] as const;
-
-export type BookingTreatmentId = typeof bookingTreatmentIds[number];
+import { bookingTreatmentIds, type BookingTreatmentId } from './bookingTreatmentIds';
+export { bookingTreatmentIds, type BookingTreatmentId } from './bookingTreatmentIds';
 
 export function bookingTreatmentId(value: string | null): BookingTreatmentId | undefined {
   if (value === 'lagylezer-terapia') return 'lagylezer';

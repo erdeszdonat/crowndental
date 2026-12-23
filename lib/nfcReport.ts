@@ -17,7 +17,7 @@ export type NfcReport = {
   cards: NfcCardMetrics[];
   treatments: {
     card_id: string;
-    treatment: string;
+    treatment: string | null;
     requests: number;
     confirmed: number;
   }[];

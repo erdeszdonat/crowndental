@@ -18,10 +18,11 @@ const laserPrices = load('lib/laserPrices.ts');
 const laserBooking = load('lib/laserBooking.ts', { './laserPrices': laserPrices });
 const laserGuides = load('lib/laserGuides.ts');
 const diagnostics = load('lib/diagnosticBooking.ts');
+const ids = load('lib/bookingTreatmentIds.ts', { './diagnosticBooking': diagnostics });
 const imagingGuides = load('lib/imagingGuides.ts');
 const guides = load('lib/patientGuideLinks.ts', { './hygiene': load('lib/hygiene.ts'), './imagingGuides': imagingGuides });
 const { bookingHref, contextualArticleLink, bookingTreatmentId, bookingTreatmentIds, articleBookingTreatment } =
-  load('lib/bookingTreatment.ts', { './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides, './laserGuides': laserGuides, './patientGuideLinks': guides });
+  load('lib/bookingTreatment.ts', { './bookingTreatmentIds': ids, './diagnosticBooking': diagnostics, './imagingGuides': imagingGuides, './laserGuides': laserGuides, './patientGuideLinks': guides });
 
 test('one contact check returns every invalid field in focus order with localized corrections', () => {
   const { bookingContactErrors, bookingContactFields, invalidBookingContacts } =
